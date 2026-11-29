@@ -19,7 +19,7 @@ public class WarStartInfoScreen extends UnitedWarInfoScreen {
 
         addComponent("info", "info-screens.war-start.info", UnitedWars.instance(),
             United.formatter().formatDuration(war.getScheduledEndTime() - System.currentTimeMillis()),
-            war.getTitle()
+            war.getSafeTitle()
         );
 
     }

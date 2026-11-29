@@ -21,6 +21,8 @@ import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.utils.GeopolUtils;
 import org.unitedlands.wars.utils.Serializers;
 
+import net.kyori.adventure.text.minimessage.MiniMessage;
+
 public class WarFaction implements Identifiable {
 
     @DatabaseField(id = true, width = 36, canBeNull = false)
@@ -285,17 +287,17 @@ public class WarFaction implements Identifiable {
     }
 
     public String getCleanName() {
-        return name.replace("_", " ");
+        return MiniMessage.miniMessage().escapeTags(name.replace("_", " "));
     }
 
     public String getColoredName() {
         var colorStr = ColorUtils.argbToHex(color);
-        return "<" + colorStr + ">" + name + "</" + colorStr + ">";
+        return "<" + colorStr + ">" + MiniMessage.miniMessage().escapeTags(name) + "</" + colorStr + ">";
     }
 
     public String getColoredCleanName() {
         var colorStr = ColorUtils.argbToHex(color);
-        return "<" + colorStr + ">" + name.replace("_", " ") + "</" + colorStr + ">";
+        return "<" + colorStr + ">" + getCleanName() + "</" + colorStr + ">";
     }
 
     public void setName(String name) {

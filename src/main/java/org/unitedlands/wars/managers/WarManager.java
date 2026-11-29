@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
@@ -47,6 +48,9 @@ public class WarManager {
     private static WarManager instance;
 
     public static final String DEFAULT_MILITARY_RANK = "default";
+    public static final String DRAW = "DRAW";
+    private static final Pattern FACTION_NAME_PATTERN = Pattern.compile("[A-Za-z0-9_]{3,24}");
+    private static final Pattern WAR_TITLE_PATTERN = Pattern.compile("[A-Za-z0-9_'\\-]{3,40}");
 
     public static WarManager instance() {
         return instance;
@@ -113,11 +117,14 @@ public class WarManager {
                 // No need to load ended wars into memory
                 continue;
             }
+            var renamed = ensureUniqueWarTitle(war);
             if (war.isActive()) {
                 activeWars.put(war.getUuid(), war);
             } else {
                 pendingWars.put(war.getUuid(), war);
             }
+            if (renamed)
+                databaseManager.getWarService().updateAsync(war);
         }
         United.logger().info("Loaded " + getWars().size() + " war(s) from the database.", "UnitedWars");
 
@@ -130,7 +137,8 @@ public class WarManager {
                 // Faction belongs to an ended war
                 continue;
             }
-            addWarFaction(faction);
+            if (addWarFaction(faction))
+                databaseManager.getWarFactionService().updateAsync(faction);
         }
         United.logger().info("Loaded " + loadedWarFactions.size() + " war faction(s) from the database.", "UnitedWars");
     }
@@ -476,11 +484,33 @@ public class WarManager {
         return null;
     }
 
+    public boolean isValidWarTitle(String title) {
+        return title != null && WAR_TITLE_PATTERN.matcher(title).matches();
+    }
+
+    public boolean isWarTitleAvailable(String title, War except) {
+        return getWars().stream().noneMatch(w -> w != except && title.equalsIgnoreCase(w.getTitle()));
+    }
+
+    private boolean ensureUniqueWarTitle(War war) {
+        var base = war.getTitle();
+        if (base == null || isWarTitleAvailable(base, war))
+            return false;
+
+        var suffix = 2;
+        while (!isWarTitleAvailable(base + "_" + suffix, war))
+            suffix++;
+
+        United.logger().info("War title " + base + " is already in use, renaming to " + base + "_" + suffix, "UnitedWars");
+        war.setTitle(base + "_" + suffix);
+        return true;
+    }
+
     public War getWar(String title) {
-        var pending = pendingWars.values().stream().filter(w -> title.equals(w.getTitle())).findFirst().orElse(null);
+        var pending = pendingWars.values().stream().filter(w -> title.equalsIgnoreCase(w.getTitle())).findFirst().orElse(null);
         if (pending != null)
             return pending;
-        var active = activeWars.values().stream().filter(w -> title.equals(w.getTitle())).findFirst().orElse(null);
+        var active = activeWars.values().stream().filter(w -> title.equalsIgnoreCase(w.getTitle())).findFirst().orElse(null);
         if (active != null)
             return active;
         return null;
@@ -500,8 +530,34 @@ public class WarManager {
         return titles;
     }
 
-    public void addWarFaction(WarFaction faction) {
+    public boolean addWarFaction(WarFaction faction) {
+        var renamed = ensureUniqueFactionName(faction);
         warFactions.put(faction.getUuid(), faction);
+        return renamed;
+    }
+
+    public boolean isValidFactionName(String name) {
+        return name != null && FACTION_NAME_PATTERN.matcher(name).matches();
+    }
+
+    public boolean isFactionNameAvailable(String name, WarFaction except) {
+        if (name.equalsIgnoreCase(DRAW))
+            return false;
+        return warFactions.values().stream().noneMatch(f -> f != except && name.equalsIgnoreCase(f.getName()));
+    }
+
+    private boolean ensureUniqueFactionName(WarFaction faction) {
+        var base = faction.getName();
+        if (isFactionNameAvailable(base, faction))
+            return false;
+
+        var suffix = 2;
+        while (!isFactionNameAvailable(base + "_" + suffix, faction))
+            suffix++;
+
+        United.logger().info("Faction name " + base + " is already in use, renaming to " + base + "_" + suffix, "UnitedWars");
+        faction.setName(base + "_" + suffix);
+        return true;
     }
 
     public void removeWarFaction(WarFaction faction) {
@@ -517,7 +573,7 @@ public class WarManager {
     }
 
     public WarFaction getWarFaction(String name) {
-        return warFactions.values().stream().filter(f -> name.equals(f.getName())).findFirst().orElse(null);
+        return warFactions.values().stream().filter(f -> name.equalsIgnoreCase(f.getName())).findFirst().orElse(null);
     }
 
     public void addWarZone(WarZone warZone) {

@@ -51,6 +51,7 @@ player:
   faction:
     not-faction-leader: "<red>Only faction leaders can do this.</red>"
     name-in-use: "<yellow>This name is already in use. Please choose a unique one.</yellow>"
+    name-invalid: "<yellow>Faction names must be 3-24 characters long and may only contain letters, numbers and underscores.</yellow>"
     setcolor-success: "<aqua>Faction color changed to {1}</aqua>"
     setname-success: "<aqua>Faction name changed to {1}</aqua>"
   war:
@@ -66,6 +67,8 @@ player:
       target-invalid: "<yellow>Target {1} not valid for this war goal.</yellow>"
     declare:
       not-declarer: "<yellow>This war book can only be used by an authorised member of {1}.</yellow>"
+      title-invalid: "<yellow>War names must be 3-40 characters long and may only contain letters, numbers, spaces, apostrophes and hyphens. Rename the book at an anvil and try again.</yellow>"
+      title-in-use: "<yellow>There is already a war called {1}. Rename the book at an anvil and try again.</yellow>"
     claim-dispute:
       confirm: "<red>This region is already being claimed. If you approve this claim, you will trigger a war with the claiming country. Continue?</red>"
       validation-error: "<yellow>Can't start a claim dispute: {1}</yellow>"

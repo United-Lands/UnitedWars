@@ -81,11 +81,25 @@ public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
             return;
         }
 
-        String title = "Unnamed_War_" + (new Random()).nextInt(10000, 99999);
         String description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.";
 
-        if (args.length >= 4)
+        String title;
+        if (args.length >= 4) {
             title = args[3];
+            if (!WarManager.instance().isValidWarTitle(title)) {
+                United.messenger().send(sender, "player.war.declare.title-invalid");
+                return;
+            }
+            if (!WarManager.instance().isWarTitleAvailable(title, null)) {
+                United.messenger().send(sender, "player.war.declare.title-in-use", title);
+                return;
+            }
+        } else {
+            var random = new Random();
+            do {
+                title = "Unnamed_War_" + random.nextInt(10000, 99999);
+            } while (!WarManager.instance().isWarTitleAvailable(title, null));
+        }
 
         War war = War.create(warGoal, obj1, obj2, title, description);
         if (war == null) {

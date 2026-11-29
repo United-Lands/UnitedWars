@@ -58,8 +58,12 @@ public class CmdWarFactionSetName implements UnitedCommandExecutor {
             return;
         }
 
-        var existingFaction = WarManager.instance().getWarFaction(args[1]);
-        if (existingFaction != null) {
+        if (!WarManager.instance().isValidFactionName(args[1])) {
+            United.messenger().send(sender, "player.faction.name-invalid");
+            return;
+        }
+
+        if (!WarManager.instance().isFactionNameAvailable(args[1], faction)) {
             United.messenger().send(sender, "player.faction.name-in-use");
             return;
         }

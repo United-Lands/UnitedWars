@@ -90,7 +90,16 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
             return;
         }
 
-        var warName = WarBookUtils.getWarName(heldItem).replace(" ", "_");
+        var warName = WarBookUtils.getWarName(heldItem);
+        if (!WarManager.instance().isValidWarTitle(warName)) {
+            United.messenger().send(sender, "player.war.declare.title-invalid");
+            return;
+        }
+        if (!WarManager.instance().isWarTitleAvailable(warName, null)) {
+            United.messenger().send(sender, "player.war.declare.title-in-use", warName);
+            return;
+        }
+
         var warDescription = WarBookUtils.getWarDescription(heldItem);
 
         War war = War.create(warGoal, declarer, target, warName, warDescription);

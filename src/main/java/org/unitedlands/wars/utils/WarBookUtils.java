@@ -90,7 +90,18 @@ public class WarBookUtils {
 
     public static String getWarName(ItemStack book) {
         ItemMeta meta = book.getItemMeta();
-        return PlainTextComponentSerializer.plainText().serialize(meta.displayName());
+        if (meta == null)
+            return null;
+
+        String name = null;
+        if (meta.hasDisplayName())
+            name = PlainTextComponentSerializer.plainText().serialize(meta.displayName());
+        else if (meta instanceof BookMeta bookMeta)
+            name = bookMeta.getTitle();
+        if (name == null)
+            return null;
+
+        return name.trim().replaceAll("\\s+", "_");
     }
 
     public static String getWarDescription(ItemStack book) {

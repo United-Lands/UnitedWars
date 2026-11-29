@@ -30,10 +30,10 @@ public class CmdWarAdminWarEnd implements UnitedCommandExecutor {
                 if (war == null)
                     return null;
                 List<String> factionNames = new ArrayList<>(war.getWarFactions().stream().map(WarFaction::getName).toList());
-                factionNames.add("DRAW");
+                factionNames.add(WarManager.DRAW);
                 return factionNames;
             case 3:
-                if (!args[1].equalsIgnoreCase("DRAW")) {
+                if (!args[1].equalsIgnoreCase(WarManager.DRAW)) {
                     var faction = WarManager.instance().getWarFaction(args[1]);
                     if (faction == null)
                         return null;
@@ -60,23 +60,21 @@ public class CmdWarAdminWarEnd implements UnitedCommandExecutor {
             return;
         }
 
-        if (!args[1].equalsIgnoreCase("DRAW")) {
+        if (!args[1].equalsIgnoreCase(WarManager.DRAW)) {
             var winningFaction = WarManager.instance().getWarFaction(args[1]);
-            if (winningFaction == null) {
+            if (winningFaction == null || !war.equals(winningFaction.getWar())) {
                 United.messenger().send(sender, "errors.object-not-found", args[1]);
                 return;
             }
 
-            war.setWinningFaction(winningFaction);
-            
-            if (args.length > 2) {
-                if (!winningFaction.getWinConditions().containsKey(args[2])) {
-                    United.messenger().send(sender, "errors.object-not-found", args[2]);
-                    return;
-                }
-
-                war.setWinningCondition(args[2]);
+            if (args.length > 2 && !winningFaction.getWinConditions().containsKey(args[2])) {
+                United.messenger().send(sender, "errors.object-not-found", args[2]);
+                return;
             }
+
+            war.setWinningFaction(winningFaction);
+            if (args.length > 2)
+                war.setWinningCondition(args[2]);
         }
 
         WarManager.instance().endWar(war);

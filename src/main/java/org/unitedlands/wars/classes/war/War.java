@@ -31,6 +31,8 @@ import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.utils.Serializers;
 
+import net.kyori.adventure.text.minimessage.MiniMessage;
+
 public class War implements Identifiable {
 
     @DatabaseField(id = true, width = 36, canBeNull = false)
@@ -108,7 +110,19 @@ public class War implements Identifiable {
     public String getCleanTitle() {
         if (title == null)
             return null;
-        return title.replace("_", " ");
+        return MiniMessage.miniMessage().escapeTags(title.replace("_", " "));
+    }
+
+    public String getSafeTitle() {
+        if (title == null)
+            return null;
+        return MiniMessage.miniMessage().escapeTags(title);
+    }
+
+    public String getSafeDescription() {
+        if (description == null)
+            return "";
+        return MiniMessage.miniMessage().escapeTags(description);
     }
 
     public String getDescription() {
