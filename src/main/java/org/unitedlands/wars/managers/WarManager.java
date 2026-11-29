@@ -355,6 +355,42 @@ public class WarManager {
             activeWar.refreshOnlinePlayerFactions();
     }
 
+    public String validateMercenary(WarFaction faction, Citizen citizen, Player player) {
+        if (getWarFaction(faction.getUuid()) == null)
+            return "faction-gone";
+        if (faction.getMercenaries().contains(citizen))
+            return "already-mercenary";
+        if (faction.getMercenaryCount() >= faction.getMaxMercenaries())
+            return "limit-reached";
+        if (!getPlayerWars(player).isEmpty())
+            return "player-in-war";
+        if (!citizenHasMilitaryRank(citizen))
+            return "no-military-rank";
+        return null;
+    }
+
+    public void addMercenary(WarFaction faction, Citizen citizen) {
+        faction.addMercenary(citizen);
+        databaseManager.getWarFactionService().updateAsync(faction);
+        faction.getWar().refreshOnlinePlayerFactions();
+    }
+
+    public void removeMercenary(WarFaction faction, Citizen citizen) {
+        faction.removeMercenary(citizen);
+        databaseManager.getWarFactionService().updateAsync(faction);
+
+        var player = Bukkit.getPlayer(citizen.getUuid());
+        if (player == null)
+            return;
+
+        var war = faction.getWar();
+        if (faction.equals(war.getPlayerFaction(player))) {
+            war.removePlayer(player);
+            WarMetaDataManager.instance().removeFactionPermission(player, faction);
+        }
+        war.refreshOnlinePlayerFactions();
+    }
+
     public boolean citizenHasMilitaryRank(Citizen citizen) {
 
         // Mayors and country leader always count as having a military rank

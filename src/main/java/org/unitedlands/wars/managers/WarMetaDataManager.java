@@ -195,6 +195,14 @@ public class WarMetaDataManager {
         UnitedWars.instance().getLuckPermsIntegration().addPermission(player, "faction." + warFaction.getUuid());
     }
 
+    public void removeFactionPermission(Player player, WarFaction warFaction) {
+        if (UnitedWars.instance().getLuckPermsIntegration() == null) {
+            United.logger().warning("Permission based features are disabled.", "UnitedWars");
+            return;
+        }
+        UnitedWars.instance().getLuckPermsIntegration().removePermission(player, "faction." + warFaction.getUuid());
+    }
+
     public void validateFactionPermissions(Player player) {
 
         if (UnitedWars.instance().getLuckPermsIntegration() == null) {

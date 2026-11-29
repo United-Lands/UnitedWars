@@ -11,10 +11,10 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.WarManager;
 
 @UnitedSubCommand(
-    parent = CmdWarAdminMercenary.class, 
-    name = "add", 
-    description = "Adds a mercenary to a war", 
-    usage = "/uwa mercenary add <faction> <player>", 
+    parent = CmdWarAdminMercenary.class,
+    name = "remove",
+    description = "Removes a mercenary from a war",
+    usage = "/uwa mercenary remove <faction> <player>",
     catchAll = true
 )
 
@@ -22,11 +22,17 @@ public class CmdWarAdminMercenaryRemove implements UnitedCommandExecutor {
 
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
-        return switch (args.length) {
-            case 1 -> WarManager.instance().getWarFactionNames();
-            case 2 -> WarManager.instance().getWarFaction(args[0]).getMercenaries().stream().map(Citizen::getName).toList();
-            default -> null;
-        };
+        switch (args.length) {
+            case 1:
+                return WarManager.instance().getWarFactionNames();
+            case 2:
+                var faction = WarManager.instance().getWarFaction(args[0]);
+                if (faction == null)
+                    return null;
+                return faction.getMercenaries().stream().map(Citizen::getName).toList();
+            default:
+                return null;
+        }
     }
 
     @Override
@@ -42,20 +48,19 @@ public class CmdWarAdminMercenaryRemove implements UnitedCommandExecutor {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;
         }
-        
+
         var citizen = UnitedLandsDataManager.instance().getCitizen(args[1]);
-        if (citizen == null) 
+        if (citizen == null) {
+            United.messenger().send(sender, "errors.player-not-found", args[1]);
             return;
-        
+        }
+
         if (!faction.getMercenaries().contains(citizen)) {
             United.messenger().send(sender, "admin.mercenary.remove.not-mercenary");
             return;
         }
 
-        faction.removeMercenary(citizen);
-        WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
-
-        faction.getWar().refreshOnlinePlayerFactions();
+        WarManager.instance().removeMercenary(faction, citizen);
 
         United.messenger().send(sender, "admin.mercenary.remove.success", citizen.getName(), faction.getCleanName());
     }

@@ -12,16 +12,14 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.WarManager;
 
 @UnitedSubCommand(
-    parent = CmdWarAdminMercenary.class, 
-    name = "add", 
-    description = "Adds a mercenary to a war", 
-    usage = "/uwa mercenary add <faction> <player>", 
+    parent = CmdWarAdminMercenary.class,
+    name = "add",
+    description = "Adds a mercenary to a war",
+    usage = "/uwa mercenary add <faction> <player>",
     catchAll = true
 )
 
 public class CmdWarAdminMercenaryAdd implements UnitedCommandExecutor {
-
-    
 
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
@@ -45,38 +43,26 @@ public class CmdWarAdminMercenaryAdd implements UnitedCommandExecutor {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;
         }
-        
+
         var player = Bukkit.getPlayer(args[1]);
         if (player == null || !player.isOnline()) {
             United.messenger().send(sender, "errors.player-not-found", args[1]);
             return;
         }
 
-        var maxMercs = faction.getMaxMercenaries();
-        if (maxMercs >= faction.getMercenaryCount()) {
-            United.messenger().send(sender, "admin.mercenary.add.limit-reached");
-            return;
-        }
-
-        var playerWars = WarManager.instance().getPlayerWars(player);
-        if (playerWars.size() > 0) {
-            United.messenger().send(sender, "admin.mercenary.add.player-in-war");
-            return;
-        }
-
         var citizen = UnitedLandsDataManager.instance().getCitizen(player);
-        if (citizen == null) 
+        if (citizen == null) {
+            United.messenger().send(sender, "errors.player-not-found", args[1]);
             return;
-
-        if (!WarManager.instance().citizenHasMilitaryRank(citizen)){
-            United.messenger().send(sender, "admin.mercenary.add.no-military-rank");
-            return;           
         }
 
-        faction.addMercenary(citizen);
-        WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
+        var error = WarManager.instance().validateMercenary(faction, citizen, player);
+        if (error != null) {
+            United.messenger().send(sender, "admin.mercenary.add." + error);
+            return;
+        }
 
-        faction.getWar().refreshOnlinePlayerFactions();
+        WarManager.instance().addMercenary(faction, citizen);
 
         United.messenger().send(sender, "admin.mercenary.add.success", player.getName(), faction.getCleanName());
     }

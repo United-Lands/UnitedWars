@@ -13,18 +13,16 @@ import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.managers.WarManager;
-import org.unitedlands.wars.managers.WarMetaDataManager;
 
 @UnitedSubCommand(
-    parent = CmdWarMercenary.class, 
-    name = "remove", 
-    description = "Removes a mercenary from a war faction", 
-    usage = "/war mercenary remove <faction> <player>", 
+    parent = CmdWarMercenary.class,
+    name = "remove",
+    description = "Removes a mercenary from a war faction",
+    usage = "/war mercenary remove <faction> <player>",
     catchAll = true
 )
 public class CmdWarMercenaryRemove implements UnitedCommandExecutor {
 
-    
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
@@ -38,7 +36,10 @@ public class CmdWarMercenaryRemove implements UnitedCommandExecutor {
                 return playerFactions.stream().map(WarFaction::getName).toList();
             }
         } else if (args.length == 2) {
-            return WarManager.instance().getWarFaction(args[0]).getMercenaries().stream().map(Citizen::getName).toList();
+            var faction = WarManager.instance().getWarFaction(args[0]);
+            if (faction == null)
+                return null;
+            return faction.getMercenaries().stream().map(Citizen::getName).toList();
         }
         return null;
     }
@@ -64,27 +65,24 @@ public class CmdWarMercenaryRemove implements UnitedCommandExecutor {
             return;
         }
 
-        var targetPlayer = Bukkit.getPlayer(args[1]);
-        if (targetPlayer == null || !targetPlayer.isOnline()) {
+        var targetCitizen = UnitedLandsDataManager.instance().getCitizen(args[1]);
+        if (targetCitizen == null) {
             United.messenger().send(sender, "errors.player-not-found", args[1]);
             return;
         }
-        var targetCitizen = UnitedLandsDataManager.instance().getCitizen(player);
-        if (targetCitizen == null) 
-            return;
-
 
         if (!faction.getMercenaries().contains(targetCitizen)) {
             United.messenger().send(sender, "player.mercenary.remove.not-mercenary");
             return;
         }
 
-        WarMetaDataManager.instance().setWarLives(targetPlayer, faction.getWar(), 0);
-
-        faction.getWar().refreshOnlinePlayerFactions();
+        WarManager.instance().removeMercenary(faction, targetCitizen);
 
         United.messenger().send(sender, "player.mercenary.remove.success", targetCitizen.getName(), faction.getCleanName());
 
+        var targetPlayer = Bukkit.getPlayer(targetCitizen.getUuid());
+        if (targetPlayer != null)
+            United.messenger().send(targetPlayer, "player.mercenary.remove.removed", faction.getCleanName(), faction.getWar().getCleanTitle());
     }
 
 }

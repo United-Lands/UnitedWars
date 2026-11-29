@@ -572,6 +572,15 @@ public class War implements Identifiable {
         return playerFactions.get(player);
     }
 
+    public void removePlayer(Player player) {
+        var faction = playerFactions.remove(player);
+        if (faction == null)
+            return;
+        var factionPlayerList = factionPlayers.get(faction);
+        if (factionPlayerList != null)
+            factionPlayerList.remove(player);
+    }
+
     public boolean hasChunkInWarZone(Coordinates coords) {
         return getWarZones().stream().anyMatch(z -> z.isInArea(coords));
     }

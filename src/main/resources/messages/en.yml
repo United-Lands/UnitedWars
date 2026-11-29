@@ -21,6 +21,8 @@ admin:
       limit-reached: "<red>Faction has already reached mercenary limit.</red>"
       player-in-war: "<red>Player is already in a war.</red>"
       no-military-rank: "<red>Player doesn't have a military rank.</red>"
+      already-mercenary: "<red>Player is already a mercenary in that faction.</red>"
+      faction-gone: "<red>That faction's war has already ended.</red>"
       success: "<aqua>Added player {1} as mercenary to faction {2}.</aqua>"
     remove:
       not-mercenary: "<red>Player is not a mercenary in that faction.</red>"
@@ -82,10 +84,16 @@ player:
       limit-reached: "<yellow>Your faction has already reached its mercenary limit.</yellow>"
       player-in-war: "<yellow>This player is already in a war.</yellow>"
       no-military-rank: "<yellow>This player doesn't have a military rank.</yellow>"
+      already-mercenary: "<yellow>This player is already a mercenary in your faction.</yellow>"
+      faction-gone: "<yellow>This faction's war has already ended.</yellow>"
+      confirm: "<gray>{1} wants to hire you as a mercenary for faction <white>{2}</white> in the war <white>{3}</white>. Accept?</gray>"
+      joined: "<aqua>You are now fighting as a mercenary for {1} in the war {2}.</aqua>"
+      invite-invalid: "<yellow>This mercenary offer is no longer valid.</yellow>"
       success: "<aqua>Added player {1} as mercenary to {2}.</aqua>"
     remove:
       not-mercenary: "<red>This player is not a mercenary in your faction.</red>"
-      success: "<aqua>Excluded player {1} from fighting for faction {2}.</aqua>"
+      success: "<aqua>Removed player {1} as mercenary of faction {2}.</aqua>"
+      removed: "<yellow>You are no longer a mercenary for {1} in the war {2}.</yellow>"
 
 
 # +---------------------------------------------+ #
