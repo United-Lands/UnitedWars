@@ -83,13 +83,11 @@ public class CmdWarcampCreate implements UnitedCommandExecutor {
         WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
 
         var war = faction.getWar();
-        var warcamp = war.createWarcamp(faction);
+        war.createWarcamp(faction);
 
         WarcampUtils.place(location.getChunk());
 
-        WarManager.instance().addWarZone(warcamp);
         SiegeManager.instance().updateSieges();
-        WarManager.instance().getDatabaseManager().getWarZoneService().createAsync(warcamp);
 
         //WarcampManager.instance().registerWarCamp(faction, location);
 

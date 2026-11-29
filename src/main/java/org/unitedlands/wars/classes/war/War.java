@@ -342,7 +342,7 @@ public class War implements Identifiable {
 
     public WarZone createWarcamp(WarFaction faction) {
         var warcampZone = getWarGoal().createWarcampZone(this, faction);
-        addWarZone(warcampZone);
+        WarManager.instance().addWarZoneToWar(this, warcampZone);
 
         return warcampZone;
     }

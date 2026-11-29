@@ -625,6 +625,16 @@ public class WarManager {
         warZones.put(warZone.getUuid(), warZone);
     }
 
+    public void addWarZoneToWar(War war, WarZone warZone) {
+        war.addWarZone(warZone);
+        addWarZone(warZone);
+
+        databaseManager.getWarZoneService().createAsync(warZone);
+        war.setStateChanged(false);
+        WarsDbService.onWriteFailed(databaseManager.getWarService().updateAsync(war),
+                "war " + war.getUuid(), () -> war.setStateChanged(true));
+    }
+
     public void removeWarZone(WarZone warZone) {
         warZones.remove(warZone.getUuid());
     }
