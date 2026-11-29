@@ -403,6 +403,36 @@ public class WarManager {
         return null;
     }
 
+    public WarGoal.ValidationResult validateInvite(WarFaction faction, GeopolObject receiver) {
+        var war = faction.getWar();
+        if (getWarFaction(faction.getUuid()) == null || war == null || Boolean.TRUE.equals(war.hasEnded()))
+            return new WarGoal.ValidationResult(false, United.messenger().get("errors.invite.war-ended"));
+
+        if (Boolean.TRUE.equals(war.isActive()) && !UnitedWarsConfig.get().allowInvitesDuringWar())
+            return new WarGoal.ValidationResult(false, United.messenger().get("errors.invite.war-active"));
+
+        if (war.isParticipant(receiver))
+            return new WarGoal.ValidationResult(false, United.messenger().get("errors.invite.already-participant", receiver.getCleanName()));
+
+        if (hasMercenariesInWar(war, receiver))
+            return new WarGoal.ValidationResult(false, United.messenger().get("errors.invite.has-mercenaries", receiver.getCleanName()));
+
+        return war.getWarGoal().validateInvite(faction, receiver);
+    }
+
+    private boolean hasMercenariesInWar(War war, GeopolObject receiver) {
+        for (var warFaction : war.getWarFactions()) {
+            for (var mercenary : warFaction.getMercenaries()) {
+                var settlement = mercenary.getSettlement();
+                if (settlement == null)
+                    continue;
+                if (receiver.equals(settlement) || receiver.equals(settlement.getCountry()))
+                    return true;
+            }
+        }
+        return false;
+    }
+
     public void addMercenary(WarFaction faction, Citizen citizen) {
         faction.addMercenary(citizen);
         databaseManager.getWarFactionService().updateAsync(faction);

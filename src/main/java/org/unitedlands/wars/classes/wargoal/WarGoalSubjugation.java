@@ -162,10 +162,5 @@ public class WarGoalSubjugation extends WarGoal {
         // Subjugations have to be fought alone
         return new ValidationResult(false, United.messenger().get("errors.invite.invite-not-supported"));
     }
-    
-    @Override
-    public void joinWar(GeopolObject joiner, WarFaction faction) {
-
-    }
 
 }

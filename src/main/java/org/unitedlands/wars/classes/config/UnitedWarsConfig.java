@@ -38,6 +38,9 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
     @UnitedSetting(key = "world-blacklist")
     List<String> worldBlacklist();
 
+    @UnitedSetting(key = "allow-invites-during-war", def = "false")
+    boolean allowInvitesDuringWar();
+
     @UnitedSection(key = "war-goal-settings")
     UnitedDynamicSection<WarGoalSetting> warGoalSettings();
 

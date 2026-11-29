@@ -14,6 +14,10 @@ errors:
     invite-not-supported: "This type of war doesn't allow inviting others."
     receiver-must-be-country: "Only countries can be invited to this war."
     receiver-must-be-in-same-region: "Only settlements in the same region can be invited to this revolt."
+    war-ended: "This war has already ended."
+    war-active: "Invitations are only possible during the warmup phase."
+    already-participant: "{1} is already taking part in this war."
+    has-mercenaries: "{1} has citizens fighting as mercenaries in this war."
 
 admin:
   mercenary:
@@ -95,7 +99,9 @@ player:
   invite:
     joined: "<broadcast>{1} just joined faction {2} in the war {3}!</broadcast>"
     validation-error: "<error>{1}</error>"
-    already-participant: "<yellow>{1} is already taking part in this war.</yellow>"
+    receiver-leader-offline: "<yellow>The leader of {1} must be online to receive the invitation.</yellow>"
+    confirm: "<gray>{1} invites <white>{2}</white> to join faction <white>{3}</white> in the war <white>{4}</white>. Accept?</gray>"
+    invite-invalid: "<yellow>This war invitation is no longer valid.</yellow>"
   mercenary:
     add:
       limit-reached: "<yellow>Your faction has already reached its mercenary limit.</yellow>"

@@ -19,8 +19,6 @@ import org.unitedlands.wars.classes.warcondition.WarConditionOwnNoWarZones;
 import org.unitedlands.wars.classes.warcondition.WarConditionReachScore;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.events.WarGoalValidationEvent;
-import org.unitedlands.wars.events.WarInviteEvent;
-import org.unitedlands.wars.managers.WarManager;
 
 public class WarGoalConquest extends WarGoal {
 
@@ -200,26 +198,7 @@ public class WarGoalConquest extends WarGoal {
         if (!(receiver instanceof Country)) {
             return new ValidationResult(false, United.messenger().get("errors.invite.receiver-must-be-country"));
         }
-
-        // Let other plugins check conditions
-        WarInviteEvent warInviteEvent = new WarInviteEvent(inviter.getWar(), inviter, receiver);
-        warInviteEvent.callEvent();
-
-        if (warInviteEvent.isCancelled()) {
-            return new ValidationResult(false, warInviteEvent.getCancelMessage());
-        }
-
-        return new ValidationResult(true, null);
+        return validateExternally(inviter, receiver);
     }
-
-    @Override
-    public void joinWar(GeopolObject joiner, WarFaction faction) {
-
-        faction.addCountry((Country) joiner);
-        WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
-
-        WarManager.instance().updatePlayerLists();
-    }
-
 
 }

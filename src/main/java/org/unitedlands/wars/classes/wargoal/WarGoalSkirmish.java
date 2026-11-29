@@ -101,11 +101,6 @@ public class WarGoalSkirmish extends WarGoal {
         return new ValidationResult(false, United.messenger().get("errors.invite.invite-not-supported"));
     }
 
-    
-    @Override
-    public void joinWar(GeopolObject joiner, WarFaction faction) {
-        // Skirmish wars don't allow anyone to join
-    }
 
     @Override
     public void resolve(War war) {

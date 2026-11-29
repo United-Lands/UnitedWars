@@ -53,6 +53,9 @@ world-blacklist:
 # Duration of war immunity for towns that come out of a defensice war
 war-immunity-duration: 10080 # in minutes
 
+# Allow factions to invite countries and settlements after the warmup phase has ended
+allow-invites-during-war: false
+
 # Settings for different war goals
 war-goal-settings:
   skirmish:

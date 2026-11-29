@@ -124,14 +124,10 @@ public class WarGoalClaimDispute extends WarGoal {
     
     @Override
     public ValidationResult validateInvite(WarFaction inviter, GeopolObject receiver) {
-        // Claims disputes have to be fought alone
-        return new ValidationResult(false, United.messenger().get("errors.invite.invite-not-supported"));
-    }
-
-    @Override
-    public void joinWar(GeopolObject joiner, WarFaction faction) {
-        // TODO Auto-generated method stub
-
+        if (!(receiver instanceof Country)) {
+            return new ValidationResult(false, United.messenger().get("errors.invite.receiver-must-be-country"));
+        }
+        return validateExternally(inviter, receiver);
     }
 
 }

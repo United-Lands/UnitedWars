@@ -17,7 +17,6 @@ import org.unitedlands.wars.classes.warcondition.WarConditionOwnNoWarZones;
 import org.unitedlands.wars.classes.warcondition.WarConditionReachScore;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.events.WarGoalValidationEvent;
-import org.unitedlands.wars.events.WarInviteEvent;
 
 public class WarGoalRevolt extends WarGoal {
 
@@ -205,7 +204,6 @@ public class WarGoalRevolt extends WarGoal {
 
     @Override
     public ValidationResult validateInvite(WarFaction inviter, GeopolObject receiver) {
-        // Conquests only allow inviting other countries
         if (!(receiver instanceof Country) && !(receiver instanceof Settlement)) {
             return new ValidationResult(false, United.messenger().get("errors.invite.invalid-receiver"));
         }
@@ -234,35 +232,7 @@ public class WarGoalRevolt extends WarGoal {
             return new ValidationResult(false, United.messenger().get("errors.invite.invite-not-supported"));
         }
 
-        // Let other plugins check conditions
-        WarInviteEvent warInviteEvent = new WarInviteEvent(inviter.getWar(), inviter, receiver);
-        warInviteEvent.callEvent();
-
-        if (warInviteEvent.isCancelled()) {
-            return new ValidationResult(false, warInviteEvent.getCancelMessage());
-        }
-
-        return new ValidationResult(true, null);
+        return validateExternally(inviter, receiver);
     }
-
-    @Override
-    public void joinWar(GeopolObject joiner, WarFaction faction) {
-
-        // Both countries and settlements can join in a revolt war.
-
-        // var country = UnitedLandsDataManager.instance().getCountry(joiner);
-        // if (country != null) {
-        //     handleCountryJoin(country, war);
-        // } else {
-        //     var settlement = UnitedLandsDataManager.instance().getSettlement(joiner);
-        //     if (settlement != null) {
-        //         handleSettlementJoin(settlement, war);
-        //     }
-        // }
-
-    }
-
-
-
 
 }

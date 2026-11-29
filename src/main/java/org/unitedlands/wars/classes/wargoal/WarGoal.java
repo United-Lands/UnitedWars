@@ -19,6 +19,8 @@ import org.unitedlands.wars.classes.warzone.WarZoneRegion;
 import org.unitedlands.wars.classes.warzone.WarZoneSettlement;
 import org.unitedlands.wars.classes.warzone.WarZoneWarcamp;
 import org.unitedlands.wars.classes.warzone.WarZone;
+import org.unitedlands.wars.events.WarInviteEvent;
+import org.unitedlands.wars.managers.WarManager;
 
 public abstract class WarGoal {
 
@@ -42,7 +44,27 @@ public abstract class WarGoal {
 
     public abstract ValidationResult validateInvite(WarFaction inviter, GeopolObject receiver);
 
-    public abstract void joinWar(GeopolObject joiner, WarFaction faction);
+    public void joinWar(GeopolObject joiner, WarFaction faction) {
+        if (joiner instanceof Country country)
+            faction.addCountry(country);
+        else if (joiner instanceof Settlement settlement)
+            faction.addSettlement(settlement);
+        else
+            return;
+
+        WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
+        faction.getWar().refreshOnlinePlayerFactions();
+    }
+
+    protected ValidationResult validateExternally(WarFaction inviter, GeopolObject receiver) {
+        var warInviteEvent = new WarInviteEvent(inviter.getWar(), inviter, receiver);
+        warInviteEvent.callEvent();
+
+        if (warInviteEvent.isCancelled())
+            return new ValidationResult(false, warInviteEvent.getCancelMessage());
+
+        return new ValidationResult(true, null);
+    }
 
     public abstract void resolve(War war);
 
