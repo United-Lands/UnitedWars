@@ -73,6 +73,7 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
         @UnitedSetting(key = "health-decay-rate",               def = "1")      int                     healthDecayRate,
         @UnitedSetting(key = "health-restore-rate",             def = "1")      int                     healthRestoreRate,
         @UnitedSetting(key = "capture-health-reset-percent",    def = "25")     int                     captureHealthResetPercent,
+        @UnitedSetting(key = "region-zone-search-radius",       def = "32")     int                     regionZoneSearchRadius,
         @UnitedSection(key = "chunk-max-health")                                UnitedDynamicSection<GeneralIntValueSetting> chunkMaxHealth,
         @UnitedSetting(key = "disabled-commands",               def = "")       List<String> disabledCommands
     ) { }

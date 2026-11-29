@@ -48,6 +48,11 @@ public class WarZone implements Identifiable {
     @DatabaseField(width = 36, columnName = "occupier_id")
     private UUID occupierId;
 
+    @DatabaseField(columnName = "anchor_x", canBeNull = true)
+    protected Integer anchorX;
+    @DatabaseField(columnName = "anchor_z", canBeNull = true)
+    protected Integer anchorZ;
+
     private transient boolean siegeEnabled;
 
     private transient WarFaction faction;
@@ -105,6 +110,19 @@ public class WarZone implements Identifiable {
 
     public void setFactionId(UUID factionId) {
         this.factionId = factionId;
+    }
+
+    public Integer getAnchorX() {
+        return anchorX;
+    }
+
+    public Integer getAnchorZ() {
+        return anchorZ;
+    }
+
+    public void setAnchor(Coordinates anchor) {
+        this.anchorX = anchor != null ? anchor.getX() : null;
+        this.anchorZ = anchor != null ? anchor.getZ() : null;
     }
 
     public WarFaction getFaction() {
@@ -336,6 +354,8 @@ public class WarZone implements Identifiable {
         regionWarZone.setFactionId(this.factionId);
         regionWarZone.setOccupierId(this.occupierId);
         regionWarZone.setOccupied(this.isOccupied);
+        regionWarZone.anchorX = this.anchorX;
+        regionWarZone.anchorZ = this.anchorZ;
 
         return regionWarZone;
     }

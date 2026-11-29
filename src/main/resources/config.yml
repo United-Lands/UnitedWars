@@ -159,6 +159,10 @@ siege-settings:
   # Percentage of max health a non-occupiable chunk (e.g. war camps) is reset to after being captured,
   # so the previous owner can't recapture it instantly. Always at least 1 HP.
   capture-health-reset-percent: 25
+  # Region war zones are placed on the nearest 5x5 chunk area that doesn't touch any settlement or
+  # other war zone of the same war. Areas centered inside the target region are preferred, otherwise
+  # the nearest free area outside of it is used. Maximum search distance from the region home in chunks.
+  region-zone-search-radius: 32
   # Initial max health points for chunk types
   chunk-max-health:
     default: 

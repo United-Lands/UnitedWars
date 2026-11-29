@@ -104,7 +104,11 @@ public class WarGoalConquest extends WarGoal {
 
         // If the target region has one or more nation towns, those will be the target
         // of the conquest. Otherwise the region center will be the war zone.
-        zones.addAll(createRegionTargetZones(war, defenderFactions.getFirst(), targetRegion));
+        zones.addAll(createRegionTargetZones(war, defenderFactions.getFirst(), targetRegion, zones));
+        if (zones.isEmpty()) {
+            United.logger().error("No target zones could be created for war goal conquest.", "UnitedWars");
+            return new HashSet<>();
+        }
 
         // To allow counter attacks for the defenders, find the attacker region that is
         // closest to the target region and also make it a war zone according to the
@@ -117,7 +121,7 @@ public class WarGoalConquest extends WarGoal {
 
         var targetRegionHome = new Vector(targetRegion.getHomeChunkCoordinatesX(), 0, targetRegion.getHomeChunkCoordinatesZ());
 
-        var counterAttackZones = createCounterAttackZones(war, attackerFactions.getFirst(), attackerCountry, targetRegionHome, null);
+        var counterAttackZones = createCounterAttackZones(war, attackerFactions.getFirst(), attackerCountry, targetRegionHome, null, zones);
         if (counterAttackZones.isEmpty()) {
             United.logger().error("No counter attack zones found for attacking country in war goal conquest.", "UnitedWars");
             return new HashSet<>();

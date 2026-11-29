@@ -1,6 +1,9 @@
 package org.unitedlands.wars.classes.wargoal;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -21,6 +24,7 @@ import org.unitedlands.wars.classes.warzone.WarZoneWarcamp;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.events.WarInviteEvent;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.utils.RegionZoneSearch;
 
 public abstract class WarGoal {
 
@@ -119,11 +123,22 @@ public abstract class WarGoal {
         return settlementZone;
     }
 
-    public WarZone createRegionZone(War war, WarFaction owningFaction, Region region) {
+    public WarZone createRegionZone(War war, WarFaction owningFaction, Region region, Collection<WarZone> siblingZones) {
+        List<WarZone> blockingZones = new ArrayList<>(war.getWarZones());
+        blockingZones.addAll(siblingZones);
+
+        var radius = UnitedWarsConfig.get().siegeSettings().regionZoneSearchRadius();
+        var anchor = RegionZoneSearch.findAnchor(region, blockingZones, radius);
+        if (anchor == null) {
+            United.logger().error("No free area found within " + radius + " chunks of region " + region.getName() + " for a region war zone.", "UnitedWars");
+            return null;
+        }
+
         var regionZone = new WarZoneRegion();
         regionZone.setUuid(UUID.randomUUID());
         regionZone.setWar(war);
         regionZone.setGeopolObjectId(region.getUuid());
+        regionZone.setAnchor(anchor);
         if (owningFaction != null) {
             regionZone.setFaction(owningFaction);
             regionZone.setOccupier(owningFaction);
@@ -132,11 +147,13 @@ public abstract class WarGoal {
         return regionZone;
     }
 
-    protected Set<WarZone> createRegionTargetZones(War war, WarFaction owningFaction, Region region) {
+    protected Set<WarZone> createRegionTargetZones(War war, WarFaction owningFaction, Region region, Collection<WarZone> siblingZones) {
         Set<WarZone> zones = new HashSet<>();
         var countrySettlements = region.getSettlements().stream().filter(s -> s.hasCountry()).toList();
         if (countrySettlements.isEmpty()) {
-            zones.add(createRegionZone(war, owningFaction, region));
+            var regionZone = createRegionZone(war, owningFaction, region, siblingZones);
+            if (regionZone != null)
+                zones.add(regionZone);
         } else {
             for (var settlement : countrySettlements) {
                 zones.add(createSettlementZone(war, owningFaction, settlement));
@@ -145,7 +162,8 @@ public abstract class WarGoal {
         return zones;
     }
 
-    protected Set<WarZone> createCounterAttackZones(War war, WarFaction owningFaction, Country country, Vector origin, Region excludedRegion) {
+    protected Set<WarZone> createCounterAttackZones(War war, WarFaction owningFaction, Country country, Vector origin, Region excludedRegion,
+            Collection<WarZone> siblingZones) {
         Region closestRegion = null;
         double closestDistance = Double.POSITIVE_INFINITY;
         for (var region : country.getRegions()) {
@@ -160,7 +178,7 @@ public abstract class WarGoal {
         }
 
         if (closestRegion != null)
-            return createRegionTargetZones(war, owningFaction, closestRegion);
+            return createRegionTargetZones(war, owningFaction, closestRegion, siblingZones);
 
         Set<WarZone> zones = new HashSet<>();
         if (excludedRegion != null) {

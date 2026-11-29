@@ -11,6 +11,8 @@ import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 
 public class WarZoneRegion extends WarZone {
 
+    public static final int HALF_SIZE = 2;
+
     public WarZoneRegion() {
         this.type = "region";
     }
@@ -36,17 +38,19 @@ public class WarZoneRegion extends WarZone {
         }
 
         var homeChunk = region.getHomeChunkCoordinates();
-        this.captureArea.add(new CaptureZoneChunk(homeChunk, "region-home", true));
+        Coordinates anchor;
+        if (anchorX == null || anchorZ == null) {
+            United.logger().warning("War zone " + getUuid() + " has no anchor, falling back to the home chunk of region " + region.getName(), "UnitedWars");
+            anchor = homeChunk;
+        } else {
+            anchor = new Coordinates(anchorX, anchorZ, homeChunk.getWorldName());
+        }
 
-        var startX = homeChunk.getX() - 2;
-        var startZ = homeChunk.getZ() - 2;
-        var endX = homeChunk.getX() + 2;
-        var endZ = homeChunk.getZ() + 2;
+        this.captureArea.add(new CaptureZoneChunk(anchor, "region-home", true));
 
-        for (var x = startX; x <= endX; x++) {
-            for (var z = startZ; z <= endZ; z++) {
-                var coords = new Coordinates(x, z, homeChunk.getWorldName());
-                this.area.add(coords);
+        for (var x = anchor.getX() - HALF_SIZE; x <= anchor.getX() + HALF_SIZE; x++) {
+            for (var z = anchor.getZ() - HALF_SIZE; z <= anchor.getZ() + HALF_SIZE; z++) {
+                this.area.add(new Coordinates(x, z, anchor.getWorldName()));
             }
         }
 

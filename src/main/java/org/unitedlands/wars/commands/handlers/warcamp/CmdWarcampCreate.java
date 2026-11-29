@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
+import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.commands.CmdWarcamp;
 import org.unitedlands.wars.managers.SiegeManager;
@@ -76,6 +77,11 @@ public class CmdWarcampCreate implements UnitedCommandExecutor {
         var settlement = UnitedLandsDataManager.instance().getSettlement(location);
         if (settlement != null) {
             United.messenger().send(sender, "player.warcamp.not-wilderness");
+            return;
+        }
+
+        if (faction.getWar().hasChunkInWarZone(CoordinateUtils.locationToChunkCoordinates(location))) {
+            United.messenger().send(sender, "player.warcamp.inside-war-zone");
             return;
         }
 

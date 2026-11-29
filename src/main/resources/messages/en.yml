@@ -94,6 +94,7 @@ player:
   warcamp:
     already-set: "<yellow>Your faction already has a war camp.</yellow>"
     not-wilderness: "<yellow>War camps can only be set up in the wilderness.</yellow>"
+    inside-war-zone: "<yellow>War camps can't be set up inside a war zone of this war.</yellow>"
     war-active: "<yellow>War camps can't be set up while the war is active.</yellow>"
     wrong-world: "<yellow>War camps must be set up in the same world the war takes place in.</yellow>"
   invite:

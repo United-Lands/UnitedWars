@@ -129,7 +129,10 @@ public class WarGoalRevolt extends WarGoal {
 
         Set<WarZone> zones = new HashSet<>();
         zones.add(createSettlementZone(war, attackerFactions.getFirst(), (Settlement) declarer));
-        zones.add(createRegionZone(war, defenderFactions.getFirst(), (Region) target));
+        var regionZone = createRegionZone(war, defenderFactions.getFirst(), (Region) target, zones);
+        if (regionZone == null)
+            return new HashSet<>();
+        zones.add(regionZone);
 
         return zones;
     }

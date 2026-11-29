@@ -113,7 +113,7 @@ public class WarGoalSubjugation extends WarGoal {
         var settlement = (Settlement) target;
         var settlementHome = new Vector(settlement.getHomeChunkCoordinatesX(), 0, settlement.getHomeChunkCoordinatesZ());
 
-        var counterAttackZones = createCounterAttackZones(war, attackerFactions.getFirst(), attackerCountry, settlementHome, settlement.getRegion());
+        var counterAttackZones = createCounterAttackZones(war, attackerFactions.getFirst(), attackerCountry, settlementHome, settlement.getRegion(), zones);
         if (counterAttackZones.isEmpty()) {
             United.logger().error("No counter attack zones found for attacking country in war goal subjugation.", "UnitedWars");
             return new HashSet<>();

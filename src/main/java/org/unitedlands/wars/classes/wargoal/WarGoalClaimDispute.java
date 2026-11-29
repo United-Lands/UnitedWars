@@ -85,7 +85,9 @@ public class WarGoalClaimDispute extends WarGoal {
     @Override
     public Set<WarZone> createWarZones(GeopolObject declarerCountry, GeopolObject targetRegion, War war) {
         Set<WarZone> zones = new HashSet<>();
-        zones.add(createRegionZone(war, null, (Region) targetRegion));
+        var regionZone = createRegionZone(war, null, (Region) targetRegion, zones);
+        if (regionZone != null)
+            zones.add(regionZone);
         return zones;
     }
 
