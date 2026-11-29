@@ -26,7 +26,9 @@ public class CmdWarMilitaryRankAdd implements UnitedCommandExecutor {
 
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
-        var citizen = UnitedLandsDataManager.instance().getCitizen((Player) sender);
+        if (!(sender instanceof Player player))
+            return null;
+        var citizen = UnitedLandsDataManager.instance().getCitizen(player);
         if (citizen == null || citizen.getCountry() == null)
             return null;
         return switch (args.length) {
@@ -66,6 +68,11 @@ public class CmdWarMilitaryRankAdd implements UnitedCommandExecutor {
         var targetCitizen = UnitedLandsDataManager.instance().getCitizen(args[0]);
         if (targetCitizen == null) {
             United.messenger().send(sender, "errors.player-not-found", args[0]);
+            return;
+        }
+
+        if (WarManager.instance().isCitizenInActiveWar(targetCitizen)) {
+            United.messenger().send(sender, "player.military-rank.in-active-war", targetCitizen.getName());
             return;
         }
 

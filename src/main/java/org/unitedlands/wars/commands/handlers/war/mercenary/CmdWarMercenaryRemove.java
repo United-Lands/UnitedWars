@@ -1,6 +1,5 @@
 package org.unitedlands.wars.commands.handlers.war.mercenary;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.Bukkit;
@@ -11,7 +10,6 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.managers.WarManager;
 
 @UnitedSubCommand(
@@ -26,15 +24,7 @@ public class CmdWarMercenaryRemove implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            var player = (Player) sender;
-            var playerWars = WarManager.instance().getPlayerWars(player);
-            if (playerWars.size() > 0) {
-                List<WarFaction> playerFactions = new ArrayList<>();
-                for (var war : playerWars) {
-                    playerFactions.add(war.getPlayerFaction(player));
-                }
-                return playerFactions.stream().map(WarFaction::getName).toList();
-            }
+            return WarManager.instance().getPlayerFactionNames(sender);
         } else if (args.length == 2) {
             var faction = WarManager.instance().getWarFaction(args[0]);
             if (faction == null)

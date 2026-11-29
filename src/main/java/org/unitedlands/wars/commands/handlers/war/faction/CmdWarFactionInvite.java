@@ -1,6 +1,5 @@
 package org.unitedlands.wars.commands.handlers.war.faction;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.command.CommandSender;
@@ -9,7 +8,6 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.managers.WarManager;
 
 @UnitedSubCommand(
@@ -26,18 +24,7 @@ public class CmdWarFactionInvite implements UnitedCommandExecutor {
     public List<String> handleTab(CommandSender sender, String[] args) {
         switch (args.length) {
             case 1:
-                var player = (Player) sender;
-                var playerWars = WarManager.instance().getPlayerWars(player);
-                if (playerWars.size() > 0) {
-                    List<WarFaction> playerFactions = new ArrayList<>();
-                    for (var war : playerWars) {
-                        var playerFaction = war.getPlayerFaction(player);
-                        if (playerFaction != null)
-                            playerFactions.add(playerFaction);
-                    }
-                    return playerFactions.stream().map(WarFaction::getName).toList();
-                }
-                break;
+                return WarManager.instance().getPlayerFactionNames(sender);
             case 2:
                 var options = UnitedLandsDataManager.instance().getCountryNames();
                 options.addAll(UnitedLandsDataManager.instance().getSettlementNames());

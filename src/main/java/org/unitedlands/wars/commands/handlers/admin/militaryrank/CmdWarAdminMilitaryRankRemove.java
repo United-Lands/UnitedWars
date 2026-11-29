@@ -41,6 +41,11 @@ public class CmdWarAdminMilitaryRankRemove implements UnitedCommandExecutor {
             return;
         }
 
+        if (WarManager.instance().isCitizenInActiveWar(targetCitizen)) {
+            United.messenger().send(sender, "admin.military-rank.in-active-war", targetCitizen.getName());
+            return;
+        }
+
         var rank = WarManager.instance().getCitizenMilitaryRank(targetCitizen);
         if (rank.equals(WarManager.DEFAULT_MILITARY_RANK)) {
             United.messenger().send(sender, "admin.military-rank.no-rank", targetCitizen.getName());

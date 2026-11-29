@@ -611,6 +611,13 @@ public class War implements Identifiable {
         return false;
     }
 
+    public boolean isCitizenParticipant(Citizen citizen) {
+        var settlement = citizen.getSettlement();
+        if (settlement != null && isParticipant(settlement))
+            return true;
+        return getWarFactions().stream().anyMatch(f -> f.getMercenaries().contains(citizen));
+    }
+
     public void removePlayer(Player player) {
         var faction = playerFactions.remove(player);
         if (faction == null)

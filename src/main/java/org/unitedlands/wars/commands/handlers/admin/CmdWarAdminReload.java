@@ -13,7 +13,7 @@ import org.unitedlands.wars.schedulers.WarScheduler;
 @UnitedSubCommand(
     parent = CmdWarAdmin.class, 
     name = "reload", 
-    description = "Reloads configd", 
+    description = "Reloads config", 
     usage = "/uwa reload"
 )
 

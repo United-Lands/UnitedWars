@@ -40,6 +40,9 @@ admin:
     add-success: "<aqua>Assigned military rank {1} to {2}.</aqua>"
     no-rank: "<red>{1} doesn't have a military rank.</red>"
     remove-success: "<aqua>Removed military rank {1} from {2}.</aqua>"
+    in-active-war: "<red>{1} is taking part in an active war. Military ranks can't be changed until the war is over.</red>"
+  npc:
+    war-not-active: "<red>NPCs can only be created for active wars.</red>"
 
 player:
   military-rank:
@@ -54,6 +57,7 @@ player:
     no-rank: "<yellow>{1} doesn't have a military rank.</yellow>"
     remove-success: "<aqua>Removed military rank {1} from {2}.</aqua>"
     lost: "<yellow>You have lost your military rank {1}.</yellow>"
+    in-active-war: "<yellow>{1} is taking part in an active war. Military ranks can't be changed until the war is over.</yellow>"
   faction:
     not-faction-leader: "<red>Only faction leaders can do this.</red>"
     name-in-use: "<yellow>This name is already in use. Please choose a unique one.</yellow>"

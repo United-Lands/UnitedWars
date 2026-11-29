@@ -1,6 +1,5 @@
 package org.unitedlands.wars.commands.handlers.warcamp;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.command.CommandSender;
@@ -9,7 +8,6 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.commands.CmdWarcamp;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
@@ -27,15 +25,7 @@ public class CmdWarcampCreate implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            var player = (Player) sender;
-            var playerWars = WarManager.instance().getPlayerWars(player);
-            if (playerWars.size() > 0) {
-                List<WarFaction> playerFactions = new ArrayList<>();
-                for (var war : playerWars) {
-                    playerFactions.add(war.getPlayerFaction(player));
-                }
-                return playerFactions.stream().map(WarFaction::getName).toList();
-            }
+            return WarManager.instance().getPlayerFactionNames(sender);
         }
         return null;
     }

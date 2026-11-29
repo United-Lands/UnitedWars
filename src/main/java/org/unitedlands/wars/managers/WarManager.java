@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.Coordinates;
@@ -364,6 +365,20 @@ public class WarManager {
             pendingWar.refreshOnlinePlayerFactions();
         for (var activeWar : activeWars.values())
             activeWar.refreshOnlinePlayerFactions();
+    }
+
+    public List<String> getPlayerFactionNames(CommandSender sender) {
+        if (!(sender instanceof Player player))
+            return null;
+        return getPlayerWars(player).stream()
+                .map(w -> w.getPlayerFaction(player))
+                .filter(f -> f != null)
+                .map(WarFaction::getName)
+                .toList();
+    }
+
+    public boolean isCitizenInActiveWar(Citizen citizen) {
+        return activeWars.values().stream().anyMatch(w -> w.isCitizenParticipant(citizen));
     }
 
     public boolean canDeclareFor(Citizen citizen, GeopolObject declarer, String requiredRank) {

@@ -7,8 +7,7 @@ import org.unitedlands.wars.commands.CmdWarAdmin;
 
 @UnitedSubCommand(
     parent          = CmdWarAdmin.class, 
-    name            = "mercenary", 
-    playerOnly      = true
+    name            = "mercenary"
 )
 public class CmdWarAdminMercenary implements  UnitedCommandExecutor {
 

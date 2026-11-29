@@ -5,6 +5,7 @@ import java.util.List;
 import org.bukkit.command.CommandSender;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
+import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.infoscreens.WarParticipantsScreen;
 import org.unitedlands.wars.commands.CmdWar;
 import org.unitedlands.wars.managers.WarManager;
@@ -35,7 +36,7 @@ public class CmdWarParticipants implements UnitedCommandExecutor {
 
         var war = WarManager.instance().getWar(args[0]);
         if (war == null) {
-            // TODO: Error
+            United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;
         }
 

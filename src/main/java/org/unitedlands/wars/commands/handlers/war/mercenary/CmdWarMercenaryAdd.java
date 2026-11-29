@@ -1,6 +1,5 @@
 package org.unitedlands.wars.commands.handlers.war.mercenary;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -28,15 +27,7 @@ public class CmdWarMercenaryAdd implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            var player = (Player) sender;
-            var playerWars = WarManager.instance().getPlayerWars(player);
-            if (playerWars.size() > 0) {
-                List<WarFaction> playerFactions = new ArrayList<>();
-                for (var war : playerWars) {
-                    playerFactions.add(war.getPlayerFaction(player));
-                }
-                return playerFactions.stream().map(WarFaction::getName).toList();
-            }
+            return WarManager.instance().getPlayerFactionNames(sender);
         } else if (args.length == 2) {
             return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
         }
