@@ -50,7 +50,19 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
             return;
         }
 
-        var warGoal = WarManager.instance().getWarGoal((String) warBookData.get("wargoal"));
+        var warGoalId = (String) warBookData.get("wargoal");
+        var declarerId = (String) warBookData.get("declarerId");
+        var targetId = (String) warBookData.get("targetId");
+        if (warGoalId == null || declarerId == null || targetId == null) {
+            United.messenger().send(sender, "error-signed-war-book-missing");
+            return;
+        }
+
+        var warGoal = WarManager.instance().getWarGoal(warGoalId);
+        if (warGoal == null) {
+            United.messenger().send(sender, "player.war.book.unknown-war-goal", warGoalId);
+            return;
+        }
 
         var goalSettings = warGoal.getSettings();
         if (goalSettings == null) {
@@ -58,19 +70,16 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
             return;
         }
 
-        var requiredRank = goalSettings.requiredRank();
-        if (requiredRank != null) {
-            if (!(citizen.getSettlementRanks().contains(requiredRank) || citizen.getCountryRanks().contains(requiredRank))) {
-                United.messenger().send(sender, "player.war.book.no-rank");
-                return;
-            }
-        }
-
-        GeopolObject declarer = GeopolUtils.getGeopolObject(UUID.fromString((String) warBookData.get("declarerId")));
-        GeopolObject target = GeopolUtils.getGeopolObject(UUID.fromString((String) warBookData.get("targetId")));
+        GeopolObject declarer = GeopolUtils.getGeopolObject(UUID.fromString(declarerId));
+        GeopolObject target = GeopolUtils.getGeopolObject(UUID.fromString(targetId));
 
         if (declarer == null || target == null) {
             United.messenger().send(sender, "errors.generic");
+            return;
+        }
+
+        if (!WarManager.instance().canDeclareFor(citizen, declarer, goalSettings.requiredRank())) {
+            United.messenger().send(sender, "player.war.declare.not-declarer", declarer.getDisplayName());
             return;
         }
 

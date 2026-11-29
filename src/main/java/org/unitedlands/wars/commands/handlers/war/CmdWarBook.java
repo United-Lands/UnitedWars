@@ -76,14 +76,6 @@ public class CmdWarBook implements UnitedCommandExecutor {
             return;
         }
 
-        var requiredRank = goalSettings.requiredRank();
-        if (requiredRank != null) {
-            if (!(citizen.getSettlementRanks().contains(requiredRank) || citizen.getCountryRanks().contains(requiredRank))) {
-                United.messenger().send(sender, "player.war.book.no-rank");
-                return;
-            }
-        }
-
         GeopolObject declarer = null;
         GeopolObject target = null;
 
@@ -125,6 +117,16 @@ public class CmdWarBook implements UnitedCommandExecutor {
                 }
             }
 
+        }
+
+        if (declarer == null) {
+            United.messenger().send(sender, "player.war.book.unknown-war-goal", args[0]);
+            return;
+        }
+
+        if (!WarManager.instance().canDeclareFor(citizen, declarer, goalSettings.requiredRank())) {
+            United.messenger().send(sender, "player.war.book.no-rank");
+            return;
         }
 
         // Do validation (internal & external)

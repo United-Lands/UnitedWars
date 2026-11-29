@@ -15,6 +15,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.Coordinates;
+import org.unitedlands.unitedlands.classes.Country;
+import org.unitedlands.unitedlands.classes.GeopolObject;
+import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.db.WarsDbService;
@@ -353,6 +356,14 @@ public class WarManager {
             pendingWar.refreshOnlinePlayerFactions();
         for (var activeWar : activeWars.values())
             activeWar.refreshOnlinePlayerFactions();
+    }
+
+    public boolean canDeclareFor(Citizen citizen, GeopolObject declarer, String requiredRank) {
+        if (declarer instanceof Settlement settlement)
+            return settlement.equals(citizen.getSettlement()) && citizen.hasSettlementRank(requiredRank);
+        if (declarer instanceof Country country)
+            return country.equals(citizen.getCountry()) && citizen.hasCountryRank(requiredRank);
+        return false;
     }
 
     public String validateMercenary(WarFaction faction, Citizen citizen, Player player) {
