@@ -31,7 +31,9 @@ public class CmdWarFactionInvite implements UnitedCommandExecutor {
                 if (playerWars.size() > 0) {
                     List<WarFaction> playerFactions = new ArrayList<>();
                     for (var war : playerWars) {
-                        playerFactions.add(war.getPlayerFaction(player));
+                        var playerFaction = war.getPlayerFaction(player);
+                        if (playerFaction != null)
+                            playerFactions.add(playerFaction);
                     }
                     return playerFactions.stream().map(WarFaction::getName).toList();
                 }
@@ -67,6 +69,11 @@ public class CmdWarFactionInvite implements UnitedCommandExecutor {
         var receiver = UnitedLandsDataManager.instance().getGeopolObject(args[1]);
         if (receiver == null) {
             United.messenger().send(sender, "errors.object-not-found", args[1]);
+            return;
+        }
+
+        if (faction.getWar().isParticipant(receiver)) {
+            United.messenger().send(sender, "player.invite.already-participant", receiver.getDisplayName());
             return;
         }
 

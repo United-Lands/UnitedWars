@@ -13,7 +13,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.Coordinates;
+import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.GeopolObject;
+import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.classes.database.Identifiable;
 import org.unitedlands.libs.ormlite.field.DataType;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
@@ -29,6 +31,7 @@ import org.unitedlands.wars.classes.warzone.WarZoneWarcamp;
 import org.unitedlands.wars.events.WarScoreEvent;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
+import org.unitedlands.wars.utils.GeopolUtils;
 import org.unitedlands.wars.utils.Serializers;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -584,6 +587,28 @@ public class War implements Identifiable {
 
     public WarFaction getPlayerFaction(Player player) {
         return playerFactions.get(player);
+    }
+
+    public String getWorldName() {
+        var target = GeopolUtils.getGeopolObject(warTargetId);
+        return target != null ? target.getWorldName() : null;
+    }
+
+    public boolean isParticipant(GeopolObject geopolObject) {
+        for (var faction : getWarFactions()) {
+            if (geopolObject instanceof Country country) {
+                if (faction.getCountries().contains(country))
+                    return true;
+                if (faction.getSettlements().stream().anyMatch(s -> country.equals(s.getCountry())))
+                    return true;
+            } else if (geopolObject instanceof Settlement settlement) {
+                if (faction.getSettlements().contains(settlement))
+                    return true;
+                if (settlement.getCountry() != null && faction.getCountries().contains(settlement.getCountry()))
+                    return true;
+            }
+        }
+        return false;
     }
 
     public void removePlayer(Player player) {

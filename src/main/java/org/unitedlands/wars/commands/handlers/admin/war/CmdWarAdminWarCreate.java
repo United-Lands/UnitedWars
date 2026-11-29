@@ -1,56 +1,58 @@
 package org.unitedlands.wars.commands.handlers.admin.war;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import org.bukkit.command.CommandSender;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
+import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.War;
+import org.unitedlands.wars.classes.wargoal.WarGoalClaimDispute;
 import org.unitedlands.wars.classes.wargoal.WarGoalConquest;
 import org.unitedlands.wars.classes.wargoal.WarGoalRevolt;
 import org.unitedlands.wars.classes.wargoal.WarGoalSkirmish;
 import org.unitedlands.wars.classes.wargoal.WarGoalSubjugation;
 import org.unitedlands.wars.managers.WarManager;
-import org.unitedlands.wars.utils.GeopolUtils;
 
 @UnitedSubCommand(
-    parent = CmdWarAdminWar.class, 
-    name = "create", 
-    description = "Creates a new war", 
-    usage = "/uwa war create <war_goal> <attacker> <target>", 
+    parent = CmdWarAdminWar.class,
+    name = "create",
+    description = "Creates a new war",
+    usage = "/uwa war create <war_goal> <attacker> <target> [title]",
     catchAll = true
 )
 public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
 
+    private enum GeopolType { SETTLEMENT, COUNTRY, REGION }
+
+    private record Sides(GeopolType declarer, GeopolType target) { }
+
+    private static final Map<String, Sides> GOAL_SIDES = Map.of(
+        WarGoalSkirmish.ID,      new Sides(GeopolType.SETTLEMENT, GeopolType.SETTLEMENT),
+        WarGoalRevolt.ID,        new Sides(GeopolType.SETTLEMENT, GeopolType.REGION),
+        WarGoalConquest.ID,      new Sides(GeopolType.COUNTRY,    GeopolType.REGION),
+        WarGoalClaimDispute.ID,  new Sides(GeopolType.COUNTRY,    GeopolType.REGION),
+        WarGoalSubjugation.ID,   new Sides(GeopolType.COUNTRY,    GeopolType.SETTLEMENT)
+    );
+
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
-
-        switch (args.length) {
-        case 1:
+        if (args.length == 1)
             return WarManager.instance().getWarGoalIds();
-        case 2:
-            switch (args[0]) {
-            case WarGoalConquest.ID, WarGoalSubjugation.ID:
-                return UnitedLandsDataManager.instance().getCountryNames();
-            case "plunder", WarGoalSkirmish.ID, WarGoalRevolt.ID:
-                return UnitedLandsDataManager.instance().getSettlementNames();
-            }
-        case 3:
-            switch (args[0]) {
-            case WarGoalConquest.ID, WarGoalRevolt.ID:
-                return UnitedLandsDataManager.instance().getRegionNames();
-            case "plunder", WarGoalSkirmish.ID, WarGoalSubjugation.ID:
-                return UnitedLandsDataManager.instance().getSettlementNames();
-            case "INDEPENDENCE":
-                return UnitedLandsDataManager.instance().getCountryNames();
-            }
-        }
 
-        return null;
+        var sides = GOAL_SIDES.get(args[0]);
+        if (sides == null)
+            return null;
 
+        return switch (args.length) {
+            case 2 -> getNames(sides.declarer());
+            case 3 -> getNames(sides.target());
+            default -> null;
+        };
     }
 
     @Override
@@ -61,27 +63,30 @@ public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
             return;
         }
 
-        var warGoal = WarManager.instance().getWarGoal(WarGoalSkirmish.ID);
-        try {
-            warGoal = WarManager.instance().getWarGoal(args[0]);
-        } catch (Exception ex) {
+        var warGoal = WarManager.instance().getWarGoal(args[0]);
+        var sides = GOAL_SIDES.get(args[0]);
+        if (warGoal == null || sides == null) {
             United.messenger().send(sender, "errors.invalid-war-goal", args[0]);
             return;
         }
 
-        var obj1 = GeopolUtils.getGeopolObject(args[1]);
-        if (obj1 == null) {
-            United.messenger().send(sender, "errors.object-not-found", args[1]);
+        var declarer = resolve(sides.declarer(), args[1]);
+        if (declarer == null) {
+            United.messenger().send(sender, "admin.war.create.wrong-type", args[1], sides.declarer().name().toLowerCase());
             return;
         }
 
-        var obj2 = GeopolUtils.getGeopolObject(args[2]);
-        if (obj2 == null) {
-            United.messenger().send(sender, "errors.object-not-found", args[2]);
+        var target = resolve(sides.target(), args[2]);
+        if (target == null) {
+            United.messenger().send(sender, "admin.war.create.wrong-type", args[2], sides.target().name().toLowerCase());
             return;
         }
 
-        String description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.";
+        var validationResult = warGoal.validate(declarer, target);
+        if (!validationResult.valid()) {
+            United.messenger().send(sender, "admin.war.create.validation-error", validationResult.message());
+            return;
+        }
 
         String title;
         if (args.length >= 4) {
@@ -101,13 +106,40 @@ public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
             } while (!WarManager.instance().isWarTitleAvailable(title, null));
         }
 
-        War war = War.create(warGoal, obj1, obj2, title, description);
+        String description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.";
+
+        War war = War.create(warGoal, declarer, target, title, description);
         if (war == null) {
             United.messenger().send(sender, "errors.generic");
             return;
         }
 
         WarManager.instance().registerWar(war);
+
+        if (WarManager.instance().getWar(war.getUuid()) == null) {
+            United.messenger().send(sender, "admin.war.create.cancelled");
+            return;
+        }
+
+        United.messenger().send(sender, "admin.war.create.success", war.getSafeTitle());
+    }
+
+    private GeopolObject resolve(GeopolType type, String name) {
+        var data = UnitedLandsDataManager.instance();
+        return switch (type) {
+            case SETTLEMENT -> data.getSettlement(name);
+            case COUNTRY -> data.getCountry(name);
+            case REGION -> data.getRegion(name);
+        };
+    }
+
+    private List<String> getNames(GeopolType type) {
+        var data = UnitedLandsDataManager.instance();
+        return switch (type) {
+            case SETTLEMENT -> data.getSettlementNames();
+            case COUNTRY -> data.getCountryNames();
+            case REGION -> data.getRegionNames();
+        };
     }
 
 }

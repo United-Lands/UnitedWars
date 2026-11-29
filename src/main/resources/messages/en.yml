@@ -27,6 +27,12 @@ admin:
     remove:
       not-mercenary: "<red>Player is not a mercenary in that faction.</red>"
       success: "<aqua>Removed player {1} as mercenary of faction {2}.</aqua>"
+  war:
+    create:
+      wrong-type: "<red>Could not find a {2} called {1}.</red>"
+      validation-error: "<red>Can't create war: {1}</red>"
+      cancelled: "<red>War registration was cancelled by another plugin or listener.</red>"
+      success: "<aqua>Created war {1}.</aqua>"
   military-rank:
     unknown-rank: "<red>Unknown military rank: {1}</red>"
     already-owned: "<red>{1} already has the military rank {2}.</red>"
@@ -81,9 +87,11 @@ player:
     already-set: "<yellow>Your faction already has a war camp.</yellow>"
     not-wilderness: "<yellow>War camps can only be set up in the wilderness.</yellow>"
     war-active: "<yellow>War camps can't be set up while the war is active.</yellow>"
+    wrong-world: "<yellow>War camps must be set up in the same world the war takes place in.</yellow>"
   invite:
     joined: "<broadcast>{1} just joined faction {2} in the war {3}!</broadcast>"
     validation-error: "<error>{1}</error>"
+    already-participant: "<yellow>{1} is already taking part in this war.</yellow>"
   mercenary:
     add:
       limit-reached: "<yellow>Your faction has already reached its mercenary limit.</yellow>"

@@ -56,13 +56,13 @@ public class CmdWarcampCreate implements UnitedCommandExecutor {
             return;
         }
 
-        // if (faction.getWar().isActive()) {
-        //     United.messenger().send(sender, "player.warcamp.war-active");
-        //     return;
-        // }
-
         if (!faction.isFactionLeader(player.getUniqueId())) {
             United.messenger().send(sender, "player.faction.not-faction-leader");
+            return;
+        }
+
+        if (faction.getWar().isActive()) {
+            United.messenger().send(sender, "player.warcamp.war-active");
             return;
         }
 
@@ -72,6 +72,16 @@ public class CmdWarcampCreate implements UnitedCommandExecutor {
         }
 
         var location = player.getLocation();
+
+        var warWorldName = faction.getWar().getWorldName();
+        if (warWorldName == null) {
+            United.messenger().send(sender, "errors.generic");
+            return;
+        }
+        if (!warWorldName.equals(location.getWorld().getName())) {
+            United.messenger().send(sender, "player.warcamp.wrong-world");
+            return;
+        }
 
         var settlement = UnitedLandsDataManager.instance().getSettlement(location);
         if (settlement != null) {
