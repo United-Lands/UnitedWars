@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.UUID;
 
 import org.bukkit.NamespacedKey;
-import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.entity.ThrownPotion;
 import org.bukkit.entity.Trident;
@@ -56,7 +56,6 @@ public class PlayerDeathListener implements Listener {
         if (!(damageEvent instanceof EntityDamageByEntityEvent))
             return;
 
-        // TODO: See if we can account for multiple shared wars
         War sharedWar = null;
 
         String killerRank = "default";
@@ -202,10 +201,10 @@ public class PlayerDeathListener implements Listener {
             killer = (LivingEntity) damager;
         }
 
-        // Arrow shot by player
-        else if (damager instanceof Arrow arrow) {
-            if (arrow.getShooter() instanceof LivingEntity) {
-                killer = (LivingEntity) arrow.getShooter();
+        // Projectile shot by player
+        else if (damager instanceof Projectile projectile) {
+            if (projectile.getShooter() instanceof LivingEntity) {
+                killer = (LivingEntity) projectile.getShooter();
             }
         }
 
@@ -239,53 +238,5 @@ public class PlayerDeathListener implements Listener {
 
         return killer;
     }
-
-    // public static Entity findKillingPlayer(Player deceased,
-    // EntityDamageByEntityEvent damageEvent) {
-    // Entity damager = damageEvent.getDamager();
-    // Player killer = null;
-
-    // // Direct player kill
-    // if (damager instanceof Entity) {
-    // killer = (Player) damager;
-    // }
-
-    // // Arrow shot by player
-    // else if (damager instanceof Arrow arrow) {
-    // if (arrow.getShooter() instanceof Player) {
-    // killer = (Player) arrow.getShooter();
-    // }
-    // }
-
-    // // Trident thrown by player
-    // else if (damager instanceof Trident trident) {
-    // if (trident.getShooter() instanceof Player) {
-    // killer = (Player) trident.getShooter();
-    // }
-    // }
-
-    // // TNT placed by player
-    // else if (damager instanceof TNTPrimed tnt) {
-    // if (tnt.getSource() instanceof Player) {
-    // killer = (Player) tnt.getSource();
-    // }
-    // }
-
-    // // Thrown potion by player
-    // else if (damager instanceof ThrownPotion potion) {
-    // if (potion.getShooter() instanceof Player) {
-    // killer = (Player) potion.getShooter();
-    // }
-    // }
-
-    // // Wolf tamed by player
-    // else if (damager instanceof Wolf wolf) {
-    // if (wolf.isTamed() && wolf.getOwner() instanceof Player) {
-    // killer = (Player) wolf.getOwner();
-    // }
-    // }
-
-    // return killer;
-    // }
 
 }

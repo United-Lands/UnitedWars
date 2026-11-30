@@ -41,6 +41,8 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
     @UnitedSetting(key = "allow-invites-during-war", def = "false")
     boolean allowInvitesDuringWar();
 
+
+
     @UnitedSetting(key = "war-immunity-duration", def = "10080")
     long warImmunityDuration();
 
@@ -131,6 +133,16 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
         @UnitedSetting(key = "lore",    def = "")                   List<String>    lore
     ) { }
 
+    @UnitedSection(key = "war-graves")
+    WarGravesSettings warGraves();
+
+    record WarGravesSettings(
+        @UnitedSetting(key = "enable-war-grave-control", def = "true") boolean enableWarGraveControl,
+        @UnitedSetting(key = "punish-third-party-interference", def = "true") boolean punishThirdPartyInterference,
+        @UnitedSetting(key = "graves-in-friendly-land", def = "true") boolean gravesInFriendlyLand,
+        @UnitedSetting(key = "graves-in-hostile-land", def = "true") boolean gravesInHostileLand,
+        @UnitedSetting(key = "graves-in-wild-land", def = "true") boolean gravesInWildLand
+    ) { }
 
 
 }

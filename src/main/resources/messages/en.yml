@@ -33,6 +33,7 @@ admin:
   mercenary:
     add:
       limit-reached: "<red>Faction has already reached mercenary limit.</red>"
+      participant: "<red>Player's settlement or country is already taking part in this war.</red>"
       player-in-war: "<red>Player is already in a war.</red>"
       no-military-rank: "<red>Player doesn't have a military rank.</red>"
       already-mercenary: "<red>Player is already a mercenary in that faction.</red>"
@@ -55,6 +56,7 @@ admin:
     no-rank: "<red>{1} doesn't have a military rank.</red>"
     remove-success: "<aqua>Removed military rank {1} from {2}.</aqua>"
     in-active-war: "<red>{1} is taking part in an active war. Military ranks can't be changed until the war is over.</red>"
+    no-settlement: "<red>{1} is not a citizen of a settlement. Military ranks require a settlement.</red>"
   npc:
     war-not-active: "<red>NPCs can only be created for active wars.</red>"
 
@@ -120,6 +122,7 @@ player:
   mercenary:
     add:
       limit-reached: "<yellow>Your faction has already reached its mercenary limit.</yellow>"
+      participant: "<yellow>This player's settlement or country is already taking part in this war.</yellow>"
       player-in-war: "<yellow>This player is already in a war.</yellow>"
       no-military-rank: "<yellow>This player doesn't have a military rank.</yellow>"
       already-mercenary: "<yellow>This player is already a mercenary in your faction.</yellow>"
@@ -132,7 +135,7 @@ player:
       not-mercenary: "<red>This player is not a mercenary in your faction.</red>"
       success: "<aqua>Removed player {1} as mercenary of faction {2}.</aqua>"
       removed: "<yellow>You are no longer a mercenary for {1} in the war {2}.</yellow>"
-
+      home-joined: "<yellow>Your settlement or country joined the war {2}, so you are no longer a mercenary for {1}.</yellow>"
 
 war-lock:
   action-blocked: "This isn't possible while a settlement or country involved is at war."

@@ -59,6 +59,7 @@ public abstract class WarGoal {
             return;
 
         WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
+        WarManager.instance().removeConflictingMercenaries(faction.getWar());
         faction.getWar().refreshOnlinePlayerFactions();
     }
 

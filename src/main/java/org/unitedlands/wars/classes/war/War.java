@@ -574,17 +574,6 @@ public class War implements Identifiable {
         return playerFactions.containsKey(player);
     }
 
-    public WarZone getPlayerWarZone(Player player) {
-        var playerChunk = CoordinateUtils.locationToChunkCoordinates(player.getLocation());
-        return getPlayerWarZone(player, playerChunk);
-
-    }
-
-    public WarZone getPlayerWarZone(Player player, Coordinates coords) {
-        return getWarZones().stream().filter(z -> z.isInArea(coords)).findFirst().orElse(null);
-
-    }
-
     public WarFaction getPlayerFaction(Player player) {
         return playerFactions.get(player);
     }

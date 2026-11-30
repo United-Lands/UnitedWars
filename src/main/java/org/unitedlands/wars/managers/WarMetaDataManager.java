@@ -24,7 +24,7 @@ public class WarMetaDataManager {
 
     private final String WAR_LIVES_KEY = "unitedwar_war_lives_";
     private final String MILITARY_RANK_KEY = "unitedwars_military_rank";
-    private final String MILITARY_RANK_COUNTRY_KEY = "unitedwars_military_rank_country";
+    private final String MILITARY_RANK_SCOPE_KEY = "unitedwars_military_rank_country";
     private final String WAR_IMMUNITY_KEY = "unitedwars_war_immunity";
 
     public static WarMetaDataManager instance() {
@@ -172,23 +172,34 @@ public class WarMetaDataManager {
         var rankMeta = citizen.getMetadata(MILITARY_RANK_KEY);
         if (rankMeta == null || rankMeta.getValue() == null)
             return null;
-        if (!getMilitaryRankCountryId(citizen).equals(getCountryId(citizen)))
+        if (!citizen.hasSettlement())
+            return null;
+        var storedScopeId = getMilitaryRankScopeId(citizen);
+        if (!storedScopeId.equals(getScopeId(citizen)) && !isLegacyScope(citizen, storedScopeId))
             return null;
         return rankMeta.getValue().toString();
     }
 
     public void setMilitaryRank(Citizen citizen, String rank) {
         citizen.addMetadata(new StringMetaDataField(MILITARY_RANK_KEY, rank, "Military Rank", true));
-        citizen.addMetadata(new StringMetaDataField(MILITARY_RANK_COUNTRY_KEY, getCountryId(citizen), "Military Rank Country", false));
+        setMilitaryRankScope(citizen);
         citizen.save();
     }
 
     public void removeMilitaryRank(Citizen citizen) {
-        if (!citizen.hasMetadata(MILITARY_RANK_KEY) && !citizen.hasMetadata(MILITARY_RANK_COUNTRY_KEY))
+        if (!citizen.hasMetadata(MILITARY_RANK_KEY) && !citizen.hasMetadata(MILITARY_RANK_SCOPE_KEY))
             return;
         citizen.removeMetadata(MILITARY_RANK_KEY);
-        citizen.removeMetadata(MILITARY_RANK_COUNTRY_KEY);
+        citizen.removeMetadata(MILITARY_RANK_SCOPE_KEY);
         citizen.save();
+    }
+
+    private void setMilitaryRankScope(Citizen citizen) {
+        citizen.addMetadata(new StringMetaDataField(MILITARY_RANK_SCOPE_KEY, getScopeId(citizen), "Military Rank Scope", false));
+    }
+
+    private boolean isLegacyScope(Citizen citizen, String storedScopeId) {
+        return storedScopeId.isEmpty() && citizen.hasSettlement() && citizen.getCountry() == null;
     }
 
     public void validateMilitaryRankMetaData(Player player) {
@@ -200,20 +211,29 @@ public class WarMetaDataManager {
         if (!citizen.hasMetadata(MILITARY_RANK_KEY))
             return;
         var rank = getMilitaryRank(citizen);
-        if (rank == null || !WarManager.instance().isAssignableMilitaryRank(rank))
+        if (rank == null || !WarManager.instance().isAssignableMilitaryRank(rank)) {
             removeMilitaryRank(citizen);
+            return;
+        }
+        if (isLegacyScope(citizen, getMilitaryRankScopeId(citizen))) {
+            setMilitaryRankScope(citizen);
+            citizen.save();
+        }
     }
 
-    private String getMilitaryRankCountryId(Citizen citizen) {
-        var countryMeta = citizen.getMetadata(MILITARY_RANK_COUNTRY_KEY);
-        if (countryMeta == null || countryMeta.getValue() == null)
+    private String getMilitaryRankScopeId(Citizen citizen) {
+        var scopeMeta = citizen.getMetadata(MILITARY_RANK_SCOPE_KEY);
+        if (scopeMeta == null || scopeMeta.getValue() == null)
             return "";
-        return countryMeta.getValue().toString();
+        return scopeMeta.getValue().toString();
     }
 
-    private String getCountryId(Citizen citizen) {
+    private String getScopeId(Citizen citizen) {
         var country = citizen.getCountry();
-        return country != null ? country.getUuid().toString() : "";
+        if (country != null)
+            return country.getUuid().toString();
+        var settlement = citizen.getSettlement();
+        return settlement != null ? settlement.getUuid().toString() : "";
     }
 
     // Faction permissions

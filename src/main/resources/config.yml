@@ -286,3 +286,28 @@ war-book:
     - "<yellow>Right-click <gray>this book to write"
     - "<gray>your reasoning behind the <yellow>war."
     - ""
+
+###################################################
+# +---------------------------------------------+ #
+# |                   Graves                    | #
+# +---------------------------------------------+ #
+###################################################
+
+# Grave-spawning situations.
+# Only works if enable-war-grave-control is TRUE.
+# Mercenaries included.
+# TRUE to create a grave, FALSE to drop items to floor.
+war-graves:
+  # Should the plugin interact with graves?
+  enable-war-grave-control: true
+  # Should neutral players (uninvolved in a war) be punished for interfering?
+  # When TRUE, if killing a war participant they always create a grave and dying in a warzone that isn't theirs never creates a grave.
+  # Only works if enable-war-grave-control is TRUE.
+  punish-third-party-interference: true
+  # Die in your faction's zones.
+  graves-in-friendly-land: true
+  # Die in the enemy faction's zones.
+  graves-in-hostile-land: false
+  # Die in wilderness (third-party towns or unclaimed land).
+  graves-in-wild-land: false
+

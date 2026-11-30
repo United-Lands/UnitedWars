@@ -455,6 +455,8 @@ public class WarManager {
             return "already-mercenary";
         if (faction.getMercenaryCount() >= faction.getMaxMercenaries())
             return "limit-reached";
+        if (citizen.hasSettlement() && faction.getWar().isParticipant(citizen.getSettlement()))
+            return "participant";
         if (!getPlayerWars(player).isEmpty())
             return "player-in-war";
         if (!citizenHasMilitaryRank(citizen))
@@ -512,6 +514,23 @@ public class WarManager {
             WarMetaDataManager.instance().removeFactionPermission(player, faction);
         }
         war.refreshOnlinePlayerFactions();
+    }
+
+    public void removeConflictingMercenaries(War war) {
+        for (var faction : war.getWarFactions()) {
+            for (var mercenary : new ArrayList<>(faction.getMercenaries())) {
+                if (!mercenary.hasSettlement() || !war.isParticipant(mercenary.getSettlement()))
+                    continue;
+
+                removeMercenary(faction, mercenary);
+                United.logger().info("Removed mercenary " + mercenary.getName() + " from faction " + faction.getName()
+                        + " because their settlement or country joined the war " + war.getTitle(), "UnitedWars");
+
+                var player = Bukkit.getPlayer(mercenary.getUuid());
+                if (player != null)
+                    United.messenger().send(player, "player.mercenary.remove.home-joined", faction.getCleanName(), war.getCleanTitle());
+            }
+        }
     }
 
     public boolean citizenHasMilitaryRank(Citizen citizen) {

@@ -43,6 +43,11 @@ public class CmdWarAdminMilitaryRankAdd implements UnitedCommandExecutor {
             return;
         }
 
+        if (!targetCitizen.hasSettlement()) {
+            United.messenger().send(sender, "admin.military-rank.no-settlement", targetCitizen.getName());
+            return;
+        }
+
         if (WarManager.instance().isCitizenInActiveWar(targetCitizen)) {
             United.messenger().send(sender, "admin.military-rank.in-active-war", targetCitizen.getName());
             return;
