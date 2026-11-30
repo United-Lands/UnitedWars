@@ -311,3 +311,31 @@ war-graves:
   # Die in wilderness (third-party towns or unclaimed land).
   graves-in-wild-land: false
 
+###################################################
+# +---------------------------------------------+ #
+# |                 Warzone PVP                 | #
+# +---------------------------------------------+ #
+###################################################
+
+# Special rules for pvp inside of war zones (town in an active war).
+# These only apply to players participating in an active war.
+
+warzone-pvp:
+  disable-elytra: true
+  disable-tp: false
+  disable-pw: false
+  allow-chorus-fruit: false
+  cooldowns:
+    projectiles:
+      ENDER_PEARL: 
+        cooldown: 15 # in seconds
+      WIND_CHARGE: 
+        cooldown: 10
+    food:
+      GOLDEN_APPLE:
+        cooldown: 15
+  # Blocks that can be placed and broken in active war zones regardless of permissions
+  allowed-blocks:
+  - COBWEB
+  # Should switching (doors, trapdoors etc.) be allowed in war zones
+  allow-switching: false

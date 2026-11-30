@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Citizen;
@@ -23,6 +24,7 @@ import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Region;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
+import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.db.WarsDbService;
@@ -849,8 +851,32 @@ public class WarManager {
         return warZones.values().stream().filter(z -> z.isInArea(coords)).findAny().orElse(null);
     }
 
+    public boolean isLocationInWarZone(Location location) {
+        var coords = CoordinateUtils.locationToChunkCoordinates(location);
+        return isChunkInWarZone(coords);
+    }
+
     public boolean isChunkInWarZone(Coordinates coords) {
         return warZones.values().stream().anyMatch(z -> z.isInArea(coords));
+    }
+
+    public boolean isLocationInActivePlayerWarzone(Player player, Location location) {
+        if (!anyWarsActive())
+            return false;
+
+        var playerWars = getActivePlayerWars(player);
+        if (playerWars == null || playerWars.isEmpty())
+            return false;
+
+        var coords = CoordinateUtils.locationToChunkCoordinates(location);
+        boolean inActiveWarZone = false;
+        for (var war : playerWars) {
+            if (war.hasChunkInWarZone(coords)) {
+                inActiveWarZone = true;
+                break;
+            }
+        }
+        return inActiveWarZone;
     }
 
     public Set<War> getPendingPlayerWars(Player player) {

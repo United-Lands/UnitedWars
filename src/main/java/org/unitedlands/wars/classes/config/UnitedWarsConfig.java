@@ -145,4 +145,28 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
     ) { }
 
 
+    
+    @UnitedSection(key = "warzone-pvp")
+    WarZonePvpSettings warzonePvp();
+
+    record WarZonePvpSettings(
+        @UnitedSetting(key = "disable-elytra", def = "true") boolean disableElytra,
+        @UnitedSetting(key = "disable-tp", def = "true") boolean disableTeleport,
+        @UnitedSetting(key = "disable-pw", def = "true") boolean disablePlayerwarps,
+        @UnitedSetting(key = "allow-chorus-fruit", def = "true") boolean disableChorusFruit,
+        @UnitedSection(key = "cooldowns") Cooldowns cooldowns,
+        @UnitedSection(key = "allowed-blocks") List<String> allowedBlocks,
+        @UnitedSetting(key = "allow-switching", def = "false") boolean allowSwitching
+    ) {}
+
+    record Cooldowns(
+        @UnitedSection(key = "projectiles") UnitedDynamicSection<CooldownRecord> projectiles,
+        @UnitedSection(key = "food") UnitedDynamicSection<CooldownRecord> foods
+    ) {}
+
+    record CooldownRecord(
+        @UnitedSetting(key = "cooldown", def = "0") int cooldown
+    ) {}
+
+
 }

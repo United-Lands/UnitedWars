@@ -28,7 +28,9 @@ errors:
     capital-region: "Settlements in the capital's region can't join a revolt."
     settlement-other-country: "Only settlements of the country being revolted against can join this revolt."
     no-zone-space: "No free area could be found for this settlement's region war zone."
-
+  elytra: "<red>You can't use elytras in war zones!"
+  riptide: "<red>You can't use riptide in war zones!"
+  
 admin:
   mercenary:
     add:
