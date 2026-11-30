@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.GeopolObject;
@@ -251,6 +252,28 @@ public class WarGoalRevolt extends WarGoal {
         }
     }
 
+    @Override
+    public void onSettlementRemoved(War war, Settlement settlement) {
+        var rebelFaction = war.getWarFaction(WarFactionRole.ATTACKER);
+        if (rebelFaction == null)
+            return;
+
+        Set<UUID> rebelRegionIds = new HashSet<>();
+        for (var rebelSettlement : rebelFaction.getSettlements()) {
+            if (rebelSettlement.getRegion() != null)
+                rebelRegionIds.add(rebelSettlement.getRegion().getUuid());
+        }
+
+        var orphanedZones = war.getWarZones().stream()
+                .filter(z -> z instanceof WarZoneRegion)
+                .filter(z -> z.getGeopolObjectId() != null && !z.getGeopolObjectId().equals(war.getWarTargetId()))
+                .filter(z -> !rebelRegionIds.contains(z.getGeopolObjectId()))
+                .toList();
+
+        for (var zone : orphanedZones)
+            WarManager.instance().removeWarZoneFromWar(war, zone);
+    }
+
     private boolean hasRegionZone(War war, Region region) {
         return war.getWarZones().stream().anyMatch(z -> z instanceof WarZoneRegion && region.getUuid().equals(z.getGeopolObjectId()));
     }
@@ -337,6 +360,10 @@ public class WarGoalRevolt extends WarGoal {
             } else if (!region.equals(revoltingSettlement.getRegion())) {
                 return new ValidationResult(false, United.messenger().get("errors.invite.receiver-must-be-in-same-region"));
             }
+
+            var availabilityResult = WarManager.instance().validateJoinAvailability(war, settlement);
+            if (!availabilityResult.valid())
+                return availabilityResult;
 
             if (!hasRegionZone(war, region)) {
                 var radius = UnitedWarsConfig.get().siegeSettings().regionZoneSearchRadius();

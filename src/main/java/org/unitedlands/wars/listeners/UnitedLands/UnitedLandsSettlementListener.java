@@ -56,6 +56,9 @@ public class UnitedLandsSettlementListener implements Listener {
                     warsToEnd.add(war);
                 }
             }
+
+            if (affectedWars.contains(war) && !warsToEnd.contains(war))
+                war.getWarGoal().onSettlementRemoved(war, settlement);
         }
 
         affectedWars.removeAll(warsToEnd);

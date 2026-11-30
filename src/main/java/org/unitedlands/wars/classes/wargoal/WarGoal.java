@@ -76,6 +76,9 @@ public abstract class WarGoal {
     public void onWarRegistered(War war) {
     }
 
+    public void onSettlementRemoved(War war, Settlement settlement) {
+    }
+
     protected WarFaction createFaction(War war, WarFactionRole role, String name, int color, Country leader) {
         var faction = new WarFaction(war, role, name, color);
         faction.setFactionLeaderId(leader.getUuid());

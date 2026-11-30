@@ -703,21 +703,42 @@ public class WarManager {
     }
 
     public WarGoal.ValidationResult validateWarZoneAvailability(GeopolObject declarer, GeopolObject target) {
-        var targetResult = validateTargetConflicts(target, null);
+        if (declarer instanceof Settlement settlement && getWarZoneOf(settlement.getUuid(), null) != null)
+            return engagedResult(settlement);
+
+        return validateAvailability(target, null);
+    }
+
+    public WarGoal.ValidationResult validateJoinAvailability(War war, Settlement settlement) {
+        var settlementResult = validateAvailability(settlement, war.getUuid());
+        if (!settlementResult.valid())
+            return settlementResult;
+
+        var region = settlement.getRegion();
+        if (region != null)
+            return validateAvailability(region, war.getUuid());
+
+        return new WarGoal.ValidationResult(true, null);
+    }
+
+    private WarGoal.ValidationResult validateAvailability(GeopolObject geopolObject, UUID ownWarId) {
+        var targetResult = validateTargetConflicts(geopolObject, ownWarId);
         if (!targetResult.valid())
             return targetResult;
 
-        if (declarer instanceof Settlement settlement && getWarZoneOf(settlement.getUuid()) != null)
-            return engagedResult(settlement);
+        if (geopolObject instanceof Settlement settlement) {
+            if (getWarZoneOf(settlement.getUuid(), ownWarId) != null)
+                return engagedResult(settlement);
+            var region = settlement.getRegion();
+            if (region != null && getWarZoneOf(region.getUuid(), ownWarId) != null)
+                return engagedResult(region);
+        }
 
-        if (target instanceof Settlement settlement && getWarZoneOf(settlement.getUuid()) != null)
-            return engagedResult(settlement);
-
-        if (target instanceof Region region) {
-            if (getWarZoneOf(region.getUuid()) != null)
+        if (geopolObject instanceof Region region) {
+            if (getWarZoneOf(region.getUuid(), ownWarId) != null)
                 return engagedResult(region);
             for (var settlement : region.getSettlements()) {
-                if (getWarZoneOf(settlement.getUuid()) != null)
+                if (getWarZoneOf(settlement.getUuid(), ownWarId) != null)
                     return engagedResult(settlement);
             }
         }
@@ -725,8 +746,11 @@ public class WarManager {
         return new WarGoal.ValidationResult(true, null);
     }
 
-    private WarZone getWarZoneOf(UUID geopolObjectId) {
-        return warZones.values().stream().filter(z -> geopolObjectId.equals(z.getGeopolObjectId())).findFirst().orElse(null);
+    private WarZone getWarZoneOf(UUID geopolObjectId, UUID ownWarId) {
+        return warZones.values().stream()
+                .filter(z -> geopolObjectId.equals(z.getGeopolObjectId()))
+                .filter(z -> ownWarId == null || !ownWarId.equals(z.getWarId()))
+                .findFirst().orElse(null);
     }
 
     private WarGoal.ValidationResult engagedResult(GeopolObject geopolObject) {
