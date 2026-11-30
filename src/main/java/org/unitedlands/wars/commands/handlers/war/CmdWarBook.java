@@ -8,12 +8,10 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.Confirmation;
-import org.unitedlands.unitedlands.classes.GeopolAttribute;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig.WarGoalSetting;
 import org.unitedlands.wars.classes.wargoal.WarGoal;
 import org.unitedlands.wars.classes.wargoal.WarGoalConquest;
@@ -144,7 +142,7 @@ public class CmdWarBook implements UnitedCommandExecutor {
 
             ItemStack warBook = WarBookUtils.createWarBook(warGoal.getId(), finalDeclarer.getUuid(), finalTarget.getUuid());
 
-            var mobilisation = getMobilisation(finalDeclarer);
+            var mobilisation = WarManager.instance().getMobilisation(finalDeclarer);
             mobilisation.setCurrentValue(mobilisation.getCurrentValue() - cost);
             finalDeclarer.addAttribute("MOBILIZATION", mobilisation);
             finalDeclarer.save();
@@ -193,7 +191,7 @@ public class CmdWarBook implements UnitedCommandExecutor {
         }
 
         var cost = goalSettings.cost();
-        var mobilisation = getMobilisation(declarer);
+        var mobilisation = WarManager.instance().getMobilisation(declarer);
         if (mobilisation.getCurrentValue() < cost) {
             United.messenger().send(player, "player.war.book.cost-too-high", String.valueOf(cost), String.valueOf(mobilisation.getCurrentValue()));
             return false;
@@ -213,10 +211,6 @@ public class CmdWarBook implements UnitedCommandExecutor {
                 .filter(settlement -> !settlement.hasCountry())
                 .map(Settlement::getName)
                 .toList();
-    }
-
-    private GeopolAttribute getMobilisation(GeopolObject declarer) {
-        return declarer.getAttribute("MOBILIZATION", UnitedWarsConfig.get().geopolAttributeDefaults().get("MOBILIZATION"));
     }
 
 }

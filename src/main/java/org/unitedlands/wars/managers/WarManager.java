@@ -18,6 +18,7 @@ import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.Coordinates;
 import org.unitedlands.unitedlands.classes.Country;
+import org.unitedlands.unitedlands.classes.GeopolAttribute;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Region;
 import org.unitedlands.unitedlands.classes.Settlement;
@@ -398,6 +399,14 @@ public class WarManager {
 
     public boolean isCitizenInActiveWar(Citizen citizen) {
         return activeWars.values().stream().anyMatch(w -> w.isCitizenParticipant(citizen));
+    }
+
+    public GeopolAttribute getMobilisation(GeopolObject geopolObject) {
+        return geopolObject.getAttribute("MOBILIZATION", UnitedWarsConfig.get().geopolAttributeDefaults().get("MOBILIZATION"));
+    }
+
+    public boolean isWarTarget(UUID geopolObjectId) {
+        return getWars().stream().anyMatch(w -> !Boolean.TRUE.equals(w.hasEnded()) && geopolObjectId.equals(w.getWarTargetId()));
     }
 
     public boolean canDeclareFor(Citizen citizen, GeopolObject declarer, String requiredRank) {

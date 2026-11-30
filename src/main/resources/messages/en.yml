@@ -9,6 +9,7 @@ errors:
   war-zone-overlap: "The war zones of this war overlap with the ongoing war {1}."
   already-war-zone: "{1} is already a war zone in another war."
   target-in-war: "{1} or its surroundings are already contested in the war {2}. Wait until that war has ended."
+  mobilisation-too-low: "Not enough mobilisation: {1} needed, {2} available."
   war-setup-failed: "No war zones could be set up for this war. All suitable areas may already be part of other wars, or the declarer has no region left for a counter-attack."
   object-not-found: "<red>Could not find {1}</red>"
   player-not-found: "<red>Player {1} is offline or doesn't exist.</red>"
@@ -95,6 +96,7 @@ player:
     claim-dispute:
       confirm: "<red>This region is already being claimed. If you approve this claim, you will trigger a war with the claiming country. Continue?</red>"
       validation-error: "<yellow>Can't start a claim dispute: {1}</yellow>"
+      region-contested: "<yellow>{1} is being fought over in a claim dispute and can't be claimed until the war has ended.</yellow>"
     war-lives:
       lost: "<yellow>You lost a war life in {2}. Lives remaining: {1}</yellow>"
       final: "<red>You lost your last war life in {1}. You can no longer earn kill points or take part in sieges in this war.</red>"

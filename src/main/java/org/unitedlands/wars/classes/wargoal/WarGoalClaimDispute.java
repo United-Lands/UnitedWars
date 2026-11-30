@@ -111,13 +111,23 @@ public class WarGoalClaimDispute extends WarGoal {
             return;
         }
 
-        var previousCountry = region.getCountry();
+        if (region.getClaimantCountry() != null) {
+            region.cancelClaimTask();
+            region.removeClaimantCountry();
+            region.setClaimStartTime(null);
+            region.setClaimEndTime(null);
+        }
+
+        if (region.getCountry() != null) {
+            United.logger().error("Region " + region.getName() + " was claimed by " + region.getCountry().getName()
+                    + " during the dispute, skipping transfer in war goal claim-dispute", "UnitedWars");
+            region.saveAndRender();
+            return;
+        }
 
         region.setAdministrator(country.getLeader());
         transferRegion(region, country);
         country.saveAndRender();
-        if (previousCountry != null && !previousCountry.equals(country))
-            previousCountry.saveAndRender();
 
         new RegionClaimedEvent(region, country).callEvent();
     }

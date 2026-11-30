@@ -533,14 +533,11 @@ public class War implements Identifiable {
             warZone.checkOccupation();
             if (warZone.isOccupied())
                 continue;
-            if (overrideActivityRequirement) {
+            if (overrideActivityRequirement || warZone.getFaction() == null) {
                 warZone.setSiegeEnabled(true);
             } else {
-                var toggle = false;
-                if (warZone.getFaction() != null) {
-                    toggle = getFactionPlayers(warZone.getFaction()).size() > 0;
-                    United.logger().info("Toggling sieges for faction " + warZone.getFaction().getName() + " in zone " + warZone.getUuid() + " to " + toggle);
-                }
+                var toggle = getFactionPlayers(warZone.getFaction()).size() > 0;
+                United.logger().info("Toggling sieges for faction " + warZone.getFaction().getName() + " in zone " + warZone.getUuid() + " to " + toggle);
                 warZone.setSiegeEnabled(toggle);
             }
         }
