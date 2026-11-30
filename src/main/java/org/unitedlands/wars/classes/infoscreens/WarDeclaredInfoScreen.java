@@ -21,7 +21,7 @@ public class WarDeclaredInfoScreen extends UnitedWarInfoScreen {
         addComponent(viewer, "wargoal", "war-goals." + warGoalId + ".display-name", UnitedWars.instance());
         addComponent(viewer, "wargoal-description", "war-goals." + warGoalId + ".description", UnitedWars.instance(), getTargetName(war));
 
-        addComponent(viewer, "custom-decription", "info-screens.war-declared.custom-decription", UnitedWars.instance(), war.getSafeDescription());
+        addComponent(viewer, "custom-description", "info-screens.war-declared.custom-description", UnitedWars.instance(), war.getSafeDescription());
 
         // addComponent("description", "war-goals." + warGoalId + ".description", UnitedWars.instance());
         // addComponent("win", "war-goals." + warGoalId + ".win", UnitedWars.instance());

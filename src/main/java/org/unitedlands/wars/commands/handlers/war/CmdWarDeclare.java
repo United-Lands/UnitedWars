@@ -34,13 +34,13 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
 
         var heldItem = player.getInventory().getItemInMainHand();
         if (heldItem == null || !heldItem.getType().equals(Material.WRITTEN_BOOK) || !WarBookUtils.isWarBook(heldItem)) {
-            United.messenger().send(sender, "error-signed-war-book-missing");
+            United.messenger().send(sender, "player.war.declare.no-war-book");
             return;
         }
 
         var warBookData = WarBookUtils.getWarBookData(heldItem);
         if (warBookData == null) {
-            United.messenger().send(sender, "error-signed-war-book-missing");
+            United.messenger().send(sender, "player.war.declare.no-war-book");
             return;
         }
 
@@ -54,7 +54,7 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
         var declarerId = (String) warBookData.get("declarerId");
         var targetId = (String) warBookData.get("targetId");
         if (warGoalId == null || declarerId == null || targetId == null) {
-            United.messenger().send(sender, "error-signed-war-book-missing");
+            United.messenger().send(sender, "player.war.declare.no-war-book");
             return;
         }
 

@@ -42,7 +42,7 @@ public class WarParticipantsScreen extends UnitedWarInfoScreen {
                     String.join(", ", faction.getCountries().stream().map(Country::getDisplayName).toList()));
             }
 
-            if (faction.getSettlements() != null && faction.getCountries().size() > 0) {
+            if (faction.getSettlements() != null && faction.getSettlements().size() > 0) {
                 addComponent(
                     viewer,
                     "factionsettlements" + factionCounter, 
