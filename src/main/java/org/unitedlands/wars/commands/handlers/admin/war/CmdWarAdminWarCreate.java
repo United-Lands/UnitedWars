@@ -110,14 +110,13 @@ public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
 
         War war = War.create(warGoal, declarer, target, title, description);
         if (war == null) {
-            United.messenger().send(sender, "errors.generic");
+            United.messenger().send(sender, "admin.war.create.validation-error", United.messenger().get("errors.war-setup-failed"));
             return;
         }
 
-        WarManager.instance().registerWar(war);
-
-        if (WarManager.instance().getWar(war.getUuid()) == null) {
-            United.messenger().send(sender, "admin.war.create.cancelled");
+        var registrationResult = WarManager.instance().registerWar(war);
+        if (!registrationResult.valid()) {
+            United.messenger().send(sender, "admin.war.create.cancelled", registrationResult.message());
             return;
         }
 

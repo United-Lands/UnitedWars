@@ -52,7 +52,13 @@ public class UnitedLandsCountryListener implements Listener {
 
             War war = War.create(warGoal, attackingCountry, region, title, description);
             if (war == null) {
-                United.messenger().send(event.getPlayer(), "errors.generic");
+                United.messenger().send(event.getPlayer(), "player.war.claim-dispute.validation-error", United.messenger().get("errors.war-setup-failed"));
+                return;
+            }
+
+            var registrationResult = WarManager.instance().registerWar(war);
+            if (!registrationResult.valid()) {
+                United.messenger().send(event.getPlayer(), "player.war.claim-dispute.validation-error", registrationResult.message());
                 return;
             }
 
@@ -61,8 +67,6 @@ public class UnitedLandsCountryListener implements Listener {
             region.removeClaimantCountry();
             region.cancelClaimTask();
             region.saveAndRender();
-
-            WarManager.instance().registerWar(war);
         }
 
     }

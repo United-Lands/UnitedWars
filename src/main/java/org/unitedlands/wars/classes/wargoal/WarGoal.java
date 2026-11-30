@@ -2,6 +2,7 @@ package org.unitedlands.wars.classes.wargoal;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -123,12 +124,16 @@ public abstract class WarGoal {
         return settlementZone;
     }
 
-    public WarZone createRegionZone(War war, WarFaction owningFaction, Region region, Collection<WarZone> siblingZones) {
-        List<WarZone> blockingZones = new ArrayList<>(war.getWarZones());
+    protected List<WarZone> getRegionZoneBlockers(War war, Collection<WarZone> siblingZones) {
+        List<WarZone> blockingZones = new ArrayList<>(WarManager.instance().getWarZones());
+        blockingZones.addAll(war.getWarZones());
         blockingZones.addAll(siblingZones);
+        return blockingZones;
+    }
 
+    public WarZone createRegionZone(War war, WarFaction owningFaction, Region region, Collection<WarZone> siblingZones) {
         var radius = UnitedWarsConfig.get().siegeSettings().regionZoneSearchRadius();
-        var anchor = RegionZoneSearch.findAnchor(region, blockingZones, radius);
+        var anchor = RegionZoneSearch.findAnchor(region, getRegionZoneBlockers(war, siblingZones), radius);
         if (anchor == null) {
             United.logger().error("No free area found within " + radius + " chunks of region " + region.getName() + " for a region war zone.", "UnitedWars");
             return null;
@@ -164,21 +169,16 @@ public abstract class WarGoal {
 
     protected Set<WarZone> createCounterAttackZones(War war, WarFaction owningFaction, Country country, Vector origin, Region excludedRegion,
             Collection<WarZone> siblingZones) {
-        Region closestRegion = null;
-        double closestDistance = Double.POSITIVE_INFINITY;
-        for (var region : country.getRegions()) {
-            if (region.equals(excludedRegion))
-                continue;
-            var regionHome = new Vector(region.getHomeChunkCoordinatesX(), 0, region.getHomeChunkCoordinatesZ());
-            var dist = origin.distanceSquared(regionHome);
-            if (dist < closestDistance) {
-                closestDistance = dist;
-                closestRegion = region;
-            }
-        }
+        var candidateRegions = country.getRegions().stream()
+                .filter(r -> !r.equals(excludedRegion))
+                .sorted(Comparator.comparingDouble((Region r) -> origin.distanceSquared(new Vector(r.getHomeChunkCoordinatesX(), 0, r.getHomeChunkCoordinatesZ()))))
+                .toList();
 
-        if (closestRegion != null)
-            return createRegionTargetZones(war, owningFaction, closestRegion, siblingZones);
+        for (var region : candidateRegions) {
+            var zones = createRegionTargetZones(war, owningFaction, region, siblingZones);
+            if (!zones.isEmpty() && WarManager.instance().findOverlappingWarZone(zones, war.getUuid()) == null)
+                return zones;
+        }
 
         Set<WarZone> zones = new HashSet<>();
         if (excludedRegion != null) {
@@ -187,6 +187,8 @@ public abstract class WarGoal {
                     zones.add(createSettlementZone(war, owningFaction, settlement));
             }
         }
+        if (WarManager.instance().findOverlappingWarZone(zones, war.getUuid()) != null)
+            return new HashSet<>();
         return zones;
     }
 
@@ -221,6 +223,22 @@ public abstract class WarGoal {
             settlement.removeCountry();
         }
         settlement.saveAndRender();
+    }
+
+    protected void ensureCountryLeader(Country country) {
+        if (country == null || country.getLeader() != null)
+            return;
+
+        var capital = country.getCapital();
+        var mayor = capital != null ? capital.getMayor() : null;
+        if (mayor == null) {
+            United.logger().warning("Country " + country.getName() + " has no leader and no capital mayor to take over.", "UnitedWars");
+            return;
+        }
+
+        mayor.addCountryRank("leader");
+        mayor.save();
+        United.logger().info(mayor.getName() + " is now the leader of " + country.getName() + ".", "UnitedWars");
     }
 
     public WarZone createWarcampZone(War war, WarFaction owningFaction) {

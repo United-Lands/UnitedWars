@@ -156,8 +156,9 @@ public class WarGoalConquest extends WarGoal {
         }
 
         var losingCountry = conqueredRegion.getCountry();
-        if (losingCountry == null || losingCountry.equals(winningCountry)) {
-            United.logger().error("Conquered region has no losing country in war goal conquest", "UnitedWars");
+        var defenderFaction = war.getWarFaction(WarFactionRole.DEFENDER);
+        if (losingCountry == null || defenderFaction == null || !losingCountry.getUuid().equals(defenderFaction.getFactionLeaderId())) {
+            United.logger().error("Conquered region " + conqueredRegion.getName() + " no longer belongs to the defending country, skipping transfer in war goal conquest", "UnitedWars");
             return;
         }
 
@@ -183,6 +184,7 @@ public class WarGoalConquest extends WarGoal {
             }
             losingCountry.setCapital(newCapital);
         }
+        ensureCountryLeader(losingCountry);
         losingCountry.saveAndRender();
     }
 

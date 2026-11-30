@@ -395,8 +395,10 @@ public class War implements Identifiable {
         }
 
         if (remainingFactions.size() == 1) {
-            setWinningFaction(remainingFactions.getFirst());
-            setWinningCondition(WarConditionLastFactionAlive.ID);
+            var winner = remainingFactions.getFirst();
+            var metCondition = findMetWinCondition(winner);
+            setWinningFaction(winner);
+            setWinningCondition(metCondition != null ? metCondition : WarConditionLastFactionAlive.ID);
             return true;
         }
 
@@ -419,22 +421,10 @@ public class War implements Identifiable {
         List<String> winningConditions = new ArrayList<>();
 
         for (var faction : remainingFactions) {
-
-            for (var entry : faction.getWinConditions().entrySet()) {
-
-                var condition = WarManager.instance().getWarCondition(entry.getKey());
-                if (condition == null) {
-                    United.logger().error("Unknown condition: " + entry.getKey());
-                    continue;
-                }
-
-                if (condition.evaluate(faction, entry.getValue())) {
-                    // Only add a winning faction once for the first condition encountered
-                    if (!winners.contains(faction)) {
-                        winners.add(faction);
-                        winningConditions.add(entry.getKey());
-                    }
-                }
+            var metCondition = findMetWinCondition(faction);
+            if (metCondition != null) {
+                winners.add(faction);
+                winningConditions.add(metCondition);
             }
         }
 
@@ -453,6 +443,19 @@ public class War implements Identifiable {
         }
 
         return false;
+    }
+
+    private String findMetWinCondition(WarFaction faction) {
+        for (var entry : faction.getWinConditions().entrySet()) {
+            var condition = WarManager.instance().getWarCondition(entry.getKey());
+            if (condition == null) {
+                United.logger().error("Unknown condition: " + entry.getKey());
+                continue;
+            }
+            if (condition.evaluate(faction, entry.getValue()))
+                return entry.getKey();
+        }
+        return null;
     }
 
     public void resolveWarGoal() {

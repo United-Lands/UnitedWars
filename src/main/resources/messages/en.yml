@@ -5,6 +5,10 @@ errors:
   generic: "<red>Could not execute the request. Check the console for details.</red>"
   invalid-war-goal: "<red>Invalid War Goal: {1}</red>"
   invalid-war-goal-targets: "The provided targets are not suitable for this war goal."
+  war-registration-cancelled: "War registration was cancelled by another plugin or listener."
+  war-zone-overlap: "The war zones of this war overlap with the ongoing war {1}."
+  already-war-zone: "{1} is already a war zone in another war."
+  war-setup-failed: "No war zones could be set up for this war. All suitable areas may already be part of other wars, or the declarer has no region left for a counter-attack."
   object-not-found: "<red>Could not find {1}</red>"
   player-not-found: "<red>Player {1} is offline or doesn't exist.</red>"
   invalid-color: "<red>Invalid hex color</red>"
@@ -38,7 +42,7 @@ admin:
     create:
       wrong-type: "<red>Could not find a {2} called {1}.</red>"
       validation-error: "<red>Can't create war: {1}</red>"
-      cancelled: "<red>War registration was cancelled by another plugin or listener.</red>"
+      cancelled: "<red>Can't create war: {1}</red>"
       success: "<aqua>Created war {1}.</aqua>"
   military-rank:
     unknown-rank: "<red>Unknown military rank: {1}</red>"
@@ -86,6 +90,7 @@ player:
       not-declarer: "<yellow>This war book can only be used by an authorised member of {1}.</yellow>"
       title-invalid: "<yellow>War names must be 3-40 characters long and may only contain letters, numbers, spaces, apostrophes and hyphens. Rename the book at an anvil and try again.</yellow>"
       title-in-use: "<yellow>There is already a war called {1}. Rename the book at an anvil and try again.</yellow>"
+      registration-failed: "<yellow>Could not declare the war: {1} Your war book has not been used.</yellow>"
     claim-dispute:
       confirm: "<red>This region is already being claimed. If you approve this claim, you will trigger a war with the claiming country. Continue?</red>"
       validation-error: "<yellow>Can't start a claim dispute: {1}</yellow>"

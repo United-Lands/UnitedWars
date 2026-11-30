@@ -1,6 +1,7 @@
 package org.unitedlands.wars.classes.warzone;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -190,6 +191,10 @@ public class WarZone implements Identifiable {
 
     public boolean isInArea(Coordinates coordinates) {
         return area.contains(coordinates);
+    }
+
+    public Set<Coordinates> getArea() {
+        return Collections.unmodifiableSet(area);
     }
 
     public boolean isInGriefArea(Coordinates coordinates) {

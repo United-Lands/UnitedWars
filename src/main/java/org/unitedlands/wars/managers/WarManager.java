@@ -19,6 +19,7 @@ import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.Coordinates;
 import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.GeopolObject;
+import org.unitedlands.unitedlands.classes.Region;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
@@ -249,12 +250,20 @@ public class WarManager {
 
     }
 
-    public void registerWar(War war) {
+    public WarGoal.ValidationResult registerWar(War war) {
+
+        var overlapResult = validateZoneOverlap(war);
+        if (!overlapResult.valid())
+            return overlapResult;
 
         WarPreRegisterEvent warPreRegisterEvent = new WarPreRegisterEvent(war);
         warPreRegisterEvent.callEvent();
-        if (warPreRegisterEvent.isCancelled() || !warPreRegisterEvent.isValid())
-            return;
+        if (warPreRegisterEvent.isCancelled() || !warPreRegisterEvent.isValid()) {
+            var message = warPreRegisterEvent.getValidationMessage();
+            if (message == null)
+                message = United.messenger().get("errors.war-registration-cancelled");
+            return new WarGoal.ValidationResult(false, message);
+        }
 
         pendingWars.put(war.getUuid(), war);
 
@@ -275,6 +284,8 @@ public class WarManager {
 
         WarRegisteredEvent warRegisteredEvent = new WarRegisteredEvent(war);
         warRegisteredEvent.callEvent();
+
+        return new WarGoal.ValidationResult(true, null);
     }
 
     public void startWar(War war) {
@@ -629,6 +640,66 @@ public class WarManager {
 
     public void addWarZone(WarZone warZone) {
         warZones.put(warZone.getUuid(), warZone);
+    }
+
+    public Collection<WarZone> getWarZones() {
+        return warZones.values();
+    }
+
+    public WarZone findOverlappingWarZone(Collection<WarZone> zones, UUID ownWarId) {
+        for (var existing : warZones.values()) {
+            if (ownWarId.equals(existing.getWarId()))
+                continue;
+            for (var zone : zones) {
+                if (zone.getArea().stream().anyMatch(existing::isInArea))
+                    return existing;
+            }
+        }
+        return null;
+    }
+
+    public WarGoal.ValidationResult validateWarSetup(WarGoal warGoal, GeopolObject declarer, GeopolObject target) {
+        var war = War.create(warGoal, declarer, target, null, null);
+        if (war == null)
+            return new WarGoal.ValidationResult(false, United.messenger().get("errors.war-setup-failed"));
+        return validateZoneOverlap(war);
+    }
+
+    private WarGoal.ValidationResult validateZoneOverlap(War war) {
+        var overlappingZone = findOverlappingWarZone(war.getWarZones(), war.getUuid());
+        if (overlappingZone == null)
+            return new WarGoal.ValidationResult(true, null);
+
+        var otherWar = overlappingZone.getWar();
+        var otherTitle = otherWar != null ? otherWar.getCleanTitle() : "?";
+        return new WarGoal.ValidationResult(false, United.messenger().get("errors.war-zone-overlap", otherTitle));
+    }
+
+    public WarGoal.ValidationResult validateWarZoneAvailability(GeopolObject declarer, GeopolObject target) {
+        if (declarer instanceof Settlement settlement && getWarZoneOf(settlement.getUuid()) != null)
+            return engagedResult(settlement);
+
+        if (target instanceof Settlement settlement && getWarZoneOf(settlement.getUuid()) != null)
+            return engagedResult(settlement);
+
+        if (target instanceof Region region) {
+            if (getWarZoneOf(region.getUuid()) != null)
+                return engagedResult(region);
+            for (var settlement : region.getSettlements()) {
+                if (getWarZoneOf(settlement.getUuid()) != null)
+                    return engagedResult(settlement);
+            }
+        }
+
+        return new WarGoal.ValidationResult(true, null);
+    }
+
+    private WarZone getWarZoneOf(UUID geopolObjectId) {
+        return warZones.values().stream().filter(z -> geopolObjectId.equals(z.getGeopolObjectId())).findFirst().orElse(null);
+    }
+
+    private WarGoal.ValidationResult engagedResult(GeopolObject geopolObject) {
+        return new WarGoal.ValidationResult(false, United.messenger().get("errors.already-war-zone", geopolObject.getCleanName()));
     }
 
     public void addWarZoneToWar(War war, WarZone warZone) {

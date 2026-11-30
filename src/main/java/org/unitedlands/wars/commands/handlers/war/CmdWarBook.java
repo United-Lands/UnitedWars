@@ -6,11 +6,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
+import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.Confirmation;
+import org.unitedlands.unitedlands.classes.GeopolAttribute;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
+import org.unitedlands.wars.classes.config.UnitedWarsConfig.WarGoalSetting;
+import org.unitedlands.wars.classes.wargoal.WarGoal;
 import org.unitedlands.wars.classes.wargoal.WarGoalConquest;
 import org.unitedlands.wars.classes.wargoal.WarGoalRevolt;
 import org.unitedlands.wars.classes.wargoal.WarGoalSkirmish;
@@ -124,33 +128,20 @@ public class CmdWarBook implements UnitedCommandExecutor {
             return;
         }
 
-        if (!WarManager.instance().canDeclareFor(citizen, declarer, goalSettings.requiredRank())) {
-            United.messenger().send(sender, "player.war.book.no-rank");
+        if (!canCreateBook(player, citizen, warGoal, goalSettings, declarer, target))
             return;
-        }
-
-        // Do validation (internal & external)
-        var validationResult = warGoal.validate(declarer, target);
-        if (!validationResult.valid()) {
-            United.messenger().send(sender, "player.war.book.validation-error", validationResult.message());
-            return;
-        }
 
         var cost = goalSettings.cost();
-        var mobilisation = declarer.getAttribute("MOBILIZATION", UnitedWarsConfig.get().geopolAttributeDefaults().get("MOBILIZATION"));
-        if (mobilisation.getCurrentValue() < cost) {
-            United.messenger().send(sender, "player.war.book.cost-too-high", String.valueOf(cost), String.valueOf(mobilisation.getCurrentValue()));
-            return;
-        }
-
         Confirmation confirmation = new Confirmation("warbook");
         GeopolObject finalDeclarer = declarer;
         GeopolObject finalTarget = target;
 
+        confirmation.setValidator(() -> canCreateBook(player, citizen, warGoal, goalSettings, finalDeclarer, finalTarget));
         confirmation.setRunnable(() -> {
 
             ItemStack warBook = WarBookUtils.createWarBook(warGoal.getId(), finalDeclarer.getUuid(), finalTarget.getUuid());
 
+            var mobilisation = getMobilisation(finalDeclarer);
             mobilisation.setCurrentValue(mobilisation.getCurrentValue() - cost);
             finalDeclarer.addAttribute("MOBILIZATION", mobilisation);
             finalDeclarer.save();
@@ -169,6 +160,47 @@ public class CmdWarBook implements UnitedCommandExecutor {
                 .send();
 
 
+    }
+
+    private boolean canCreateBook(Player player, Citizen citizen, WarGoal warGoal, WarGoalSetting goalSettings, GeopolObject declarer,
+            GeopolObject target) {
+
+        if (!WarManager.instance().canDeclareFor(citizen, declarer, goalSettings.requiredRank())) {
+            United.messenger().send(player, "player.war.book.no-rank");
+            return false;
+        }
+
+        var availabilityResult = WarManager.instance().validateWarZoneAvailability(declarer, target);
+        if (!availabilityResult.valid()) {
+            United.messenger().send(player, "player.war.book.validation-error", availabilityResult.message());
+            return false;
+        }
+
+        // Do validation (internal & external)
+        var validationResult = warGoal.validate(declarer, target);
+        if (!validationResult.valid()) {
+            United.messenger().send(player, "player.war.book.validation-error", validationResult.message());
+            return false;
+        }
+
+        var setupResult = WarManager.instance().validateWarSetup(warGoal, declarer, target);
+        if (!setupResult.valid()) {
+            United.messenger().send(player, "player.war.book.validation-error", setupResult.message());
+            return false;
+        }
+
+        var cost = goalSettings.cost();
+        var mobilisation = getMobilisation(declarer);
+        if (mobilisation.getCurrentValue() < cost) {
+            United.messenger().send(player, "player.war.book.cost-too-high", String.valueOf(cost), String.valueOf(mobilisation.getCurrentValue()));
+            return false;
+        }
+
+        return true;
+    }
+
+    private GeopolAttribute getMobilisation(GeopolObject declarer) {
+        return declarer.getAttribute("MOBILIZATION", UnitedWarsConfig.get().geopolAttributeDefaults().get("MOBILIZATION"));
     }
 
 }

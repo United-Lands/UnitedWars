@@ -119,7 +119,7 @@ public class WarGoalRevolt extends WarGoal {
         }
 
         removeCountryRanks(revoltingSettlement);
-        ensureLeader(getRevoltedCountry(war));
+        ensureCountryLeader(getRevoltedCountry(war));
     }
 
     @Override
@@ -188,7 +188,7 @@ public class WarGoalRevolt extends WarGoal {
             transferRegion(region, null);
         }
 
-        ensureLeader(country);
+        ensureCountryLeader(country);
         country.saveAndRender();
     }
 
@@ -208,7 +208,7 @@ public class WarGoalRevolt extends WarGoal {
         if (settlement.hasCountry()) {
             var country = settlement.getCountry();
             removeCountryRanks(settlement);
-            ensureLeader(country);
+            ensureCountryLeader(country);
         }
 
         for (var player : settlement.getOnlinePlayers()) {
@@ -272,22 +272,6 @@ public class WarGoalRevolt extends WarGoal {
             citizen.removeCountryRanks();
             citizen.save();
         }
-    }
-
-    private void ensureLeader(Country country) {
-        if (country == null || country.getLeader() != null)
-            return;
-
-        var capital = country.getCapital();
-        var newLeader = capital != null ? capital.getMayor() : null;
-        if (newLeader == null) {
-            United.logger().warning("Country " + country.getName() + " lost its leader in a revolt and has no capital mayor to take over.", "UnitedWars");
-            return;
-        }
-
-        newLeader.addCountryRank("leader");
-        newLeader.save();
-        country.saveAndRender();
     }
 
     private void takeOverCountry(Country country, Settlement revoltingSettlement) {
@@ -356,7 +340,7 @@ public class WarGoalRevolt extends WarGoal {
 
             if (!hasRegionZone(war, region)) {
                 var radius = UnitedWarsConfig.get().siegeSettings().regionZoneSearchRadius();
-                if (RegionZoneSearch.findAnchor(region, war.getWarZones(), radius) == null)
+                if (RegionZoneSearch.findAnchor(region, getRegionZoneBlockers(war, List.of()), radius) == null)
                     return new ValidationResult(false, United.messenger().get("errors.invite.no-zone-space"));
             }
 

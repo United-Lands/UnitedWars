@@ -83,6 +83,12 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
             return;
         }
 
+        var availabilityResult = WarManager.instance().validateWarZoneAvailability(declarer, target);
+        if (!availabilityResult.valid()) {
+            United.messenger().send(sender, "player.war.book.validation-error", availabilityResult.message());
+            return;
+        }
+
         // Do validation (internal & external)
         var validationResult = warGoal.validate(declarer, target);
         if (!validationResult.valid()) {
@@ -104,11 +110,15 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
 
         War war = War.create(warGoal, declarer, target, warName, warDescription);
         if (war == null) {
-            United.messenger().send(sender, "errors.generic");
+            United.messenger().send(sender, "player.war.book.validation-error", United.messenger().get("errors.war-setup-failed"));
             return;
         }
 
-        WarManager.instance().registerWar(war);
+        var registrationResult = WarManager.instance().registerWar(war);
+        if (!registrationResult.valid()) {
+            United.messenger().send(sender, "player.war.declare.registration-failed", registrationResult.message());
+            return;
+        }
 
         player.getInventory().setItem(EquipmentSlot.HAND, new ItemStack(Material.AIR));
     }
