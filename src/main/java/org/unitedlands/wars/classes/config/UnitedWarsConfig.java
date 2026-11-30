@@ -41,6 +41,9 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
     @UnitedSetting(key = "allow-invites-during-war", def = "false")
     boolean allowInvitesDuringWar();
 
+    @UnitedSetting(key = "war-immunity-duration", def = "10080")
+    long warImmunityDuration();
+
     @UnitedSetting(key = "war-command-whitelist")
     List<String> warCommandWhitelist();
 

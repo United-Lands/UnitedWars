@@ -40,6 +40,10 @@ public class WarGoalConquest extends WarGoal {
                 return new ValidationResult(false, United.messenger().get("war-goals.conquest.validation.region-owned-by-declarer"));
             }
 
+            var immunityResult = validateWarImmunity(region.getCountry());
+            if (!immunityResult.valid())
+                return immunityResult;
+
             // Trigger external validation (e.g. in UnitedPolitics)
             var externalValidationEvent = new WarGoalValidationEvent(this, country, region.getCountry());
             externalValidationEvent.callEvent();

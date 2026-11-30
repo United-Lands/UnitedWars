@@ -10,6 +10,7 @@ errors:
   already-war-zone: "{1} is already a war zone in another war."
   target-in-war: "{1} or its surroundings are already contested in the war {2}. Wait until that war has ended."
   mobilisation-too-low: "Not enough mobilisation: {1} needed, {2} available."
+  target-war-immune: "{1} is protected by war immunity for another {2}."
   war-setup-failed: "No war zones could be set up for this war. All suitable areas may already be part of other wars, or the declarer has no region left for a counter-attack."
   object-not-found: "<red>Could not find {1}</red>"
   player-not-found: "<red>Player {1} is offline or doesn't exist.</red>"
@@ -271,3 +272,4 @@ score-siege-capture-occupation: "<gray>Your team received <white><bold>{1} point
 # +---------------------------------------------+ #
 
 war-book-created: "<aqua>You have created a war declaration book. Edit it to add your reasons for the war. The name of the signed book will be the name of the war. If you wish to set a longer war name, rename this book at an anvil after signing."
+war-immunity-expired: "<gray>{1} is no longer protected by war immunity and can be targeted by war declarations again.</gray>"

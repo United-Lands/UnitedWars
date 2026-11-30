@@ -25,6 +25,7 @@ import org.unitedlands.wars.classes.warzone.WarZoneWarcamp;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.events.WarInviteEvent;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.utils.RegionZoneSearch;
 
 public abstract class WarGoal {
@@ -69,6 +70,14 @@ public abstract class WarGoal {
             return new ValidationResult(false, warInviteEvent.getCancelMessage());
 
         return new ValidationResult(true, null);
+    }
+
+    protected ValidationResult validateWarImmunity(GeopolObject target) {
+        if (!WarMetaDataManager.instance().hasWarImmunity(target))
+            return new ValidationResult(true, null);
+
+        var remaining = WarMetaDataManager.instance().getWarImmunityExpiry(target) - System.currentTimeMillis();
+        return new ValidationResult(false, United.messenger().get("errors.target-war-immune", target.getCleanName(), United.formatter().formatDuration(remaining)));
     }
 
     public abstract void resolve(War war);

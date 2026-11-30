@@ -46,6 +46,10 @@ public class WarGoalSubjugation extends WarGoal {
                 return new ValidationResult(false, United.messenger().get("war-goals.subjugation.validation.region-not-owned"));
             }
 
+            var immunityResult = validateWarImmunity(settlement);
+            if (!immunityResult.valid())
+                return immunityResult;
+
             // Trigger external validation (e.g. in UnitedPolitics)
             var externalValidationEvent = new WarGoalValidationEvent(this, country, settlement);
             externalValidationEvent.callEvent();
