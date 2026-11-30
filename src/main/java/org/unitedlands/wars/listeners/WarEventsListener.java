@@ -1,5 +1,7 @@
 package org.unitedlands.wars.listeners;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Function;
 
 import org.bukkit.Bukkit;
@@ -18,6 +20,8 @@ import org.unitedlands.wars.events.WarPreRegisterEvent;
 import org.unitedlands.wars.events.WarRegisteredEvent;
 import org.unitedlands.wars.events.WarScoreEvent;
 import org.unitedlands.wars.events.WarStartEvent;
+import org.unitedlands.wars.managers.PlayerWarStatsManager;
+import org.unitedlands.wars.managers.PlayerWarStatsManager.WarStatType;
 
 import net.kyori.adventure.audience.Audience;
 
@@ -76,9 +80,30 @@ public class WarEventsListener implements Listener {
             message = notificationSettings.message();
         }
 
-        // TODO: generate record
-
         event.getFaction().addScore(event.getFinalScore());
+
+        if (event.getPlayer() != null) {
+
+            Map<WarStatType, Integer> statAdjustments = new HashMap<>();
+            statAdjustments.put(WarStatType.SCORE, event.getFinalScore());
+
+            switch (event.getType()) {
+                case PVP_KILL:
+                case PVP_KILL_LEADER:
+                    statAdjustments.put(WarStatType.PLAYER_KILL, 1);
+                    break;
+                case NPC_KILL:
+                    statAdjustments.put(WarStatType.NPC_KILL, 1);
+                    break;
+                case SIEGE_CHUNK_CAPTURE:
+                    statAdjustments.put(WarStatType.CAPTURE, 1);
+                    break;
+                default:
+                    break;
+            }
+
+            PlayerWarStatsManager.instance().updatePlayerStats(statAdjustments, event.getPlayer());
+        }
 
         if (!silent && event.getPlayer() != null) {
             United.messenger().send(event.getPlayer(), message, String.valueOf(event.getFinalScore()));

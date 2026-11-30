@@ -17,6 +17,7 @@ import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsPermissableListener
 import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsInfoscreenListener;
 import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsMovementListener;
 import org.unitedlands.wars.managers.DatabaseManager;
+import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.SiegeChunkDisplayManager;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
@@ -86,6 +87,7 @@ public class UnitedWars extends JavaPlugin {
 
         new WarManager(databaseManager);
         new SiegeManager(databaseManager);
+        new PlayerWarStatsManager(databaseManager);
         new SiegeChunkDisplayManager();
         new WarMetaDataManager();
         new WarScheduler();

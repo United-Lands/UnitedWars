@@ -11,11 +11,13 @@ import org.unitedlands.libs.zaxxer.hikari.HikariConfig;
 import org.unitedlands.libs.zaxxer.hikari.HikariDataSource;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
+import org.unitedlands.wars.classes.db.PlayerWarStatsService;
 import org.unitedlands.wars.classes.db.SchemaVersion;
 import org.unitedlands.wars.classes.db.SiegeChunkService;
 import org.unitedlands.wars.classes.db.WarFactionService;
 import org.unitedlands.wars.classes.db.WarService;
 import org.unitedlands.wars.classes.db.WarZoneService;
+import org.unitedlands.wars.classes.stats.PlayerWarStats;
 import org.unitedlands.wars.classes.war.SiegeChunk;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
@@ -31,6 +33,7 @@ public class DatabaseManager {
     private WarFactionService warFactionService;
     private WarZoneService warZoneService;
     private SiegeChunkService siegeChunkService;
+    private PlayerWarStatsService playerWarStatsService;
 
     public DatabaseManager() {
     }
@@ -90,6 +93,7 @@ public class DatabaseManager {
         this.warFactionService = new WarFactionService(getDao(WarFaction.class));
         this.warZoneService = new WarZoneService(getDao(WarZone.class));
         this.siegeChunkService = new SiegeChunkService(getDao(SiegeChunk.class));
+        this.playerWarStatsService = new PlayerWarStatsService(getDao(PlayerWarStats.class));
     }
 
     private void verifySchemaVersion() throws SQLException {
@@ -161,6 +165,10 @@ public class DatabaseManager {
 
     public SiegeChunkService getSiegeChunkService() {
         return siegeChunkService;
+    }
+
+    public PlayerWarStatsService getPlayerWarStatsService() {
+        return playerWarStatsService;
     }
 
 }

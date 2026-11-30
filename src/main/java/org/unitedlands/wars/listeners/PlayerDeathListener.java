@@ -1,6 +1,7 @@
 package org.unitedlands.wars.listeners;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.bukkit.NamespacedKey;
@@ -27,8 +28,10 @@ import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.classes.war.WarScoreType;
 import org.unitedlands.wars.events.WarLivesUpdateEvent;
 import org.unitedlands.wars.events.WarScoreEvent;
+import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
+import org.unitedlands.wars.managers.PlayerWarStatsManager.WarStatType;
 
 public class PlayerDeathListener implements Listener {
 
@@ -58,6 +61,7 @@ public class PlayerDeathListener implements Listener {
 
         War sharedWar = null;
 
+        boolean isNPCKill = false;
         String killerRank = "default";
         WarFaction killerFaction = null;
         Integer killerWarLives = 0;
@@ -124,6 +128,7 @@ public class PlayerDeathListener implements Listener {
 
                 killerRank = rank;
                 killerWarLives = 1;
+                isNPCKill = true;
             }
         }
 
@@ -151,7 +156,7 @@ public class PlayerDeathListener implements Listener {
         Double killMultiplier = UnitedWarsConfig.get().militaryRanks().get(killerRank).scoreMultiplier();
         Double leaderBonusMultiplier = UnitedWarsConfig.get().scoreSettings().pvpKills().leaderKillMultiplier();
         Integer reward = UnitedWarsConfig.get().scoreSettings().pvpKills().rankScores().get(victimMilitaryRank).val();
-  
+
         // If either player is out of lives, continue
         var victimWarLives = WarMetaDataManager.instance().getWarLives(victim, sharedWar);
 
@@ -159,16 +164,30 @@ public class PlayerDeathListener implements Listener {
             return;
 
         // Adjust score based on ranks and bonuses
-        var scoreType = WarScoreType.PVP_KILL;
-        var adjustedReward = (int) Math.round((double) reward * killMultiplier);
-        if (isVictimLeader) {
-            scoreType = WarScoreType.PVP_KILL_LEADER;
-            adjustedReward = (int) Math.round((double) adjustedReward * leaderBonusMultiplier);
+
+        WarScoreType scoreType;
+        int adjustedReward = (int) Math.round((double) reward * killMultiplier);
+
+        if (isNPCKill) {
+            scoreType = WarScoreType.NPC_KILL;
+        } else {
+            scoreType = WarScoreType.PVP_KILL;
+            if (isVictimLeader) {
+                scoreType = WarScoreType.PVP_KILL_LEADER;
+                adjustedReward = (int) Math.round((double) adjustedReward * leaderBonusMultiplier);
+            }
         }
 
         // Call the score event for the killer
-        WarScoreEvent pvpScoreEvent = new WarScoreEvent(sharedWar, null, killerFaction, scoreType, adjustedReward);
-        pvpScoreEvent.callEvent();
+        WarScoreEvent scoreEvent = new WarScoreEvent(sharedWar, null, killerFaction, scoreType, adjustedReward);
+        scoreEvent.callEvent();
+
+        // Update the victim's death stats regardless of war lives
+        if (isNPCKill) {
+            PlayerWarStatsManager.instance().updatePlayerStats(Map.of(WarStatType.NPC_DEATH, 1), victim);
+        } else {
+            PlayerWarStatsManager.instance().updatePlayerStats(Map.of(WarStatType.PLAYER_DEATH, 1), victim);
+        }
 
         // Deduct war lives for the victim
         var newVictimLives = Math.max(0, victimWarLives - 1);
@@ -185,7 +204,7 @@ public class PlayerDeathListener implements Listener {
                 United.messenger().send(victim, "player.war.war-lives.final", sharedWar.getCleanTitle());
             } else {
                 // Lives still remaining.
-                United.messenger().send(victim, "player.war.war-lives.lost",String.valueOf(warLivesUpdateEvent.getNewLives()), sharedWar.getCleanTitle());
+                United.messenger().send(victim, "player.war.war-lives.lost", String.valueOf(warLivesUpdateEvent.getNewLives()), sharedWar.getCleanTitle());
             }
         }
 
