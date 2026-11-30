@@ -40,7 +40,7 @@ public class CmdWarParticipants implements UnitedCommandExecutor {
             return;
         }
 
-        var warParticipantsScreen = new WarParticipantsScreen(war);
+        var warParticipantsScreen = new WarParticipantsScreen(war, sender);
         warParticipantsScreen.send(sender);
 
     }

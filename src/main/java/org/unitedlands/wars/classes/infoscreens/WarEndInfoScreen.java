@@ -5,9 +5,11 @@ import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.managers.WarManager;
 
+import net.kyori.adventure.audience.Audience;
+
 public class WarEndInfoScreen extends UnitedWarInfoScreen {
 
-    public WarEndInfoScreen(War war) {
+    public WarEndInfoScreen(War war, Audience viewer) {
         super();
 
         var header = buildHeader(war.getCleanTitle());
@@ -16,29 +18,29 @@ public class WarEndInfoScreen extends UnitedWarInfoScreen {
         var warGoal = war.getWarGoal();
         var warGoalId = warGoal.getId();
 
-        addComponent("wargoal", "war-goals." + warGoalId + ".display-name", UnitedWars.instance());
+        addComponent(viewer, "wargoal", "war-goals." + warGoalId + ".display-name", UnitedWars.instance());
 
-        addComponent("info", "info-screens.war-end.info", UnitedWars.instance());
+        addComponent(viewer, "info", "info-screens.war-end.info", UnitedWars.instance());
 
         if (war.getWinningFaction() != null) {
 
             var faction = war.getWinningFaction();
 
-            addComponent("winner", "info-screens.war-end.winner", UnitedWars.instance(), faction.getColoredCleanName(), faction.getRole().toString());
+            addComponent(viewer, "winner", "info-screens.war-end.winner", UnitedWars.instance(), faction.getColoredCleanName(), faction.getRole().toString());
 
             if (war.getWinningCondition() != null) {
                 var condition = WarManager.instance().getWarCondition(war.getWinningCondition());
-                addComponent("win-condition", "info-screens.war-end.win-condition", UnitedWars.instance(), condition.getDescription());
+                addComponent(viewer, "win-condition", "info-screens.war-end.win-condition", UnitedWars.instance(), condition.getDescription(viewer));
             } else {
-                addComponent("win-condition", "info-screens.war-end.win-by-highest-score", UnitedWars.instance());
+                addComponent(viewer, "win-condition", "info-screens.war-end.win-by-highest-score", UnitedWars.instance());
             }
 
         } else {
-            addComponent("draw", "info-screens.war-end.draw", UnitedWars.instance());
+            addComponent(viewer, "draw", "info-screens.war-end.draw", UnitedWars.instance());
         }
 
-        var reward = United.messenger().get(warGoal.getEndMessageKey(war), UnitedWars.instance());
-        addComponent("reward", "info-screens.war-end.reward", UnitedWars.instance(), reward);
+        var reward = United.messenger().get(viewer, warGoal.getEndMessageKey(war), UnitedWars.instance());
+        addComponent(viewer, "reward", "info-screens.war-end.reward", UnitedWars.instance(), reward);
 
     }
 

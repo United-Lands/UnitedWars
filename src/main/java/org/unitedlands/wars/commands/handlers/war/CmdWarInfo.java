@@ -40,7 +40,7 @@ public class CmdWarInfo implements UnitedCommandExecutor {
             return;
         }
 
-        var warInfoScreen = new WarInfoScreen(war);
+        var warInfoScreen = new WarInfoScreen(war, sender);
         warInfoScreen.send(sender);
 
     }

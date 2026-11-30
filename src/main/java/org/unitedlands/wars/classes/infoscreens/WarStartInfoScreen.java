@@ -4,9 +4,11 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.war.War;
 
+import net.kyori.adventure.audience.Audience;
+
 public class WarStartInfoScreen extends UnitedWarInfoScreen {
 
-    public WarStartInfoScreen(War war) {
+    public WarStartInfoScreen(War war, Audience viewer) {
         super();
 
         var header = buildHeader(war.getCleanTitle());
@@ -15,9 +17,9 @@ public class WarStartInfoScreen extends UnitedWarInfoScreen {
         var warGoal = war.getWarGoal();
         var warGoalId = warGoal.getId();
 
-        addComponent("wargoal", "war-goals." + warGoalId + ".display-name", UnitedWars.instance());
+        addComponent(viewer, "wargoal", "war-goals." + warGoalId + ".display-name", UnitedWars.instance());
 
-        addComponent("info", "info-screens.war-start.info", UnitedWars.instance(),
+        addComponent(viewer, "info", "info-screens.war-start.info", UnitedWars.instance(),
             United.formatter().formatDuration(war.getScheduledEndTime() - System.currentTimeMillis()),
             war.getSafeTitle()
         );

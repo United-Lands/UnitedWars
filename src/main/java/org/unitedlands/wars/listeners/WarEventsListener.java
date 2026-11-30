@@ -1,10 +1,13 @@
 package org.unitedlands.wars.listeners;
 
+import java.util.function.Function;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.unitedlands.unitedlands.classes.infoscreen.InfoScreen;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.infoscreens.WarDeclaredInfoScreen;
@@ -15,6 +18,8 @@ import org.unitedlands.wars.events.WarPreRegisterEvent;
 import org.unitedlands.wars.events.WarRegisteredEvent;
 import org.unitedlands.wars.events.WarScoreEvent;
 import org.unitedlands.wars.events.WarStartEvent;
+
+import net.kyori.adventure.audience.Audience;
 
 public class WarEventsListener implements Listener {
 
@@ -29,8 +34,7 @@ public class WarEventsListener implements Listener {
             player.playSound(player.getLocation(), Sound.ITEM_GOAT_HORN_SOUND_6, 1.0f, 1.0f);
         }
 
-        var warDeclaredScreen = new WarDeclaredInfoScreen(event.getWar());
-        warDeclaredScreen.send(Bukkit.getServer());
+        broadcastScreen(viewer -> new WarDeclaredInfoScreen(event.getWar(), viewer));
     }
 
     @EventHandler
@@ -39,8 +43,7 @@ public class WarEventsListener implements Listener {
             player.playSound(player.getLocation(), Sound.ITEM_GOAT_HORN_SOUND_7, 1.0f, 1.0f);
         }
 
-        var warStartScreen = new WarStartInfoScreen(event.getWar());
-        warStartScreen.send(Bukkit.getServer());
+        broadcastScreen(viewer -> new WarStartInfoScreen(event.getWar(), viewer));
     }
 
     @EventHandler
@@ -49,8 +52,16 @@ public class WarEventsListener implements Listener {
             player.playSound(player.getLocation(), Sound.ITEM_GOAT_HORN_SOUND_2, 1.0f, 1.0f);
         }
 
-        var warEndScreen = new WarEndInfoScreen(event.getWar());
-        warEndScreen.send(Bukkit.getServer());
+        broadcastScreen(viewer -> new WarEndInfoScreen(event.getWar(), viewer));
+    }
+
+    private void broadcastScreen(Function<Audience, InfoScreen> screenFactory) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            screenFactory.apply(player).send(player);
+        }
+
+        var console = Bukkit.getConsoleSender();
+        screenFactory.apply(console).send(console);
     }
 
     @EventHandler

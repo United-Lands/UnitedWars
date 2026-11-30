@@ -9,9 +9,11 @@ import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.warcondition.WarConditionReachScore;
 import org.unitedlands.wars.managers.WarManager;
 
+import net.kyori.adventure.audience.Audience;
+
 public class WarInfoScreen extends UnitedWarInfoScreen {
 
-    public WarInfoScreen(War war) {
+    public WarInfoScreen(War war, Audience viewer) {
         super();
 
         // Reuse the Unitedlands header style for consistency
@@ -21,19 +23,19 @@ public class WarInfoScreen extends UnitedWarInfoScreen {
         var warGoal = war.getWarGoal();
         var warGoalId = warGoal.getId();
 
-        addComponent("wargoal", "war-goals." + warGoalId + ".display-name", UnitedWars.instance());
+        addComponent(viewer, "wargoal", "war-goals." + warGoalId + ".display-name", UnitedWars.instance());
 
-        addComponent("factions-header", "info-screens.war-info.faction-header", UnitedWars.instance());
+        addComponent(viewer, "factions-header", "info-screens.war-info.faction-header", UnitedWars.instance());
 
         var factionCounter = 1;
         for (var faction : war.getWarFactions()) {
 
             var scoreCap = faction.getWinConditions().get(WarConditionReachScore.ID);
             if (scoreCap != null) {
-                addComponent("faction" + factionCounter, "info-screens.war-info.faction-entry-maxscore", UnitedWars.instance(), faction.getColoredCleanName(),
+                addComponent(viewer, "faction" + factionCounter, "info-screens.war-info.faction-entry-maxscore", UnitedWars.instance(), faction.getColoredCleanName(),
                         faction.getRole().toString(), String.valueOf(faction.getScore()), String.valueOf(scoreCap));
             } else {
-                addComponent("faction" + factionCounter, "info-screens.war-info.faction-entry", UnitedWars.instance(), faction.getColoredCleanName(),
+                addComponent(viewer, "faction" + factionCounter, "info-screens.war-info.faction-entry", UnitedWars.instance(), faction.getColoredCleanName(),
                         faction.getRole().toString(), String.valueOf(faction.getScore()));
             }
 
@@ -41,21 +43,21 @@ public class WarInfoScreen extends UnitedWarInfoScreen {
             for (var entry : faction.getWinConditions().entrySet()) {
                 var condition = WarManager.instance().getWarCondition(entry.getKey());
                 var conditionValueStr = entry.getValue() != null ? " (" + String.valueOf(entry.getValue()) + ")" : "";
-                winConditions.add(condition.getDescription() + conditionValueStr);
+                winConditions.add(condition.getDescription(viewer) + conditionValueStr);
             }
 
-            addComponent("win-faction-" + factionCounter, "info-screens.war-info.faction-win", UnitedWars.instance(), String.join(", ", winConditions));
+            addComponent(viewer, "win-faction-" + factionCounter, "info-screens.war-info.faction-win", UnitedWars.instance(), String.join(", ", winConditions));
 
             List<String> loseConditions = new ArrayList<>();
             for (var entry : faction.getLoseConditions().entrySet()) {
                 var condition = WarManager.instance().getWarCondition(entry.getKey());
                 var conditionValueStr = entry.getValue() != null ? "(" + String.valueOf(entry.getValue()) + ")" : "";
-                loseConditions.add(condition.getDescription() + conditionValueStr);
+                loseConditions.add(condition.getDescription(viewer) + conditionValueStr);
             }
 
-            addComponent("lose-faction-" + factionCounter, "info-screens.war-info.faction-lose", UnitedWars.instance(), String.join(", ", loseConditions));
+            addComponent(viewer, "lose-faction-" + factionCounter, "info-screens.war-info.faction-lose", UnitedWars.instance(), String.join(", ", loseConditions));
 
-            addComponent("divider" + factionCounter, "info-screens.war-info.faction-divider", UnitedWars.instance());
+            addComponent(viewer, "divider" + factionCounter, "info-screens.war-info.faction-divider", UnitedWars.instance());
             factionCounter++;
         }
 
@@ -64,10 +66,11 @@ public class WarInfoScreen extends UnitedWarInfoScreen {
             var zoneString = zone.getName();
             switch (zone.getType()) {
             case "settlement":
-                zoneString += " (Settlement)";
+                zoneString = United.messenger().get(viewer, "info-screens.war-info.zone-settlement", UnitedWars.instance(), zone.getName());
                 break;
             case "region":
-                zoneString += " (Region)";
+                zoneString = United.messenger().get(viewer, "info-screens.war-info.zone-region", UnitedWars.instance(), zone.getName());
+                break;
             default:
                 break;
             }
@@ -83,15 +86,15 @@ public class WarInfoScreen extends UnitedWarInfoScreen {
             zoneStrings.add(zoneString);
         }
 
-        addComponent("zones-header", "info-screens.war-info.zones-header", UnitedWars.instance());
-        addComponent("zones", "info-screens.war-info.zones", UnitedWars.instance(), String.join(", ", zoneStrings));
+        addComponent(viewer, "zones-header", "info-screens.war-info.zones-header", UnitedWars.instance());
+        addComponent(viewer, "zones", "info-screens.war-info.zones", UnitedWars.instance(), String.join(", ", zoneStrings));
 
         if (war.isActive()) {
-            addComponent("timer", "info-screens.war-info.timer-info", UnitedWars.instance(),
+            addComponent(viewer, "timer", "info-screens.war-info.timer-info", UnitedWars.instance(),
                     United.formatter().formatDuration(war.getScheduledEndTime() - System.currentTimeMillis()));
         }
         else {
-            addComponent("timer", "info-screens.war-declared.timer-info", UnitedWars.instance(), 
+            addComponent(viewer, "timer", "info-screens.war-declared.timer-info", UnitedWars.instance(), 
                 United.formatter().formatDuration(war.getScheduledBeginTime() - System.currentTimeMillis()));
 
         }

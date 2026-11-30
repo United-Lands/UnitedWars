@@ -5,9 +5,11 @@ import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.warcondition.WarConditionReachScore;
 
+import net.kyori.adventure.audience.Audience;
+
 public class WarDeclaredInfoScreen extends UnitedWarInfoScreen {
 
-    public WarDeclaredInfoScreen(War war) {
+    public WarDeclaredInfoScreen(War war, Audience viewer) {
         super();
         // Reuse the Unitedlands header style for consistency
         var header = buildHeader(war.getCleanTitle());
@@ -16,10 +18,10 @@ public class WarDeclaredInfoScreen extends UnitedWarInfoScreen {
         var warGoal= war.getWarGoal();
         var warGoalId = warGoal.getId();
 
-        addComponent("wargoal", "war-goals." + warGoalId + ".display-name", UnitedWars.instance());
-        addComponent("wargoal-description", "war-goals." + warGoalId + ".description", UnitedWars.instance(), getTargetName(war));
+        addComponent(viewer, "wargoal", "war-goals." + warGoalId + ".display-name", UnitedWars.instance());
+        addComponent(viewer, "wargoal-description", "war-goals." + warGoalId + ".description", UnitedWars.instance(), getTargetName(war));
 
-        addComponent("custom-decription", "info-screens.war-declared.custom-decription", UnitedWars.instance(), war.getSafeDescription());
+        addComponent(viewer, "custom-decription", "info-screens.war-declared.custom-decription", UnitedWars.instance(), war.getSafeDescription());
 
         // addComponent("description", "war-goals." + warGoalId + ".description", UnitedWars.instance());
         // addComponent("win", "war-goals." + warGoalId + ".win", UnitedWars.instance());
@@ -33,7 +35,7 @@ public class WarDeclaredInfoScreen extends UnitedWarInfoScreen {
             var scoreCap = faction.getWinConditions().get(WarConditionReachScore.ID);
             if (scoreCap != null)
             {
-                addComponent("faction" + factionCounter, 
+                addComponent(viewer, "faction" + factionCounter, 
                     "info-screens.war-declared.faction-entry-maxscore", 
                     UnitedWars.instance(), 
                     faction.getColoredCleanName(),
@@ -42,7 +44,7 @@ public class WarDeclaredInfoScreen extends UnitedWarInfoScreen {
                     String.valueOf(scoreCap)
                 );
             } else {
-                addComponent("faction" + factionCounter, 
+                addComponent(viewer, "faction" + factionCounter, 
                     "info-screens.war-declared.faction-entry", 
                     UnitedWars.instance(), 
                     faction.getColoredCleanName(),
@@ -54,7 +56,7 @@ public class WarDeclaredInfoScreen extends UnitedWarInfoScreen {
             factionCounter++;
         }
 
-        addComponent("timer", "info-screens.war-declared.timer-info", UnitedWars.instance(), United.formatter().formatDuration(war.getScheduledBeginTime() - System.currentTimeMillis()));
+        addComponent(viewer, "timer", "info-screens.war-declared.timer-info", UnitedWars.instance(), United.formatter().formatDuration(war.getScheduledBeginTime() - System.currentTimeMillis()));
 
     }
 

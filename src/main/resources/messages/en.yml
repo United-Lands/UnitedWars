@@ -239,6 +239,8 @@ info-screens:
     faction-lose: "<gray><b>Defeat on</b>: {1}</gray>"
     zones-header: "<br><gold>                              [ <white><b>War Zones</b></white> ]</gold>"
     zones: "{1}<br>"
+    zone-settlement: "{1} (Settlement)"
+    zone-region: "{1} (Region)"
     timer-info: "<gray><white><bold>This war will end in:</bold></white> {1}</gray>"
   war-end:
     info: "<gray>The war has ended with the following result:</gray><br>"
