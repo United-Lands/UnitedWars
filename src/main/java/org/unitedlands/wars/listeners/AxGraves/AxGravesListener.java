@@ -49,9 +49,8 @@ public class AxGravesListener implements Listener {
             return;
         }
 
-        // NPC kills always create graves
+        // Any kill by a non-player reverts to the default grave handling.
         if (!(killingEntity instanceof Player killer)) {
-            United.logger().info(String.format("[GraveManager] %s died during a war to an NPC. Creating grave.", victim.getName()));
             return;
         }
 
@@ -157,34 +156,38 @@ public class AxGravesListener implements Listener {
                     United.logger().info(String.format("[GraveManager] %s killed %s in a friendly war zone in war '%s. Creating grave.", killer.getName(),
                             victim.getName(), victimWar.getTitle()));
                 } else {
-                    United.logger().info(String.format("[GraveManager] %s killed %s in friendly land in war '%s. Dropping items.", killer.getName(),
+                    United.logger().info(String.format("[GraveManager] %s killed %s in friendly land in war '%s'. Dropping items.", killer.getName(),
                             victim.getName(), victimWar.getTitle()));
                     event.setCancelled(true);
                 }
                 return;
-            } else if (inHostileZone) {
+            } 
+            
+            if (inHostileZone) {
                 if (!UnitedWarsConfig.get().warGraves().gravesInHostileLand()) {
-                    United.logger().info(String.format("[GraveManager] %s killed %s in a hostile zone in war '%s. Dropping items.", killer.getName(),
+                    United.logger().info(String.format("[GraveManager] %s killed %s in a hostile zone in war '%s'. Dropping items.", killer.getName(),
                             victim.getName(), victimWar.getTitle()));
                     event.setCancelled(true);
                     return;
                 }
-            } else if (!inWarZone) {
+            } 
+            
+            if (!inWarZone) {
                 if (!UnitedWarsConfig.get().warGraves().gravesInWildLand()) {
-                    United.logger().info(String.format("[GraveManager] %s was killed by %s in wild land in war '%s. Dropping items.", victim.getName(),
+                    United.logger().info(String.format("[GraveManager] %s was killed by %s in wild land in war '%s'. Dropping items.", victim.getName(),
                             killer.getName(), victimWar.getTitle()));
                     event.setCancelled(true);
                     return;
                 }
-            } else {
-                United.logger().info(String.format("[GraveManager] %s was killed by %s in war '%s. Creating grave.", victim.getName(), killer.getName(),
-                        victimWar.getTitle()));
-                return;
-            }
+            } 
+            
+            United.logger().info(String.format("[GraveManager] %s was killed by %s in war '%s'. Creating grave.", victim.getName(), killer.getName(),
+                    victimWar.getTitle()));
+            return;
 
         }
 
-        United.logger().warning(String.format("[GraveManager] Fallback: %s died during war, killed by %s. They don't share any wars. Creating grave.",
+        United.logger().info(String.format("[GraveManager] %s died during war, killed by %s. They don't share any wars. Creating grave.",
                 victim.getName(), killer.getName()));
 
     }
