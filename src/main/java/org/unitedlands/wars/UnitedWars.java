@@ -8,6 +8,7 @@ import org.unitedlands.utils.United;
 import org.unitedlands.classes.database.BaseDbService;
 import org.unitedlands.wars.integrations.LuckPermsIntegration;
 import org.unitedlands.wars.listeners.PlayerDeathListener;
+import org.unitedlands.wars.listeners.WarLockListener;
 import org.unitedlands.wars.listeners.ServerEventListener;
 import org.unitedlands.wars.listeners.WarEventsListener;
 import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsCountryListener;
@@ -97,6 +98,7 @@ public class UnitedWars extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new UnitedLandsDamageListener(), this);
         getServer().getPluginManager().registerEvents(new UnitedLandsInfoscreenListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerDeathListener(), this);
+        getServer().getPluginManager().registerEvents(new WarLockListener(), this);
     }
 
     private void loadIntegrations() {

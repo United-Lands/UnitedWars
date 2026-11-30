@@ -1,6 +1,8 @@
 package org.unitedlands.wars.classes.wargoal;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.unitedlands.unitedlands.classes.Country;
@@ -9,6 +11,7 @@ import org.unitedlands.unitedlands.classes.Region;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.classes.war.WarFactionRole;
@@ -16,7 +19,11 @@ import org.unitedlands.wars.classes.warcondition.WarConditionOwnAllWarZones;
 import org.unitedlands.wars.classes.warcondition.WarConditionOwnNoWarZones;
 import org.unitedlands.wars.classes.warcondition.WarConditionReachScore;
 import org.unitedlands.wars.classes.warzone.WarZone;
+import org.unitedlands.wars.classes.warzone.WarZoneRegion;
 import org.unitedlands.wars.events.WarGoalValidationEvent;
+import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarMetaDataManager;
+import org.unitedlands.wars.utils.RegionZoneSearch;
 
 public class WarGoalRevolt extends WarGoal {
 
@@ -111,10 +118,8 @@ public class WarGoalRevolt extends WarGoal {
             return;
         }
 
-        for (var citizen : revoltingSettlement.getCitizens()) {
-            citizen.removeCountryRanks();
-            citizen.save();
-        }
+        removeCountryRanks(revoltingSettlement);
+        ensureLeader(getRevoltedCountry(war));
     }
 
     @Override
@@ -144,35 +149,145 @@ public class WarGoalRevolt extends WarGoal {
         if (attackerFactions.size() != 1) {
             United.logger().error("Unexpected number of factions in revolt war goal resolution.");
             return;
-        } else {
-
-            var attackingSettlement = UnitedLandsDataManager.instance().getSettlement(attackerFactions.getFirst().getFactionLeaderId());
-            if (attackingSettlement == null) {
-                United.logger().error("No declaring settlement found in revolt war goal resolution.");
-                return;
-            }
-
-            var region = attackingSettlement.getRegion();
-            if (region == null || !region.hasCountry()) {
-                United.logger().error("No region or region country found in revolt war goal resolution.");
-                return;
-            }
-
-            var country = region.getCountry();
-
-            if (war.getWinningFaction() == null || !war.getWinningFaction().equals(attackerFactions.getFirst())) {
-                // TODO Cooldowns
-            } else if (country.getCapital() != null && region.equals(country.getCapital().getRegion())) {
-                takeOverCountry(country, attackingSettlement);
-            } else {
-                for (var settlement : region.getSettlements(country)) {
-                    transferSettlement(settlement, null);
-                }
-                transferRegion(region, null);
-                country.saveAndRender();
-            }
-
         }
+        var rebelFaction = attackerFactions.getFirst();
+
+        // TODO Cooldowns
+        if (war.getWinningFaction() == null || !war.getWinningFaction().equals(rebelFaction))
+            return;
+
+        var revoltingSettlement = UnitedLandsDataManager.instance().getSettlement(rebelFaction.getFactionLeaderId());
+        if (revoltingSettlement == null || revoltingSettlement.getRegion() == null) {
+            United.logger().error("No declaring settlement or region found in revolt war goal resolution.");
+            return;
+        }
+
+        var country = getRevoltedCountry(war);
+        if (country == null) {
+            United.logger().error("No revolted country found in revolt war goal resolution.");
+            return;
+        }
+
+        var capitalRegion = getCapitalRegion(country);
+        if (revoltingSettlement.getRegion().equals(capitalRegion)) {
+            takeOverCountry(country, revoltingSettlement);
+            return;
+        }
+
+        Set<Region> breakawayRegions = new HashSet<>();
+        for (var settlement : rebelFaction.getSettlements()) {
+            var region = settlement.getRegion();
+            if (region != null && !region.equals(capitalRegion) && country.equals(region.getCountry()))
+                breakawayRegions.add(region);
+        }
+
+        for (var region : breakawayRegions) {
+            for (var settlement : new ArrayList<>(region.getSettlements(country))) {
+                transferSettlement(settlement, null);
+            }
+            transferRegion(region, null);
+        }
+
+        ensureLeader(country);
+        country.saveAndRender();
+    }
+
+    @Override
+    public void joinWar(GeopolObject joiner, WarFaction faction) {
+
+        if (!(joiner instanceof Settlement settlement)) {
+            super.joinWar(joiner, faction);
+            return;
+        }
+
+        var war = faction.getWar();
+
+        faction.addSettlement(settlement);
+        WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
+
+        if (settlement.hasCountry()) {
+            var country = settlement.getCountry();
+            removeCountryRanks(settlement);
+            ensureLeader(country);
+        }
+
+        for (var player : settlement.getOnlinePlayers()) {
+            var previousFaction = war.getPlayerFaction(player);
+            if (previousFaction != null && !previousFaction.equals(faction)) {
+                war.removePlayer(player);
+                WarMetaDataManager.instance().removeFactionPermission(player, previousFaction);
+            }
+        }
+
+        addJoinZones(war, faction, settlement);
+
+        war.refreshOnlinePlayerFactions();
+    }
+
+    private void addJoinZones(War war, WarFaction rebelFaction, Settlement settlement) {
+        List<WarZone> newZones = new ArrayList<>();
+
+        var settlementZone = createSettlementZone(war, rebelFaction, settlement);
+        WarManager.instance().addWarZoneToWar(war, settlementZone);
+        newZones.add(settlementZone);
+
+        var region = settlement.getRegion();
+        if (!hasRegionZone(war, region)) {
+            var regionZone = createRegionZone(war, war.getWarFaction(WarFactionRole.DEFENDER), region, List.of());
+            if (regionZone != null) {
+                WarManager.instance().addWarZoneToWar(war, regionZone);
+                newZones.add(regionZone);
+            } else {
+                United.logger().error("Could not create region war zone for " + region.getName() + " when " + settlement.getName() + " joined revolt " + war.getCleanTitle(), "UnitedWars");
+            }
+        }
+
+        if (Boolean.TRUE.equals(war.isActive())) {
+            for (var zone : newZones) {
+                zone.backupGriefZone();
+                zone.renderMarkers();
+            }
+            war.updateSiegesInWarZones();
+        }
+    }
+
+    private boolean hasRegionZone(War war, Region region) {
+        return war.getWarZones().stream().anyMatch(z -> z instanceof WarZoneRegion && region.getUuid().equals(z.getGeopolObjectId()));
+    }
+
+    private Country getRevoltedCountry(War war) {
+        var loyalistFaction = war.getWarFaction(WarFactionRole.DEFENDER);
+        if (loyalistFaction == null)
+            return null;
+        return UnitedLandsDataManager.instance().getCountry(loyalistFaction.getFactionLeaderId());
+    }
+
+    private Region getCapitalRegion(Country country) {
+        var capital = country.getCapital();
+        return capital != null ? capital.getRegion() : null;
+    }
+
+    private void removeCountryRanks(Settlement settlement) {
+        for (var citizen : settlement.getCitizens()) {
+            citizen.removeCountryRanks();
+            citizen.save();
+        }
+    }
+
+    private void ensureLeader(Country country) {
+        if (country == null || country.getLeader() != null)
+            return;
+
+        var capital = country.getCapital();
+        var newLeader = capital != null ? capital.getMayor() : null;
+        if (newLeader == null) {
+            United.logger().warning("Country " + country.getName() + " lost its leader in a revolt and has no capital mayor to take over.", "UnitedWars");
+            return;
+        }
+
+        newLeader.addCountryRank("leader");
+        newLeader.save();
+        country.saveAndRender();
     }
 
     private void takeOverCountry(Country country, Settlement revoltingSettlement) {
@@ -207,32 +322,49 @@ public class WarGoalRevolt extends WarGoal {
 
     @Override
     public ValidationResult validateInvite(WarFaction inviter, GeopolObject receiver) {
-        if (!(receiver instanceof Country) && !(receiver instanceof Settlement)) {
-            return new ValidationResult(false, United.messenger().get("errors.invite.invalid-receiver"));
+
+        var war = inviter.getWar();
+
+        if (inviter.getRole() == WarFactionRole.DEFENDER) {
+            if (!(receiver instanceof Country))
+                return new ValidationResult(false, United.messenger().get("errors.invite.receiver-must-be-country"));
+            return validateExternally(inviter, receiver);
         }
 
-
-        // Check special requirements for settlements (they must be in the same region as the revolting settlement)
-
-        if (inviter.getRole() == WarFactionRole.ATTACKER) {
-            // Check conditions for the revolting settlement
-            var revoltingSettlement = UnitedLandsDataManager.instance().getSettlement(inviter.getFactionLeaderId());
-            if (receiver instanceof Settlement targetSettlement) {
-                if (targetSettlement.equals(revoltingSettlement)) {
-                    return new ValidationResult(false, United.messenger().get("errors.invite.invalid-receiver"));
-                }
-                if (!revoltingSettlement.getRegion().equals(targetSettlement.getRegion())) {
-                    return new ValidationResult(false, United.messenger().get("errors.invite.receiver-must-be-in-same-region"));
-                }
-            } else if (receiver instanceof Country country) {
-                // Catch stupid cases where a revolting settlements invites the country they are revolting against
-                if (revoltingSettlement.getRegion().getCountry().equals(country)) {
-                    return new ValidationResult(false, United.messenger().get("errors.invite.invalid-receiver"));
-                }
-            }
-        } else {
-            // Countries can't get help for revolts.
+        if (inviter.getRole() != WarFactionRole.ATTACKER)
             return new ValidationResult(false, United.messenger().get("errors.invite.invite-not-supported"));
+
+        var revoltingSettlement = UnitedLandsDataManager.instance().getSettlement(inviter.getFactionLeaderId());
+        var revoltedCountry = getRevoltedCountry(war);
+        if (revoltingSettlement == null || revoltingSettlement.getRegion() == null || revoltedCountry == null)
+            return new ValidationResult(false, United.messenger().get("errors.invite.invalid-receiver"));
+
+        if (receiver instanceof Settlement settlement) {
+            var region = settlement.getRegion();
+            if (region == null)
+                return new ValidationResult(false, United.messenger().get("errors.invite.invalid-receiver"));
+
+            if (region.equals(getCapitalRegion(revoltedCountry)))
+                return new ValidationResult(false, United.messenger().get("errors.invite.capital-region"));
+
+            if (settlement.hasCountry()) {
+                if (!revoltedCountry.equals(settlement.getCountry()))
+                    return new ValidationResult(false, United.messenger().get("errors.invite.settlement-other-country"));
+            } else if (!region.equals(revoltingSettlement.getRegion())) {
+                return new ValidationResult(false, United.messenger().get("errors.invite.receiver-must-be-in-same-region"));
+            }
+
+            if (!hasRegionZone(war, region)) {
+                var radius = UnitedWarsConfig.get().siegeSettings().regionZoneSearchRadius();
+                if (RegionZoneSearch.findAnchor(region, war.getWarZones(), radius) == null)
+                    return new ValidationResult(false, United.messenger().get("errors.invite.no-zone-space"));
+            }
+
+        } else if (receiver instanceof Country country) {
+            if (revoltedCountry.equals(country))
+                return new ValidationResult(false, United.messenger().get("errors.invite.invalid-receiver"));
+        } else {
+            return new ValidationResult(false, United.messenger().get("errors.invite.invalid-receiver"));
         }
 
         return validateExternally(inviter, receiver);

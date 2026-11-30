@@ -411,7 +411,7 @@ public class WarManager {
         if (Boolean.TRUE.equals(war.isActive()) && !UnitedWarsConfig.get().allowInvitesDuringWar())
             return new WarGoal.ValidationResult(false, United.messenger().get("errors.invite.war-active"));
 
-        if (war.isParticipant(receiver))
+        if (war.isDirectParticipant(receiver))
             return new WarGoal.ValidationResult(false, United.messenger().get("errors.invite.already-participant", receiver.getCleanName()));
 
         if (hasMercenariesInWar(war, receiver))
@@ -511,6 +511,12 @@ public class WarManager {
         var allWars = new ArrayList<>(activeWars.values());
         allWars.addAll(pendingWars.values());
         return allWars;
+    }
+
+    public boolean isInWar(GeopolObject geopolObject) {
+        if (geopolObject == null)
+            return false;
+        return getWars().stream().anyMatch(w -> !Boolean.TRUE.equals(w.hasEnded()) && w.isParticipant(geopolObject));
     }
 
     public Collection<War> getActiveWars() {

@@ -18,6 +18,9 @@ errors:
     war-active: "Invitations are only possible during the warmup phase."
     already-participant: "{1} is already taking part in this war."
     has-mercenaries: "{1} has citizens fighting as mercenaries in this war."
+    capital-region: "Settlements in the capital's region can't join a revolt."
+    settlement-other-country: "Only settlements of the country being revolted against can join this revolt."
+    no-zone-space: "No free area could be found for this settlement's region war zone."
 
 admin:
   mercenary:
@@ -91,6 +94,8 @@ player:
       final: "<red>You lost your last war life in {1}. You can no longer earn kill points or take part in sieges in this war.</red>"
   war-zone:
     entering: "<red>Now entering a war zone!</red>"
+  war-lock:
+    command-blocked: "<yellow>This command is disabled while your settlement or country is at war.</yellow>"
   warcamp:
     already-set: "<yellow>Your faction already has a war camp.</yellow>"
     not-wilderness: "<yellow>War camps can only be set up in the wilderness.</yellow>"
@@ -119,6 +124,9 @@ player:
       success: "<aqua>Removed player {1} as mercenary of faction {2}.</aqua>"
       removed: "<yellow>You are no longer a mercenary for {1} in the war {2}.</yellow>"
 
+
+war-lock:
+  action-blocked: "This isn't possible while a settlement or country involved is at war."
 
 # +---------------------------------------------+ #
 # |               War Goals                     | #
@@ -158,7 +166,7 @@ war-goals:
     description: "<gray>A revolt has broken out in <b>{1}</b>. The rebels are fighting for their independence, or to seize the country if its capital lies in the region.</gray><br>"
     end-messages:
       DRAW: "The war ended without a clear winner. The rebels remain part of the country."
-      ATTACKER: "The rebels have won the day! Their region has gained independence."
+      ATTACKER: "The rebels have won the day! Their regions have gained independence."
       TAKEOVER: "The rebels have seized power! Their settlement is the new capital and their mayor now leads the country."
       DEFENDER: "The uprising was crushed. The region remains under the current owner's control."
     validation:

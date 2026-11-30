@@ -611,6 +611,12 @@ public class War implements Identifiable {
         return false;
     }
 
+    public boolean isDirectParticipant(GeopolObject geopolObject) {
+        if (geopolObject instanceof Settlement settlement)
+            return getWarFactions().stream().anyMatch(f -> f.getSettlements().contains(settlement));
+        return isParticipant(geopolObject);
+    }
+
     public boolean isCitizenParticipant(Citizen citizen) {
         var settlement = citizen.getSettlement();
         if (settlement != null && isParticipant(settlement))

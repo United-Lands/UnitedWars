@@ -56,6 +56,53 @@ war-immunity-duration: 10080 # in minutes
 # Allow factions to invite countries and settlements after the warmup phase has ended
 allow-invites-during-war: false
 
+# Players whose settlement or country takes part in a pending or active war can only use these
+# commands. An entry allows the command with all of its subcommands, "settlement info" only allows
+# that subcommand. Command aliases are resolved automatically, subcommand aliases are not.
+# Players with the permission unitedwars.bypass.warlock are exempt.
+war-command-whitelist:
+  - "ulwar"
+  - "warcamp"
+  - "settlement info"
+  - "settlement list"
+  - "settlement map"
+  - "settlement spawn"
+  - "settlement deposit"
+  - "settlement bankhistory"
+  - "country info"
+  - "country list"
+  - "country citizenlist"
+  - "country regionlist"
+  - "country settlementlist"
+  - "country deposit"
+  - "country bankhistory"
+  - "region info"
+  - "settlementchunk info"
+  - "citizen"
+  - "channel"
+  - "countrychat"
+  - "globalchat"
+  - "localchat"
+  - "settlementchat"
+  - "staffchat"
+  - "balance"
+  - "paymoney"
+  - "opinion"
+  - "msg"
+  - "tell"
+  - "w"
+  - "me"
+  - "help"
+  - "list"
+
+# Requests (invites, merges, deletions etc.) are blocked when accepted while the sender or receiver
+# belongs to a settlement or country at war, even if they were sent before the war started.
+# Requests with these keys are exempt.
+war-confirmation-whitelist:
+  - "war-invite"
+  - "mercenary-invite"
+  - "warbook"
+
 # Settings for different war goals
 war-goal-settings:
   skirmish:
@@ -175,13 +222,6 @@ siege-settings:
       value: 100
     fortress: 
       value: 250
-  # Commands that players can't use while sieges are ongoing (i.e. enemies are online)
-  disabled-commands:
-    - "rtp"
-    - "tfly"
-    - "pwarp"
-    - "warp"
-    - "ud warp"
 
 ###################################################
 # +---------------------------------------------+ #
