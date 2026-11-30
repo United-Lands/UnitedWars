@@ -43,6 +43,7 @@ import org.unitedlands.wars.events.WarEndEvent;
 import org.unitedlands.wars.events.WarPreRegisterEvent;
 import org.unitedlands.wars.events.WarRegisteredEvent;
 import org.unitedlands.wars.events.WarStartEvent;
+import org.unitedlands.wars.utils.GeopolUtils;
 import org.unitedlands.wars.utils.WarcampUtils;
 
 public class WarManager {
@@ -251,6 +252,13 @@ public class WarManager {
     }
 
     public WarGoal.ValidationResult registerWar(War war) {
+
+        var target = GeopolUtils.getGeopolObject(war.getWarTargetId());
+        if (target != null) {
+            var targetResult = validateTargetConflicts(target, war.getUuid());
+            if (!targetResult.valid())
+                return targetResult;
+        }
 
         var overlapResult = validateZoneOverlap(war);
         if (!overlapResult.valid())
@@ -675,7 +683,30 @@ public class WarManager {
         return new WarGoal.ValidationResult(false, United.messenger().get("errors.war-zone-overlap", otherTitle));
     }
 
+    private WarGoal.ValidationResult validateTargetConflicts(GeopolObject target, UUID ownWarId) {
+        Set<UUID> conflictingTargetIds = new HashSet<>();
+        conflictingTargetIds.add(target.getUuid());
+        if (target instanceof Settlement settlement && settlement.getRegion() != null)
+            conflictingTargetIds.add(settlement.getRegion().getUuid());
+        if (target instanceof Region region) {
+            for (var settlement : region.getSettlements())
+                conflictingTargetIds.add(settlement.getUuid());
+        }
+
+        for (var war : getWars()) {
+            if (war.getUuid().equals(ownWarId) || Boolean.TRUE.equals(war.hasEnded()))
+                continue;
+            if (conflictingTargetIds.contains(war.getWarTargetId()))
+                return new WarGoal.ValidationResult(false, United.messenger().get("errors.target-in-war", target.getCleanName(), war.getCleanTitle()));
+        }
+        return new WarGoal.ValidationResult(true, null);
+    }
+
     public WarGoal.ValidationResult validateWarZoneAvailability(GeopolObject declarer, GeopolObject target) {
+        var targetResult = validateTargetConflicts(target, null);
+        if (!targetResult.valid())
+            return targetResult;
+
         if (declarer instanceof Settlement settlement && getWarZoneOf(settlement.getUuid()) != null)
             return engagedResult(settlement);
 
@@ -714,6 +745,17 @@ public class WarManager {
 
     public void removeWarZone(WarZone warZone) {
         warZones.remove(warZone.getUuid());
+    }
+
+    public void removeWarZoneFromWar(War war, WarZone warZone) {
+        SiegeManager.instance().cleanupSiegeChunks(warZone);
+        warZone.removeMarkers();
+        if (Boolean.TRUE.equals(war.isActive()))
+            warZone.restoreGriefZone();
+
+        war.removeWarZone(warZone);
+        removeWarZone(warZone);
+        databaseManager.getWarZoneService().deleteAsync(warZone);
     }
 
     public WarZone getWarZone(UUID id) {

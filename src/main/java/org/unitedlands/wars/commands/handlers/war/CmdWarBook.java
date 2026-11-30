@@ -10,6 +10,7 @@ import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.Confirmation;
 import org.unitedlands.unitedlands.classes.GeopolAttribute;
 import org.unitedlands.unitedlands.classes.GeopolObject;
+import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
@@ -35,8 +36,10 @@ public class CmdWarBook implements UnitedCommandExecutor {
             switch (args[0]) {
             case WarGoalRevolt.ID:
                 return null;
-            case WarGoalSkirmish.ID, WarGoalSubjugation.ID, "plunder":
+            case WarGoalSkirmish.ID, "plunder":
                 return UnitedLandsDataManager.instance().getSettlementNames();
+            case WarGoalSubjugation.ID:
+                return getSubjugationTargetNames(sender);
             case WarGoalConquest.ID:
                 return UnitedLandsDataManager.instance().getRegionNames();
             }
@@ -197,6 +200,19 @@ public class CmdWarBook implements UnitedCommandExecutor {
         }
 
         return true;
+    }
+
+    private List<String> getSubjugationTargetNames(CommandSender sender) {
+        if (!(sender instanceof Player player))
+            return List.of();
+        var citizen = UnitedLandsDataManager.instance().getCitizen(player);
+        if (citizen == null || citizen.getCountry() == null)
+            return List.of();
+        return citizen.getCountry().getRegions().stream()
+                .flatMap(region -> region.getSettlements().stream())
+                .filter(settlement -> !settlement.hasCountry())
+                .map(Settlement::getName)
+                .toList();
     }
 
     private GeopolAttribute getMobilisation(GeopolObject declarer) {

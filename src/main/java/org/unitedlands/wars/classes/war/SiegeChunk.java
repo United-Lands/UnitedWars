@@ -101,6 +101,10 @@ public class SiegeChunk implements Identifiable {
         this.war = war;
     }
 
+    public UUID getWarZoneId() {
+        return warZoneId;
+    }
+
     public WarZone getWarZone() {
         if (warZone == null && warZoneId != null)
             warZone = WarManager.instance().getWarZone(warZoneId);

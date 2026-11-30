@@ -17,6 +17,7 @@ import org.unitedlands.wars.classes.db.WarsDbService;
 import org.unitedlands.wars.classes.war.SiegeChunk;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
+import org.unitedlands.wars.classes.warzone.WarZone;
 
 public class SiegeManager {
 
@@ -190,21 +191,28 @@ public class SiegeManager {
 
     public void cleanupSiegeChunks(War war) {
 
-        Set<SiegeChunk> warSiegeChunks = siegeChunks.values().stream()
+        removeSiegeChunks(siegeChunks.values().stream()
                 .filter(c -> war.getUuid().equals(c.getWarId()))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toSet()));
+    }
 
-        if (warSiegeChunks.isEmpty())
+    public void cleanupSiegeChunks(WarZone warZone) {
+        removeSiegeChunks(siegeChunks.values().stream()
+                .filter(c -> warZone.getUuid().equals(c.getWarZoneId()))
+                .collect(Collectors.toSet()));
+    }
+
+    private void removeSiegeChunks(Set<SiegeChunk> chunksToRemove) {
+        if (chunksToRemove.isEmpty())
             return;
 
-        for (var siegeChunk : warSiegeChunks) {
+        for (var siegeChunk : chunksToRemove) {
             activeSiegeChunks.remove(siegeChunk);
             siegeChunks.remove(siegeChunk.getCoordinates());
             SiegeChunkDisplayManager.instance().removeHealthBar(siegeChunk);
         }
 
-        databaseManager.getSiegeChunkService().deleteAllAsync(warSiegeChunks);
-
+        databaseManager.getSiegeChunkService().deleteAllAsync(chunksToRemove);
     }
 
 }

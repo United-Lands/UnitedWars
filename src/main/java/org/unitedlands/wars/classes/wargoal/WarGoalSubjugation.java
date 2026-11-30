@@ -106,7 +106,7 @@ public class WarGoalSubjugation extends WarGoal {
         // are the same as in conquest wars.
         var attackerCountry = UnitedLandsDataManager.instance().getCountry(attackerFactions.getFirst().getFactionLeaderId());
         if (attackerCountry == null) {
-            United.logger().error("Mising attacking country in war goal conquest.", "UnitedWars");
+            United.logger().error("Missing attacking country in war goal subjugation.", "UnitedWars");
             return new HashSet<>();
         }
 
@@ -136,19 +136,25 @@ public class WarGoalSubjugation extends WarGoal {
 
         var settlement = UnitedLandsDataManager.instance().getSettlement(war.getWarTargetId());
         if (settlement == null) {
-            United.logger().error("Could not get settlement for war goal conquest", "UnitedWars");
+            United.logger().error("Could not get settlement for war goal subjugation", "UnitedWars");
             return;
         }
 
-        // Faction leaders in conquest wars are always countries.
+        // The attacking faction in subjugation wars is always led by a country.
         var country = UnitedLandsDataManager.instance().getCountry(war.getWinningFaction().getFactionLeaderId());
         if (country == null) {
-            United.logger().error("Could not get winning country for war goal conquest", "UnitedWars");
+            United.logger().error("Could not get winning country for war goal subjugation", "UnitedWars");
             return;
         }
 
         if (settlement.hasCountry()) {
             United.logger().error("Target settlement already belongs to a country in war goal subjugation", "UnitedWars");
+            return;
+        }
+
+        var region = settlement.getRegion();
+        if (region == null || !country.equals(region.getCountry())) {
+            United.logger().error("Target settlement " + settlement.getName() + " is no longer in a region of the winning country, skipping transfer in war goal subjugation", "UnitedWars");
             return;
         }
 

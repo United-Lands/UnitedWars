@@ -8,6 +8,7 @@ errors:
   war-registration-cancelled: "War registration was cancelled by another plugin or listener."
   war-zone-overlap: "The war zones of this war overlap with the ongoing war {1}."
   already-war-zone: "{1} is already a war zone in another war."
+  target-in-war: "{1} or its surroundings are already contested in the war {2}. Wait until that war has ended."
   war-setup-failed: "No war zones could be set up for this war. All suitable areas may already be part of other wars, or the declarer has no region left for a counter-attack."
   object-not-found: "<red>Could not find {1}</red>"
   player-not-found: "<red>Player {1} is offline or doesn't exist.</red>"
