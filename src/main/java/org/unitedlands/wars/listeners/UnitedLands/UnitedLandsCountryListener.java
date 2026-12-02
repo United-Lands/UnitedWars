@@ -8,15 +8,30 @@ import org.bukkit.event.Listener;
 import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.Region;
 import org.unitedlands.unitedlands.classes.events.country.CountryPreRemoveEvent;
+import org.unitedlands.unitedlands.classes.events.country.CountryULCINCCalculationEvent;
 import org.unitedlands.unitedlands.classes.events.region.RegionClaimStartEvent;
 import org.unitedlands.unitedlands.classes.events.region.RegionDoubleClaimEvent;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.wargoal.WarGoal;
 import org.unitedlands.wars.classes.wargoal.WarGoalClaimDispute;
+import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.PlayerWarStatsManager.WarStatType;
 
 public class UnitedLandsCountryListener implements Listener {
+
+    record WarStatsTotalsCache(
+        long timestamp,
+        double totalWeightedKDR,
+        int totalScores
+    ) {}
+
+    private final long CACHE_LIFETIME = 60000L;
+    private WarStatsTotalsCache warStatsTotalsCache;
+
+    public UnitedLandsCountryListener() {
+    }
 
     @EventHandler(ignoreCancelled = false)
     public void onDoubleClaim(RegionDoubleClaimEvent event) {
@@ -147,6 +162,54 @@ public class UnitedLandsCountryListener implements Listener {
         for (var warToEnd : warsToEnd) {
             WarManager.instance().endWar(warToEnd);
         }
+    }
+
+    @EventHandler 
+    public void onULCINCCalculation(CountryULCINCCalculationEvent event) {
+
+        if (warStatsTotalsCache == null || (System.currentTimeMillis() - warStatsTotalsCache.timestamp() > CACHE_LIFETIME)) {
+
+            var serverKills = PlayerWarStatsManager.instance().getTotalFor(WarStatType.PLAYER_KILL) + PlayerWarStatsManager.instance().getTotalFor(WarStatType.NPC_KILL);
+            var serverDeaths = Math.max(1, PlayerWarStatsManager.instance().getTotalFor(WarStatType.PLAYER_DEATH) + PlayerWarStatsManager.instance().getTotalFor(WarStatType.NPC_DEATH));
+
+            var weightedServerKDR = (serverKills / serverDeaths) * Math.sqrt(serverKills);
+
+            warStatsTotalsCache = new WarStatsTotalsCache(
+                System.currentTimeMillis(), 
+                weightedServerKDR,
+                PlayerWarStatsManager.instance().getTotalFor(WarStatType.SCORE));
+        }
+
+        double countryTotalWeightedKDR = 0d;
+        int countryTotalScore = 0;
+
+        for (var citizen : event.getCountry().getCitizens()) {
+        
+            var record = PlayerWarStatsManager.instance().getPlayerStats(citizen.getUuid());
+            
+            // Ignore players that have no stats or have no recorded values, they are new or non-PvP-players
+            // and don't influence military scoring
+            if (record == null || record.isEmpty())
+                continue;
+
+            countryTotalWeightedKDR += record.getWeightedKDR();
+            countryTotalScore += record.getScoredPoints();
+
+        }
+
+        double countryKDRShare = 0d;
+        if (warStatsTotalsCache.totalWeightedKDR() != 0d) {
+            countryKDRShare = countryTotalWeightedKDR / warStatsTotalsCache.totalWeightedKDR();
+        } 
+
+        double countryScoreShare = 0d;
+        if (warStatsTotalsCache.totalScores() != 0) {
+            countryScoreShare = (double)countryTotalScore / (double)warStatsTotalsCache.totalScores();
+        }
+
+        double militaryScore = (0.5d * countryKDRShare) + (0.5 * countryScoreShare);
+
+        event.setFinalMilitaryIndex(militaryScore);
     }
 
 }

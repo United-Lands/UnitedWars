@@ -100,15 +100,24 @@ public class PlayerWarStats implements Identifiable {
     }
 
     public double getPlayerKDR() {
-        return (double)playerKills / (double)playerDeaths;
+        return (double)playerKills / Math.max(1d, (double)playerDeaths);
     }
 
     public double getNpcKDR() {
-        return (double)npcKills / (double)npcDeaths;
+        return (double)npcKills / Math.max(1d, (double)npcDeaths);
     }
 
     public double getKDR() {
-        return ((double)npcKills + (double)playerKills) / ((double)npcDeaths + (double)playerDeaths);
+        return ((double)npcKills + (double)playerKills) / Math.max(1d, (double)npcDeaths + (double)playerDeaths);
+    }
+
+    public double getWeightedKDR() {
+        // Kill-weighted KDR score
+        return getKDR() * Math.sqrt((double)npcKills + (double)playerKills); 
+    }
+
+    public boolean isEmpty() {
+        return playerKills == 0 && playerDeaths == 0 && npcKills == 0 && npcDeaths == 0 && chunkCaptures == 0 && scoredPoints == 0;
     }
 
     @Override

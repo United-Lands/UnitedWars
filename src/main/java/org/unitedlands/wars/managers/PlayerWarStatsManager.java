@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+
 import org.bukkit.entity.Player;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.stats.PlayerWarStats;
@@ -17,7 +19,6 @@ public class PlayerWarStatsManager {
     }
 
     private final DatabaseManager databaseManager;
-
     private Map<UUID, PlayerWarStats> playerWarStats = new HashMap<>();
 
     public PlayerWarStatsManager(DatabaseManager databaseManager) {
@@ -51,6 +52,10 @@ public class PlayerWarStatsManager {
             playerWarStats.put(stat.getPlayerId(), stat);
         }
         United.logger().info("Loaded " + stats.size() + " player war stats from the database." );
+    }
+
+    public PlayerWarStats getPlayerStats(UUID uuid) {
+        return playerWarStats.get(uuid);
     }
 
     public void updatePlayerStats(Map<WarStatType, Integer> statChanges, Player player) {
@@ -88,6 +93,17 @@ public class PlayerWarStatsManager {
         }
 
         updateWarStats(playerStats);
+    }
+
+    public int getTotalFor(WarStatType statType) {
+        return switch (statType) {
+            case PLAYER_KILL -> playerWarStats.values().stream().collect(Collectors.summingInt(PlayerWarStats::getPlayerKills));
+            case NPC_KILL -> playerWarStats.values().stream().collect(Collectors.summingInt(PlayerWarStats::getNpcKills));
+            case PLAYER_DEATH -> playerWarStats.values().stream().collect(Collectors.summingInt(PlayerWarStats::getPlayerDeaths));
+            case NPC_DEATH -> playerWarStats.values().stream().collect(Collectors.summingInt(PlayerWarStats::getNpcDeaths));
+            case CAPTURE -> playerWarStats.values().stream().collect(Collectors.summingInt(PlayerWarStats::getChunkCaptures));
+            case SCORE -> playerWarStats.values().stream().collect(Collectors.summingInt(PlayerWarStats::getScoredPoints));
+        };
     }
 
     private PlayerWarStats getWarStats(Player player) {
