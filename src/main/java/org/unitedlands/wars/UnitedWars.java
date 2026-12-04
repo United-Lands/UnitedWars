@@ -76,7 +76,7 @@ public class UnitedWars extends JavaPlugin {
         }
 
         if (databaseManager.getConnectionSource() != null)
-            BaseDbService.awaitPendingWrites(databaseManager.getConnectionSource(), 30);
+            BaseDbService.shutdownWriter(databaseManager.getConnectionSource(), 30);
 
         databaseManager.close();
     }

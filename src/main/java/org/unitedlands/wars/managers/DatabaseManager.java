@@ -63,7 +63,7 @@ public class DatabaseManager {
             config.setPassword(password);
 
             // Connection pool settings
-            config.setMaximumPoolSize(24);
+            config.setMaximumPoolSize(6);
             config.setMinimumIdle(2);
             config.setIdleTimeout(600000); // 10 minutes
             config.setMaxLifetime(1800000); // 30 minutes
