@@ -10,7 +10,7 @@ public class PlayerWarStats implements Identifiable {
     @DatabaseField(id = true, width = 36, canBeNull = false)
     private UUID uuid;
 
-    @DatabaseField(id = true, width = 36, canBeNull = false, columnName = "player_id")
+    @DatabaseField(unique = true, width = 36, canBeNull = false, columnName = "player_id")
     private UUID playerId;
 
     @DatabaseField(columnName = "player_kills")

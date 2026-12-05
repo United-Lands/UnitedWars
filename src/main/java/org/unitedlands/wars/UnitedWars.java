@@ -16,6 +16,7 @@ import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsSettlementListener;
 import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsPermissableListener;
 import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsInfoscreenListener;
 import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsMovementListener;
+import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsDataListener;
 import org.unitedlands.wars.managers.DatabaseManager;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.SiegeChunkDisplayManager;
@@ -100,6 +101,7 @@ public class UnitedWars extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new UnitedLandsCountryListener(), this);
         getServer().getPluginManager().registerEvents(new UnitedLandsSettlementListener(), this);
         getServer().getPluginManager().registerEvents(new UnitedLandsPermissableListener(), this);
+        getServer().getPluginManager().registerEvents(new UnitedLandsDataListener(), this);
         getServer().getPluginManager().registerEvents(new UnitedLandsInfoscreenListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerDeathListener(), this);
         getServer().getPluginManager().registerEvents(new WarLockListener(), this);
