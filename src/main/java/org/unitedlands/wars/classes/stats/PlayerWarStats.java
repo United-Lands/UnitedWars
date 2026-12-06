@@ -27,7 +27,17 @@ public class PlayerWarStats implements Identifiable {
     @DatabaseField(columnName = "scored_points")
     private int scoredPoints;
 
+    private transient boolean stateChanged = false;
+
     public PlayerWarStats() {
+    }
+
+    public boolean stateChanged() {
+        return stateChanged;
+    }
+
+    public void setStateChanged(boolean stateChanged) {
+        this.stateChanged = stateChanged;
     }
 
     public PlayerWarStats(UUID playerId) {

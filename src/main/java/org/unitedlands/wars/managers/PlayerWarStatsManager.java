@@ -1,5 +1,6 @@
 package org.unitedlands.wars.managers;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -7,8 +8,10 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.stats.PlayerWarStats;
 
 public class PlayerWarStatsManager {
@@ -92,7 +95,28 @@ public class PlayerWarStatsManager {
             }
         }
 
-        updateWarStats(playerStats);
+        playerStats.setStateChanged(true);
+    }
+
+    public void saveChangedStats() {
+        List<PlayerWarStats> changed = new ArrayList<>();
+        for (var stats : playerWarStats.values()) {
+            if (!stats.stateChanged())
+                continue;
+            stats.setStateChanged(false);
+            changed.add(stats);
+        }
+        if (changed.isEmpty())
+            return;
+
+        databaseManager.getPlayerWarStatsService().updateAllAsync(changed).whenComplete((count, ex) -> {
+            if (ex == null)
+                return;
+            United.logger().warning("[DB] Update of " + changed.size() + " player war stats did not succeed, will retry.", "UnitedWars");
+            var plugin = UnitedWars.instance();
+            if (plugin != null && plugin.isEnabled())
+                Bukkit.getScheduler().runTask(plugin, () -> changed.forEach(stats -> stats.setStateChanged(true)));
+        });
     }
 
     public int getTotalFor(WarStatType statType) {
@@ -116,11 +140,6 @@ public class PlayerWarStatsManager {
 
         playerWarStats.put(stats.getPlayerId(), stats);
         databaseManager.getPlayerWarStatsService().createAsync(stats);
-    }
-
-    private void updateWarStats(PlayerWarStats stats) {
-        playerWarStats.put(stats.getPlayerId(), stats);
-        databaseManager.getPlayerWarStatsService().updateAsync(stats);
     }
 
 }

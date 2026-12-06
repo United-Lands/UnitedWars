@@ -74,6 +74,8 @@ public class UnitedWars extends JavaPlugin {
                     WarManager.instance().saveChangedData();
                 if (SiegeManager.instance() != null)
                     SiegeManager.instance().saveChangedSiegeChunks();
+                if (PlayerWarStatsManager.instance() != null)
+                    PlayerWarStatsManager.instance().saveChangedStats();
             } catch (Exception ex) {
                 United.logger().error("Could not flush war data on shutdown: " + ex.getMessage(), "UnitedWars");
             }

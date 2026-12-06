@@ -4,6 +4,7 @@ import org.bukkit.scheduler.BukkitTask;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
+import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
 
@@ -36,6 +37,7 @@ public class WarScheduler {
         WarManager.instance().handleWars();
         WarManager.instance().updateTownImmunities();
         SiegeManager.instance().handleSiegeChunks();
+        PlayerWarStatsManager.instance().saveChangedStats();
     }
 
     public void shutdown() {
