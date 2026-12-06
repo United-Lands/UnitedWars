@@ -636,11 +636,15 @@ public class War implements Identifiable {
     }
 
     public boolean hasChunkInWarZone(Coordinates coords) {
-        return getWarZones().stream().anyMatch(z -> z.isInArea(coords));
+        return getWarZoneForChunk(coords) != null;
     }
 
     public WarZone getWarZoneForChunk(Coordinates coords) {
-        return getWarZones().stream().filter(z -> z.isInArea(coords)).findFirst().orElse(null);
+        for (var zone : getWarZones()) {
+            if (zone.isInArea(coords))
+                return zone;
+        }
+        return null;
     }
 
     @Override

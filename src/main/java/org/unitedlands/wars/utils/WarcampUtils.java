@@ -7,6 +7,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.unitedlands.restoration.UnitedRestoration;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
@@ -109,15 +110,24 @@ public class WarcampUtils {
         }
     }
 
-    public static void removeWarcamp(Chunk chunk) {
+    public static void removeWarcamp(Location location) {
 
-        var future = UnitedRestoration.instance().getChunkSnapshotManager().restoreSnapshot(chunk.getWorld(), chunk.getX(), chunk.getZ());
+        var world = location.getWorld();
+        if (world == null) {
+            United.logger().error("Could not restore warcamp at " + location + ", its world is not loaded.");
+            return;
+        }
+
+        var chunkX = location.getBlockX() >> 4;
+        var chunkZ = location.getBlockZ() >> 4;
+
+        var future = UnitedRestoration.instance().getChunkSnapshotManager().restoreSnapshot(world, chunkX, chunkZ);
 
         future.thenAccept(restored -> {
             if (Boolean.TRUE.equals(restored))
                 United.logger().info("Warcamp successfully removed.");
             else
-                United.logger().error("Could not restore warcamp chunk " + chunk.getX() + "," + chunk.getZ() + ".");
+                United.logger().error("Could not restore warcamp chunk " + chunkX + "," + chunkZ + ".");
         }).exceptionally(ex -> {
             United.logger().error("Error while restoring warcamp chunk: " + ex.getMessage());
             return null;

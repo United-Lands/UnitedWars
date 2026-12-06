@@ -88,15 +88,19 @@ public class SiegeChunkDisplayManager {
 
     public void removePlayerFromHealthBar(SiegeChunk siegeChunk, Player player) {
 
-        var healthBar = createHealthBar(siegeChunk);
-        healthBar.removeViewer(player);
+        var coords = siegeChunk.getCoordinates();
 
-        var viewerList = healthBarViewers.computeIfAbsent(siegeChunk.getCoordinates(), v -> new HashSet<>());
-        viewerList.remove(player);
+        var healthBar = healthBars.get(coords);
+        if (healthBar != null)
+            healthBar.removeViewer(player);
 
-        if (viewerList.size() == 0) {
-            healthBars.remove(siegeChunk.getCoordinates());
-            healthBarViewers.remove(siegeChunk.getCoordinates());
+        var viewerList = healthBarViewers.get(coords);
+        if (viewerList != null)
+            viewerList.remove(player);
+
+        if (viewerList == null || viewerList.isEmpty()) {
+            healthBars.remove(coords);
+            healthBarViewers.remove(coords);
         }
     }
 
@@ -115,9 +119,9 @@ public class SiegeChunkDisplayManager {
     }
 
     public void removeHealthBar(SiegeChunk siegeChunk) {
-        var viewers = healthBarViewers.get(siegeChunk.getCoordinates());
-        var healthBar = healthBars.get(siegeChunk.getCoordinates());
-        if (healthBar != null && healthBarViewers != null) {
+        var viewers = healthBarViewers.remove(siegeChunk.getCoordinates());
+        var healthBar = healthBars.remove(siegeChunk.getCoordinates());
+        if (healthBar != null && viewers != null) {
             for (var viewer : viewers) {
                 healthBar.removeViewer(viewer);
             }

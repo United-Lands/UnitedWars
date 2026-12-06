@@ -364,7 +364,7 @@ public class WarManager {
         for (var faction : war.getWarFactions()) {
 
             if (faction.getWarCampLocation() != null)
-                WarcampUtils.removeWarcamp(faction.getWarCampLocation().getChunk());
+                WarcampUtils.removeWarcamp(faction.getWarCampLocation());
 
             warFactions.remove(faction.getUuid());
             databaseManager.getWarFactionService().deleteAsync(faction);
@@ -864,19 +864,12 @@ public class WarManager {
         if (!anyWarsActive())
             return false;
 
-        var playerWars = getActivePlayerWars(player);
-        if (playerWars == null || playerWars.isEmpty())
-            return false;
-
         var coords = CoordinateUtils.locationToChunkCoordinates(location);
-        boolean inActiveWarZone = false;
-        for (var war : playerWars) {
-            if (war.hasChunkInWarZone(coords)) {
-                inActiveWarZone = true;
-                break;
-            }
+        for (var war : activeWars.values()) {
+            if (war.isPlayerInWar(player) && war.hasChunkInWarZone(coords))
+                return true;
         }
-        return inActiveWarZone;
+        return false;
     }
 
     public Set<War> getPendingPlayerWars(Player player) {

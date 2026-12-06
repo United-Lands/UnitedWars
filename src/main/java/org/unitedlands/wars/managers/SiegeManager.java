@@ -138,12 +138,13 @@ public class SiegeManager {
 
     private boolean createSiegeChunk(Player player, Coordinates toCoordinates) {
 
-        Set<War> playerWars = WarManager.instance().getActivePlayerWars(player);
-        for (var war : playerWars) {
+        for (var war : WarManager.instance().getActiveWars()) {
 
-            if (war.hasChunkInWarZone(toCoordinates)) {
+            if (!war.isPlayerInWar(player))
+                continue;
 
-                var zone = war.getWarZoneForChunk(toCoordinates);
+            var zone = war.getWarZoneForChunk(toCoordinates);
+            if (zone != null) {
 
                 var siegeChunk = SiegeChunk.create(zone, toCoordinates);
                 if (siegeChunk == null) {
