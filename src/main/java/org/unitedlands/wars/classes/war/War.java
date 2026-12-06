@@ -21,7 +21,6 @@ import org.unitedlands.libs.ormlite.field.DataType;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.unitedlands.utils.CoordinateUtils;
-import org.unitedlands.unitedlands.utils.SerializationUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.warcondition.WarConditionLastFactionAlive;
@@ -33,7 +32,7 @@ import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.utils.GeopolUtils;
-import org.unitedlands.wars.utils.Serializers;
+import org.unitedlands.wars.utils.ReferenceSet;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 
@@ -76,11 +75,11 @@ public class War implements Identifiable {
 
     @DatabaseField(dataType = DataType.LONG_STRING, columnName = "war_factions_serialized")
     private String warFactionsSerialized;
-    private transient Set<WarFaction> warFactions;
+    private transient ReferenceSet<WarFaction> warFactions;
 
     @DatabaseField(dataType = DataType.LONG_STRING, columnName = "war_zones_serialized")
     private String warZonesSerialized;
-    private transient Set<WarZone> warZones;
+    private transient ReferenceSet<WarZone> warZones;
 
     private transient Map<Player, WarFaction> playerFactions = new HashMap<>();
     private transient Map<WarFaction, Set<Player>> factionPlayers = new HashMap<>();
@@ -247,14 +246,18 @@ public class War implements Identifiable {
     public void removeWarFaction(WarFaction warFaction) {
         var c = new HashSet<>(getWarFactions());
         c.remove(warFaction);
+        warFactionsRefs().forget(warFaction.getUuid());
         setWarFactions(c);
     }
 
-    public Set<WarFaction> getWarFactions() {
-        if (this.warFactions == null) {
-            this.warFactions = Serializers.deserializeUuidSet(warFactionsSerialized, WarManager.instance()::getWarFaction, "war factions of war " + uuid);
-        }
+    private ReferenceSet<WarFaction> warFactionsRefs() {
+        if (this.warFactions == null)
+            this.warFactions = new ReferenceSet<>(warFactionsSerialized, WarManager.instance()::getWarFaction, "war factions of war " + uuid);
         return this.warFactions;
+    }
+
+    public Set<WarFaction> getWarFactions() {
+        return warFactionsRefs().get();
     }
 
     public Map<WarFactionRole, List<WarFaction>> getWarFactionMap() {
@@ -266,8 +269,7 @@ public class War implements Identifiable {
     }
 
     public void setWarFactions(Set<WarFaction> warFactions) {
-        this.warFactions = warFactions;
-        this.warFactionsSerialized = SerializationUtils.serializeIdentifiableList(warFactions);
+        this.warFactionsSerialized = warFactionsRefs().replace(warFactions);
         this.stateChanged = true;
     }
 
@@ -284,14 +286,18 @@ public class War implements Identifiable {
     public void removeWarZone(WarZone warZone) {
         var c = new HashSet<>(getWarZones());
         c.remove(warZone);
+        warZonesRefs().forget(warZone.getUuid());
         setWarZones(c);
     }
 
-    public Set<WarZone> getWarZones() {
-        if (this.warZones == null) {
-            this.warZones = Serializers.deserializeUuidSet(warZonesSerialized, WarManager.instance()::getWarZone, "war zones of war " + uuid);
-        }
+    private ReferenceSet<WarZone> warZonesRefs() {
+        if (this.warZones == null)
+            this.warZones = new ReferenceSet<>(warZonesSerialized, WarManager.instance()::getWarZone, "war zones of war " + uuid);
         return this.warZones;
+    }
+
+    public Set<WarZone> getWarZones() {
+        return warZonesRefs().get();
     }
 
     public Set<WarZone> getObjectiveWarZones() {
@@ -299,8 +305,7 @@ public class War implements Identifiable {
     }
 
     public void setWarZones(Set<WarZone> warZones) {
-        this.warZones = warZones;
-        this.warZonesSerialized = SerializationUtils.serializeIdentifiableList(warZones);
+        this.warZonesSerialized = warZonesRefs().replace(warZones);
         this.stateChanged = true;
     }
 
@@ -510,8 +515,12 @@ public class War implements Identifiable {
 
         for (var playerFactionEntry : playerFactions.entrySet()) {
 
-            var playerChunkCoords = CoordinateUtils.locationToChunkCoordinates(playerFactionEntry.getKey().getLocation());
-            var warZone = WarManager.instance().getWarZone(playerChunkCoords);
+            var player = playerFactionEntry.getKey();
+            if (!player.isOnline())
+                continue;
+
+            var playerChunkCoords = CoordinateUtils.locationToChunkCoordinates(player.getLocation());
+            var warZone = getWarZoneForChunk(playerChunkCoords);
 
             // Only award activity points if a player is in a war zone and that war zone
             // does NOT belong to the player's faction
@@ -519,8 +528,10 @@ public class War implements Identifiable {
                 continue;
             if (playerFactionEntry.getValue().equals(warZone.getOccupier()))
                 continue;
+            if (WarMetaDataManager.instance().getWarLives(player, this) <= 0)
+                continue;
 
-            var activityScoreEvent = new WarScoreEvent(this, playerFactionEntry.getKey(), playerFactionEntry.getValue(), WarScoreType.ACTIVITY, activityPoints);
+            var activityScoreEvent = new WarScoreEvent(this, player, playerFactionEntry.getValue(), WarScoreType.ACTIVITY, activityPoints);
             activityScoreEvent.callEvent();
         }
 

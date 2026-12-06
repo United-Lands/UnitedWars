@@ -156,9 +156,20 @@ public class PlayerDeathListener implements Listener {
 
         // Get the victim's military rank
 
-        Double killMultiplier = UnitedWarsConfig.get().militaryRanks().get(killerRank).scoreMultiplier();
+        var killerRankSettings = UnitedWarsConfig.get().militaryRanks().get(killerRank);
+        if (killerRankSettings == null) {
+            United.logger().warning("Unknown military rank '" + killerRank + "' of killer, no kill score awarded.", "UnitedWars");
+            return;
+        }
+        var victimRankScore = UnitedWarsConfig.get().scoreSettings().pvpKills().rankScores().get(victimMilitaryRank);
+        if (victimRankScore == null) {
+            United.logger().warning("No kill score configured for military rank '" + victimMilitaryRank + "', no kill score awarded.", "UnitedWars");
+            return;
+        }
+
+        Double killMultiplier = killerRankSettings.scoreMultiplier();
         Double leaderBonusMultiplier = UnitedWarsConfig.get().scoreSettings().pvpKills().leaderKillMultiplier();
-        Integer reward = UnitedWarsConfig.get().scoreSettings().pvpKills().rankScores().get(victimMilitaryRank).val();
+        Integer reward = victimRankScore.val();
 
         // If either player is out of lives, continue
         var victimWarLives = WarMetaDataManager.instance().getWarLives(victim, sharedWar);

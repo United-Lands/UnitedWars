@@ -17,7 +17,8 @@ public class WarZoneWarcamp extends WarZone {
 
     @Override
     public String getName() {
-        return "Warcamp (" + getFaction().getCleanName() + ")";
+        var faction = getFaction();
+        return faction != null ? "Warcamp (" + faction.getCleanName() + ")" : "Warcamp";
     }
 
     @Override
@@ -34,12 +35,18 @@ public class WarZoneWarcamp extends WarZone {
     @Override
     public void generateAreas() {
 
-        if (getFaction().getWarCampLocation() == null) {
-            United.logger().error("No war zone location in faction found, cannot generate war zone area for " + getUuid());
+        var location = getWarCampLocation();
+        if (location == null) {
+            United.logger().error("No war camp location found, cannot generate war zone area for " + getUuid());
             return;
         }
 
-        this.area.add(CoordinateUtils.locationToChunkCoordinates(getFaction().getWarCampLocation()));
+        this.area.add(CoordinateUtils.locationToChunkCoordinates(location));
+    }
+
+    private Location getWarCampLocation() {
+        var faction = getFaction();
+        return faction != null ? faction.getWarCampLocation() : null;
     }
 
     @Override
@@ -48,14 +55,14 @@ public class WarZoneWarcamp extends WarZone {
         if (!UnitedWarsConfig.get().siegeSettings().captureMarkers().use())
             return;
 
-        if (this.getFaction().getWarCampLocation() == null)
+        var campLocation = getWarCampLocation();
+        if (campLocation == null)
             return;
 
         var layerKey = UnitedWarsConfig.get().siegeSettings().captureMarkers().layerKey();
         var layerName = UnitedWarsConfig.get().siegeSettings().captureMarkers().layerName();
 
-        United.logger().debug("Loading war camp chunk...");
-        var coords = CoordinateUtils.locationToChunkCoordinates(this.getFaction().getWarCampLocation());
+        var coords = CoordinateUtils.locationToChunkCoordinates(campLocation);
 
         Bukkit.getScheduler().runTaskAsynchronously(UnitedWars.instance(), () -> {
             var marker = "camp";
@@ -68,14 +75,17 @@ public class WarZoneWarcamp extends WarZone {
     @Override
     public void removeMarkers() {
 
+        var location = getWarCampLocation();
+        if (location == null)
+            return;
+
         var layerKey = UnitedWarsConfig.get().siegeSettings().captureMarkers().layerKey();
         var layerName = UnitedWarsConfig.get().siegeSettings().captureMarkers().layerName();
 
-        var coords = CoordinateUtils.locationToChunkCoordinates(this.getFaction().getWarCampLocation());
+        var coords = CoordinateUtils.locationToChunkCoordinates(location);
 
         Bukkit.getScheduler().runTaskAsynchronously(UnitedWars.instance(), () -> {
-            Pl3xMapRenderer.instance().removeMarker(coords.getWorld().toString(), getMarkerKey(coords), layerKey, layerName);
-
+            Pl3xMapRenderer.instance().removeMarker(coords.getWorldName(), getMarkerKey(coords), layerKey, layerName);
         });
     }
 

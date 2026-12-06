@@ -19,7 +19,7 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.utils.GeopolUtils;
-import org.unitedlands.wars.utils.Serializers;
+import org.unitedlands.wars.utils.ReferenceSet;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 
@@ -40,15 +40,15 @@ public class WarFaction implements Identifiable {
 
     @DatabaseField(dataType = DataType.LONG_STRING, columnName = "countries_serialized")
     private String countriesSerialized;
-    private transient Set<Country> countries;
+    private transient ReferenceSet<Country> countries;
 
     @DatabaseField(dataType = DataType.LONG_STRING, columnName = "settlements_serialized")
     private String settlementsSerialized;
-    private transient Set<Settlement> settlements;
+    private transient ReferenceSet<Settlement> settlements;
 
     @DatabaseField(dataType = DataType.LONG_STRING, columnName = "mercenaries_serialized")
     private String mercenariesSerialized;
-    private transient Set<Citizen> mercenaries;
+    private transient ReferenceSet<Citizen> mercenaries;
 
     @DatabaseField(dataType = DataType.LONG_STRING, columnName = "win_conditions_serialized")
     private String winConditionsSerialized;
@@ -137,20 +137,23 @@ public class WarFaction implements Identifiable {
     public void removeCountry(Country country) {
         var c = new HashSet<>(getCountries());
         c.remove(country);
+        countriesRefs().forget(country.getUuid());
         setCountries(c);
         this.stateChanged = true;
     }
 
-    public Set<Country> getCountries() {
-        if (this.countries == null) {
-            this.countries = Serializers.deserializeUuidSet(countriesSerialized, UnitedLandsDataManager.instance()::getCountry, "countries of faction " + uuid);
-        }
+    private ReferenceSet<Country> countriesRefs() {
+        if (this.countries == null)
+            this.countries = new ReferenceSet<>(countriesSerialized, UnitedLandsDataManager.instance()::getCountry, "countries of faction " + uuid);
         return this.countries;
     }
 
+    public Set<Country> getCountries() {
+        return countriesRefs().get();
+    }
+
     public void setCountries(Set<Country> countries) {
-        this.countries = countries;
-        this.countriesSerialized = SerializationUtils.serializeIdentifiableList(this.countries);
+        this.countriesSerialized = countriesRefs().replace(countries);
     }
 
     public boolean hasSettlement(Settlement settlement) {
@@ -167,20 +170,23 @@ public class WarFaction implements Identifiable {
     public void removeSettlement(Settlement settlement) {
         var c = new HashSet<>(getSettlements());
         c.remove(settlement);
+        settlementsRefs().forget(settlement.getUuid());
         setSettlements(c);
         this.stateChanged = true;
     }
 
-    public Set<Settlement> getSettlements() {
-        if (this.settlements == null) {
-            this.settlements = Serializers.deserializeUuidSet(settlementsSerialized, UnitedLandsDataManager.instance()::getSettlement, "settlements of faction " + uuid);
-        }
+    private ReferenceSet<Settlement> settlementsRefs() {
+        if (this.settlements == null)
+            this.settlements = new ReferenceSet<>(settlementsSerialized, UnitedLandsDataManager.instance()::getSettlement, "settlements of faction " + uuid);
         return this.settlements;
     }
 
+    public Set<Settlement> getSettlements() {
+        return settlementsRefs().get();
+    }
+
     public void setSettlements(Set<Settlement> settlements) {
-        this.settlements = settlements;
-        this.settlementsSerialized = SerializationUtils.serializeIdentifiableList(settlements);
+        this.settlementsSerialized = settlementsRefs().replace(settlements);
     }
 
     public boolean hasMercenary(Citizen mercenary) {
@@ -197,6 +203,7 @@ public class WarFaction implements Identifiable {
     public void removeMercenary(Citizen mercenary) {
         var c = new HashSet<>(getMercenaries());
         c.remove(mercenary);
+        mercenariesRefs().forget(mercenary.getUuid());
         setMercenaries(c);
         this.stateChanged = true;
     }
@@ -210,16 +217,18 @@ public class WarFaction implements Identifiable {
         return getMercenaries().size();
     }
 
-    public Set<Citizen> getMercenaries() {
-        if (this.mercenaries == null) {
-            this.mercenaries = Serializers.deserializeUuidSet(mercenariesSerialized, UnitedLandsDataManager.instance()::getCitizen, "mercenaries of faction " + uuid);
-        }
+    private ReferenceSet<Citizen> mercenariesRefs() {
+        if (this.mercenaries == null)
+            this.mercenaries = new ReferenceSet<>(mercenariesSerialized, UnitedLandsDataManager.instance()::getCitizen, "mercenaries of faction " + uuid);
         return this.mercenaries;
     }
 
+    public Set<Citizen> getMercenaries() {
+        return mercenariesRefs().get();
+    }
+
     public void setMercenaries(Set<Citizen> mercenaries) {
-        this.mercenaries = mercenaries;
-        this.mercenariesSerialized = SerializationUtils.serializeIdentifiableList(mercenaries);
+        this.mercenariesSerialized = mercenariesRefs().replace(mercenaries);
     }
 
     public void addWinCondition(String key) {
