@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.classes.events.ConfirmationPreExecuteEvent;
 import org.unitedlands.unitedlands.classes.events.country.CountryPreBankruptcyRemovalEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreBankruptcyRemovalEvent;
@@ -19,6 +20,7 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.managers.WarManager;
 
+@UnitedListener
 public class WarLockListener implements Listener {
 
     public static final String BYPASS_PERMISSION = "unitedwars.bypass.warlock";

@@ -271,6 +271,7 @@ score-default: "<body>You scored <white><bold>{1}</bold></white>.</body>"
 score-activity: "<body>You scored <white><bold>{1}</bold></white> points for being online.</body>"
 score-pvp-kill: "<body>You scored <white><bold>{1}</bold></white> points for killing an enemy!</body>"
 score-pvp-kill-leader: "<body>You scored <white><bold>{1}</bold></white> points for killing an enemy leader!</body>"
+score-npc-kill: "<body>You scored <white><bold>{1}</bold></white> points for killing an enemy guard!</body>"
 score-siege-capture-default: "<body>Your team received <white><bold>{1}</bold></white> points for capturing a chunk!</body>"
 
 # +---------------------------------------------+ #

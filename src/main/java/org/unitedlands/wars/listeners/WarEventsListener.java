@@ -9,6 +9,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.classes.infoscreen.InfoScreen;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
@@ -25,6 +26,7 @@ import org.unitedlands.wars.managers.PlayerWarStatsManager.WarStatType;
 
 import net.kyori.adventure.audience.Audience;
 
+@UnitedListener
 public class WarEventsListener implements Listener {
 
     @EventHandler
@@ -92,7 +94,7 @@ public class WarEventsListener implements Listener {
                 case PVP_KILL_LEADER:
                     statAdjustments.put(WarStatType.PLAYER_KILL, 1);
                     break;
-                case NPC_KILL:
+                case PLAYER_KILLED_NPC:
                     statAdjustments.put(WarStatType.NPC_KILL, 1);
                     break;
                 case SIEGE_CHUNK_CAPTURE:

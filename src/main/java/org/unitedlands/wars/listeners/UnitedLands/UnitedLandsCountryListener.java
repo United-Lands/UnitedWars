@@ -5,6 +5,7 @@ import java.util.Set;
 
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.Region;
 import org.unitedlands.unitedlands.classes.events.country.CountryPreRemoveEvent;
@@ -19,6 +20,7 @@ import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.PlayerWarStatsManager.WarStatType;
 
+@UnitedListener
 public class UnitedLandsCountryListener implements Listener {
 
     record WarStatsTotalsCache(

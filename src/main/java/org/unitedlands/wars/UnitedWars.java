@@ -7,16 +7,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.unitedlands.utils.United;
 import org.unitedlands.classes.database.BaseDbService;
 import org.unitedlands.wars.integrations.LuckPermsIntegration;
-import org.unitedlands.wars.listeners.PlayerDeathListener;
-import org.unitedlands.wars.listeners.WarLockListener;
-import org.unitedlands.wars.listeners.ServerEventListener;
-import org.unitedlands.wars.listeners.WarEventsListener;
-import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsCountryListener;
-import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsSettlementListener;
-import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsPermissableListener;
-import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsInfoscreenListener;
-import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsMovementListener;
-import org.unitedlands.wars.listeners.UnitedLands.UnitedLandsDataListener;
 import org.unitedlands.wars.managers.DatabaseManager;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.SiegeChunkDisplayManager;
@@ -51,8 +41,6 @@ public class UnitedWars extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-
-        registerListeners();
 
         loadIntegrations();
 
@@ -97,19 +85,6 @@ public class UnitedWars extends JavaPlugin {
         new SiegeChunkDisplayManager();
         new WarMetaDataManager();
         new WarScheduler();
-    }
-
-    private void registerListeners() {
-        getServer().getPluginManager().registerEvents(new ServerEventListener(), this);
-        getServer().getPluginManager().registerEvents(new WarEventsListener(), this);
-        getServer().getPluginManager().registerEvents(new UnitedLandsMovementListener(), this);
-        getServer().getPluginManager().registerEvents(new UnitedLandsCountryListener(), this);
-        getServer().getPluginManager().registerEvents(new UnitedLandsSettlementListener(), this);
-        getServer().getPluginManager().registerEvents(new UnitedLandsPermissableListener(), this);
-        getServer().getPluginManager().registerEvents(new UnitedLandsDataListener(), this);
-        getServer().getPluginManager().registerEvents(new UnitedLandsInfoscreenListener(), this);
-        getServer().getPluginManager().registerEvents(new PlayerDeathListener(), this);
-        getServer().getPluginManager().registerEvents(new WarLockListener(), this);
     }
 
     private void loadIntegrations() {

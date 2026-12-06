@@ -268,6 +268,9 @@ notification-settings:
   PVP_KILL_LEADER:
     silent: false
     message: score-pvp-kill-leader
+  PLAYER_KILLED_NPC:
+    silent: false
+    message: score-npc-kill
   SIEGE_CHUNK_CAPTURE:
     silent: false
     message: score-siege-capture-default

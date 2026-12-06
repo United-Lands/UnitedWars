@@ -13,6 +13,7 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
@@ -24,6 +25,7 @@ import org.unitedlands.wars.utils.WarBookUtils;
 
 import net.kyori.adventure.text.Component;
 
+@UnitedListener
 public class ServerEventListener implements Listener {
 
     public ServerEventListener() {

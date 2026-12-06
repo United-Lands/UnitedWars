@@ -19,6 +19,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
@@ -33,6 +34,7 @@ import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.managers.PlayerWarStatsManager.WarStatType;
 
+@UnitedListener
 public class PlayerDeathListener implements Listener {
 
     @EventHandler
@@ -156,20 +158,11 @@ public class PlayerDeathListener implements Listener {
 
         // Get the victim's military rank
 
-        var killerRankSettings = UnitedWarsConfig.get().militaryRanks().get(killerRank);
-        if (killerRankSettings == null) {
-            United.logger().warning("Unknown military rank '" + killerRank + "' of killer, no kill score awarded.", "UnitedWars");
+        var killReward = calculateKillReward(killerRank, victimMilitaryRank);
+        if (killReward == null)
             return;
-        }
-        var victimRankScore = UnitedWarsConfig.get().scoreSettings().pvpKills().rankScores().get(victimMilitaryRank);
-        if (victimRankScore == null) {
-            United.logger().warning("No kill score configured for military rank '" + victimMilitaryRank + "', no kill score awarded.", "UnitedWars");
-            return;
-        }
 
-        Double killMultiplier = killerRankSettings.scoreMultiplier();
         Double leaderBonusMultiplier = UnitedWarsConfig.get().scoreSettings().pvpKills().leaderKillMultiplier();
-        Integer reward = victimRankScore.val();
 
         // If either player is out of lives, continue
         var victimWarLives = WarMetaDataManager.instance().getWarLives(victim, sharedWar);
@@ -180,10 +173,10 @@ public class PlayerDeathListener implements Listener {
         // Adjust score based on ranks and bonuses
 
         WarScoreType scoreType;
-        int adjustedReward = (int) Math.round((double) reward * killMultiplier);
+        int adjustedReward = killReward;
 
         if (isNPCKill) {
-            scoreType = WarScoreType.NPC_KILL;
+            scoreType = WarScoreType.NPC_KILLED_PLAYER;
         } else {
             scoreType = WarScoreType.PVP_KILL;
             if (isVictimLeader) {
@@ -224,7 +217,21 @@ public class PlayerDeathListener implements Listener {
 
     }
 
-    public static LivingEntity findKillingEntity(Player deceased, EntityDamageByEntityEvent damageEvent) {
+    public static Integer calculateKillReward(String killerRank, String victimRank) {
+        var killerRankSettings = UnitedWarsConfig.get().militaryRanks().get(killerRank);
+        if (killerRankSettings == null) {
+            United.logger().warning("Unknown military rank '" + killerRank + "' of killer, no kill score awarded.", "UnitedWars");
+            return null;
+        }
+        var victimRankScore = UnitedWarsConfig.get().scoreSettings().pvpKills().rankScores().get(victimRank);
+        if (victimRankScore == null) {
+            United.logger().warning("No kill score configured for military rank '" + victimRank + "', no kill score awarded.", "UnitedWars");
+            return null;
+        }
+        return (int) Math.round((double) victimRankScore.val() * killerRankSettings.scoreMultiplier());
+    }
+
+    public static LivingEntity findKillingEntity(LivingEntity deceased, EntityDamageByEntityEvent damageEvent) {
 
         Entity damager = damageEvent.getDamager();
         LivingEntity killer = null;

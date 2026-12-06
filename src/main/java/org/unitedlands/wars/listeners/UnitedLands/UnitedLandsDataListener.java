@@ -2,6 +2,7 @@ package org.unitedlands.wars.listeners.UnitedLands;
 
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.classes.GeopolAttribute;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.events.DataLoadedEvent;
@@ -11,6 +12,7 @@ import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 
+@UnitedListener
 public class UnitedLandsDataListener implements Listener {
 
     @EventHandler

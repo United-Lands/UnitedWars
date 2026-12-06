@@ -2,11 +2,13 @@ package org.unitedlands.wars.listeners.UnitedLands;
 
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.classes.events.infoscreen.CountryInfoScreenEvent;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 
+@UnitedListener
 public class UnitedLandsInfoscreenListener implements Listener {
 
     @EventHandler

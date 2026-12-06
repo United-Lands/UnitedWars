@@ -8,12 +8,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementRemovedEvent;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.managers.WarManager;
 
+@UnitedListener
 public class UnitedLandsSettlementListener implements Listener {
 
     @EventHandler

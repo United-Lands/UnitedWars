@@ -4,6 +4,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.classes.events.base.PermissablePlayerActionEvent;
 import org.unitedlands.unitedlands.classes.events.base.PermissablePlayerDamageEvent;
 import org.unitedlands.unitedlands.classes.events.base.PermissablePlayerDamageEvent.DamageType;
@@ -11,6 +12,7 @@ import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.managers.WarManager;
 
+@UnitedListener
 public class UnitedLandsPermissableListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
