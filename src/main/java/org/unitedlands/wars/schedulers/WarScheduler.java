@@ -34,6 +34,8 @@ public class WarScheduler {
     }
 
     public void run() {
+        if (WarManager.instance().updatePlayerLists())
+            SiegeManager.instance().updateSieges();
         WarManager.instance().handleWars();
         WarManager.instance().updateTownImmunities();
         SiegeManager.instance().handleSiegeChunks();

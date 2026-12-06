@@ -73,6 +73,8 @@ public class WarManager {
     private Map<UUID, WarFaction> warFactions = new HashMap<>();
     private Map<UUID, WarZone> warZones = new HashMap<>();
 
+    private final Set<UUID> refreshingPlayers = new HashSet<>();
+
     public WarManager(DatabaseManager databaseManager) {
         instance = this;
         this.databaseManager = databaseManager;
@@ -406,18 +408,28 @@ public class WarManager {
         WarMetaDataManager.instance().validateMilitaryRankMetaData(player);
     }
 
-    public void updatePlayerLists() {
-        for (var pendingWar : pendingWars.values())
-            pendingWar.refreshOnlinePlayerFactions();
-        for (var activeWar : activeWars.values())
-            activeWar.refreshOnlinePlayerFactions();
+    public boolean updatePlayerLists() {
+        boolean changed = false;
+        for (var war : getWars()) {
+            if (war.refreshOnlinePlayerFactions())
+                changed = true;
+        }
+        return changed;
     }
 
-    public void removeQuittingPlayer() {
-        for (var pendingWar : pendingWars.values())
-            pendingWar.refreshOnlinePlayerFactions();
-        for (var activeWar : activeWars.values())
-            activeWar.refreshOnlinePlayerFactions();
+    public boolean refreshPlayer(Player player) {
+        if (!refreshingPlayers.add(player.getUniqueId()))
+            return false;
+        try {
+            boolean changed = false;
+            for (var war : getWars()) {
+                if (war.refreshPlayer(player))
+                    changed = true;
+            }
+            return changed;
+        } finally {
+            refreshingPlayers.remove(player.getUniqueId());
+        }
     }
 
     public List<String> getPlayerFactionNames(CommandSender sender) {

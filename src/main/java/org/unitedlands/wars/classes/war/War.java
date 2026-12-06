@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -468,43 +469,53 @@ public class War implements Identifiable {
         getWarGoal().resolve(this);
     }
 
-    public void refreshOnlinePlayerFactions() {
+    public boolean refreshOnlinePlayerFactions() {
 
-        // Remove all offline players
-        if (playerFactions.keySet().removeIf(p -> !p.isOnline())) {
+        boolean changed = playerFactions.keySet().removeIf(p -> !p.isOnline());
+        if (changed) {
             for (var factionPlayerList : factionPlayers.values())
                 factionPlayerList.removeIf(p -> !p.isOnline());
         }
 
-        var onlinePlayers = Bukkit.getServer().getOnlinePlayers();
-
-        for (var player : onlinePlayers) {
-
-            if (playerFactions.containsKey(player))
-                continue;
-
-            var citizen = UnitedLandsDataManager.instance().getCitizen(player);
-            if (citizen == null) {
-                United.logger().warning("Could not get citizen data of player " + player.getUniqueId());
-                continue;
-            }
-
-            if (!citizen.hasSettlement())
-                continue;
-            if (!WarManager.instance().citizenHasMilitaryRank(citizen))
-                continue;
-
-            var faction = getFaction(citizen);
-            if (faction != null) {
-                playerFactions.put(player, faction);
-                var factionPlayerList = factionPlayers.computeIfAbsent(faction, v -> new HashSet<>());
-                factionPlayerList.add(player);
-
-                WarMetaDataManager.instance().addWarLives(player, this);
-                WarMetaDataManager.instance().addFactionPermission(player, faction);
-            }
+        for (var player : Bukkit.getServer().getOnlinePlayers()) {
+            if (refreshPlayer(player))
+                changed = true;
         }
 
+        return changed;
+    }
+
+    public boolean refreshPlayer(Player player) {
+
+        var current = playerFactions.get(player);
+        var expected = player.isOnline() ? getEligibleFaction(player) : null;
+        if (Objects.equals(current, expected))
+            return false;
+
+        if (current != null) {
+            removePlayer(player);
+            if (player.isOnline())
+                WarMetaDataManager.instance().removeFactionPermission(player, current);
+        }
+
+        if (expected != null) {
+            playerFactions.put(player, expected);
+            factionPlayers.computeIfAbsent(expected, v -> new HashSet<>()).add(player);
+
+            WarMetaDataManager.instance().addWarLives(player, this);
+            WarMetaDataManager.instance().addFactionPermission(player, expected);
+        }
+
+        return true;
+    }
+
+    private WarFaction getEligibleFaction(Player player) {
+        var citizen = UnitedLandsDataManager.instance().getCitizen(player);
+        if (citizen == null)
+            return null;
+        if (!WarManager.instance().citizenHasMilitaryRank(citizen))
+            return null;
+        return getFaction(citizen);
     }
 
     public void awardActivityScores() {
@@ -558,19 +569,21 @@ public class War implements Identifiable {
 
     private WarFaction getFaction(Citizen citizen) {
         var settlement = citizen.getSettlement();
-        for (var faction : getWarFactions()) {
-            if (faction.getSettlements().stream().anyMatch(s -> s.equals(settlement)))
-                return faction;
-        }
-        if (settlement.hasCountry()) {
-            var country = settlement.getCountry();
+        if (settlement != null) {
             for (var faction : getWarFactions()) {
-                if (faction.getCountries().stream().anyMatch(c -> c.equals(country)))
+                if (faction.getSettlements().contains(settlement))
                     return faction;
+            }
+            if (settlement.hasCountry()) {
+                var country = settlement.getCountry();
+                for (var faction : getWarFactions()) {
+                    if (faction.getCountries().contains(country))
+                        return faction;
+                }
             }
         }
         for (var faction : getWarFactions()) {
-            if (faction.getMercenaries().stream().anyMatch(m -> m.equals(citizen)))
+            if (faction.getMercenaries().contains(citizen))
                 return faction;
         }
         return null;
