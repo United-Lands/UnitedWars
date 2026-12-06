@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Coordinates;
 import org.unitedlands.classes.database.Identifiable;
+import org.unitedlands.wars.classes.db.TrackedEntity;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
@@ -18,7 +19,7 @@ import org.unitedlands.wars.events.SiegeChunkHealthChangeEvent;
 import org.unitedlands.wars.events.WarScoreEvent;
 import org.unitedlands.wars.managers.WarManager;
 
-public class SiegeChunk implements Identifiable {
+public class SiegeChunk implements Identifiable, TrackedEntity {
 
     @DatabaseField(id = true, width = 36, canBeNull = false)
     private UUID uuid;
@@ -183,10 +184,24 @@ public class SiegeChunk implements Identifiable {
         this.stateChanged = true;
     }
 
+    private transient boolean needsInsert = false;
+
+    @Override
+    public boolean needsInsert() {
+        return needsInsert;
+    }
+
+    @Override
+    public void setNeedsInsert(boolean needsInsert) {
+        this.needsInsert = needsInsert;
+    }
+
+    @Override
     public boolean stateChanged() {
         return stateChanged;
     }
 
+    @Override
     public void setStateChanged(boolean stateChanged) {
         this.stateChanged = stateChanged;
     }

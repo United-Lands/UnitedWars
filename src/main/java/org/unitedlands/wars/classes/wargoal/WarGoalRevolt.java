@@ -204,7 +204,7 @@ public class WarGoalRevolt extends WarGoal {
         var war = faction.getWar();
 
         faction.addSettlement(settlement);
-        WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
+        WarManager.instance().getDatabaseManager().getWarFactionService().save(faction);
         WarManager.instance().removeConflictingMercenaries(war);
 
         if (settlement.hasCountry()) {

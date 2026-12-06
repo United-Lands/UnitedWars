@@ -103,6 +103,10 @@ public class PlayerWarStatsManager {
         for (var stats : playerWarStats.values()) {
             if (!stats.stateChanged())
                 continue;
+            if (stats.needsInsert()) {
+                databaseManager.getPlayerWarStatsService().save(stats);
+                continue;
+            }
             stats.setStateChanged(false);
             changed.add(stats);
         }
@@ -139,7 +143,7 @@ public class PlayerWarStatsManager {
             return;
 
         playerWarStats.put(stats.getPlayerId(), stats);
-        databaseManager.getPlayerWarStatsService().createAsync(stats);
+        databaseManager.getPlayerWarStatsService().insert(stats);
     }
 
 }

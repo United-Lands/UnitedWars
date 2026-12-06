@@ -13,10 +13,36 @@ import org.unitedlands.wars.UnitedWars;
 /**
  * UnitedWars layer over the shared UnitedLib service.
  */
-public abstract class WarsDbService<T extends Identifiable> extends BaseDbService<T> {
+public abstract class WarsDbService<T extends Identifiable & TrackedEntity> extends BaseDbService<T> {
 
     protected WarsDbService(Dao<T, UUID> dao) {
         super(dao);
+    }
+
+    public void insert(T entity) {
+        entity.setNeedsInsert(false);
+        onWriteFailed(createAsync(entity), label(entity), () -> {
+            entity.setNeedsInsert(true);
+            entity.setStateChanged(true);
+        });
+    }
+
+    public void save(T entity) {
+        entity.setStateChanged(false);
+        if (entity.needsInsert()) {
+            insert(entity);
+            return;
+        }
+        onWriteFailed(updateAsync(entity), label(entity), () -> entity.setStateChanged(true));
+    }
+
+    public void saveIfChanged(T entity) {
+        if (entity.stateChanged())
+            save(entity);
+    }
+
+    private String label(T entity) {
+        return entity.getClass().getSimpleName() + " " + entity.getUuid();
     }
 
     /**

@@ -55,7 +55,7 @@ public class CmdWarFactionSetColor implements UnitedCommandExecutor {
         }
 
         faction.setColor(ColorUtils.hexToColor(args[1]).getRGB());
-        WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
+        WarManager.instance().getDatabaseManager().getWarFactionService().save(faction);
 
         United.messenger().send(player, "player.faction.setcolor-success", args[1]);
     }

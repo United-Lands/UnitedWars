@@ -9,6 +9,7 @@ import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.classes.database.Identifiable;
+import org.unitedlands.wars.classes.db.TrackedEntity;
 import org.bukkit.Location;
 import org.unitedlands.libs.ormlite.field.DataType;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
@@ -23,7 +24,7 @@ import org.unitedlands.wars.utils.ReferenceSet;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 
-public class WarFaction implements Identifiable {
+public class WarFaction implements Identifiable, TrackedEntity {
 
     @DatabaseField(id = true, width = 36, canBeNull = false)
     private UUID uuid;
@@ -341,10 +342,24 @@ public class WarFaction implements Identifiable {
         this.stateChanged = true;
     }
 
+    private transient boolean needsInsert = false;
+
+    @Override
+    public boolean needsInsert() {
+        return needsInsert;
+    }
+
+    @Override
+    public void setNeedsInsert(boolean needsInsert) {
+        this.needsInsert = needsInsert;
+    }
+
+    @Override
     public boolean stateChanged() {
         return stateChanged;
     }
 
+    @Override
     public void setStateChanged(boolean stateChanged) {
         this.stateChanged = stateChanged;
     }

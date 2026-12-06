@@ -4,12 +4,11 @@ import java.sql.SQLException;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-import org.unitedlands.classes.database.BaseDbService;
 import org.unitedlands.libs.ormlite.dao.Dao;
 import org.unitedlands.wars.classes.stats.PlayerWarStats;
 
 
-public class PlayerWarStatsService extends BaseDbService<PlayerWarStats> {
+public class PlayerWarStatsService extends WarsDbService<PlayerWarStats> {
 
     public PlayerWarStatsService(Dao<PlayerWarStats, UUID> dao) {
         super(dao);

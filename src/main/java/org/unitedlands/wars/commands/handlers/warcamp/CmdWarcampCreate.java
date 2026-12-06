@@ -80,13 +80,13 @@ public class CmdWarcampCreate implements UnitedCommandExecutor {
             return;
         }
 
-        if (faction.getWar().hasChunkInWarZone(CoordinateUtils.locationToChunkCoordinates(location))) {
+        if (WarManager.instance().isChunkInWarZone(CoordinateUtils.locationToChunkCoordinates(location))) {
             United.messenger().send(sender, "player.warcamp.inside-war-zone");
             return;
         }
 
         faction.setWarCampLocation(location);
-        WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
+        WarManager.instance().getDatabaseManager().getWarFactionService().save(faction);
 
         var war = faction.getWar();
         war.createWarcamp(faction);

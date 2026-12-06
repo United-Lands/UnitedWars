@@ -7,6 +7,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerEditBookEvent;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -87,6 +88,23 @@ public class ServerEventListener implements Listener {
         Bukkit.getScheduler().runTask(UnitedWars.instance(), () -> {
             if (!player.isOnline())
                 return;
+            var coords = CoordinateUtils.locationToChunkCoordinates(player.getLocation());
+            if (WarManager.instance().isChunkInWarZone(coords))
+                SiegeManager.instance().updatePlayersInChunk(player, null, coords);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onGameModeChange(PlayerGameModeChangeEvent event) {
+        if (!WarManager.instance().anyWarsActive())
+            return;
+
+        var player = event.getPlayer();
+
+        Bukkit.getScheduler().runTask(UnitedWars.instance(), () -> {
+            if (!player.isOnline())
+                return;
+            SiegeManager.instance().removePlayerFromAllSiegeChunks(player);
             var coords = CoordinateUtils.locationToChunkCoordinates(player.getLocation());
             if (WarManager.instance().isChunkInWarZone(coords))
                 SiegeManager.instance().updatePlayersInChunk(player, null, coords);

@@ -3,9 +3,10 @@ package org.unitedlands.wars.classes.stats;
 import java.util.UUID;
 
 import org.unitedlands.classes.database.Identifiable;
+import org.unitedlands.wars.classes.db.TrackedEntity;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
 
-public class PlayerWarStats implements Identifiable {
+public class PlayerWarStats implements Identifiable, TrackedEntity {
 
     @DatabaseField(id = true, width = 36, canBeNull = false)
     private UUID uuid;
@@ -32,10 +33,24 @@ public class PlayerWarStats implements Identifiable {
     public PlayerWarStats() {
     }
 
+    private transient boolean needsInsert = false;
+
+    @Override
+    public boolean needsInsert() {
+        return needsInsert;
+    }
+
+    @Override
+    public void setNeedsInsert(boolean needsInsert) {
+        this.needsInsert = needsInsert;
+    }
+
+    @Override
     public boolean stateChanged() {
         return stateChanged;
     }
 
+    @Override
     public void setStateChanged(boolean stateChanged) {
         this.stateChanged = stateChanged;
     }

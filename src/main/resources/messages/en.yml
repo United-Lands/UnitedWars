@@ -141,6 +141,8 @@ player:
 
 war-lock:
   action-blocked: "This isn't possible while a settlement or country involved is at war."
+  claim-in-war-zone: "This chunk is part of an active war zone and can't be claimed."
+  create-in-war-zone: "You can't found a settlement inside an active war zone."
 
 # +---------------------------------------------+ #
 # |               War Goals                     | #

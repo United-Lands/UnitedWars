@@ -13,6 +13,7 @@ import org.unitedlands.unitedlands.classes.events.ConfirmationPreExecuteEvent;
 import org.unitedlands.unitedlands.classes.events.country.CountryPreBankruptcyRemovalEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreBankruptcyRemovalEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreClaimEvent;
+import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreCreateEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreJoinCountryEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreMergeEvent;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
@@ -75,9 +76,24 @@ public class WarLockListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onSettlementPreClaim(SettlementPreClaimEvent event) {
-        if (!WarManager.instance().isInWar(event.getSettlement()))
+        if (WarManager.instance().isInWar(event.getSettlement())) {
+            event.setCancelMessage(United.messenger().get("war-lock.action-blocked"));
+            event.setCancelled(true);
             return;
-        event.setCancelMessage(United.messenger().get("war-lock.action-blocked"));
+        }
+        var coords = event.getChunkCoordinates();
+        if (coords != null && WarManager.instance().isChunkInWarZone(coords)) {
+            event.setCancelMessage(United.messenger().get("war-lock.claim-in-war-zone"));
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onSettlementPreCreate(SettlementPreCreateEvent event) {
+        var coords = event.getChunkCoordinates();
+        if (coords == null || !WarManager.instance().isChunkInWarZone(coords))
+            return;
+        event.setCancelMessage(United.messenger().get("war-lock.create-in-war-zone"));
         event.setCancelled(true);
     }
 

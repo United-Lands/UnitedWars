@@ -59,7 +59,7 @@ public class CmdWarFactionSetName implements UnitedCommandExecutor {
         }
 
         faction.setName(args[1]);
-        WarManager.instance().getDatabaseManager().getWarFactionService().updateAsync(faction);
+        WarManager.instance().getDatabaseManager().getWarFactionService().save(faction);
 
         United.messenger().send(player, "player.faction.setname-success", args[1]);
     }

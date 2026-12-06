@@ -14,6 +14,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.unitedlands.restoration.UnitedRestoration;
 import org.unitedlands.unitedlands.classes.Coordinates;
 import org.unitedlands.classes.database.Identifiable;
+import org.unitedlands.wars.classes.db.TrackedEntity;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
 import org.unitedlands.libs.ormlite.table.DatabaseTable;
 import org.unitedlands.utils.United;
@@ -24,7 +25,7 @@ import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
 
 @DatabaseTable
-public class WarZone implements Identifiable {
+public class WarZone implements Identifiable, TrackedEntity {
 
     public static record CaptureZoneChunk(Coordinates coords, String type, boolean occupiable) {
     };
@@ -178,10 +179,24 @@ public class WarZone implements Identifiable {
         this.stateChanged = true;
     }
 
+    private transient boolean needsInsert = false;
+
+    @Override
+    public boolean needsInsert() {
+        return needsInsert;
+    }
+
+    @Override
+    public void setNeedsInsert(boolean needsInsert) {
+        this.needsInsert = needsInsert;
+    }
+
+    @Override
     public boolean stateChanged() {
         return stateChanged;
     }
 
+    @Override
     public void setStateChanged(boolean stateChanged) {
         this.stateChanged = stateChanged;
     }

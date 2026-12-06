@@ -27,7 +27,6 @@ import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
-import org.unitedlands.wars.classes.db.WarsDbService;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.classes.warcondition.WarConditionLastFactionAlive;
@@ -133,7 +132,7 @@ public class WarManager {
                 pendingWars.put(war.getUuid(), war);
             }
             if (renamed)
-                databaseManager.getWarService().updateAsync(war);
+                databaseManager.getWarService().save(war);
         }
         United.logger().info("Loaded " + getWars().size() + " war(s) from the database.", "UnitedWars");
 
@@ -147,7 +146,7 @@ public class WarManager {
                 continue;
             }
             if (addWarFaction(faction))
-                databaseManager.getWarFactionService().updateAsync(faction);
+                databaseManager.getWarFactionService().save(faction);
         }
         United.logger().info("Loaded " + loadedWarFactions.size() + " war faction(s) from the database.", "UnitedWars");
     }
@@ -194,6 +193,13 @@ public class WarManager {
 
     public void handleWars() {
 
+        var now = System.currentTimeMillis();
+        var expiredWars = pendingWars.values().stream().filter(w -> w.getScheduledEndTime() < now).toList();
+        for (var expiredWar : expiredWars) {
+            United.logger().warning("War " + expiredWar.getTitle() + " passed its scheduled end before it could start, ending it as a draw.", "UnitedWars");
+            endWar(expiredWar);
+        }
+
         Set<War> startingWars = new HashSet<>();
         for (War war : pendingWars.values()) {
             if (war.canBeStarted()) {
@@ -230,27 +236,12 @@ public class WarManager {
     }
 
     public void saveChangedData() {
-        for (var war : getWars()) {
-            if (war.stateChanged()) {
-                war.setStateChanged(false);
-                WarsDbService.onWriteFailed(databaseManager.getWarService().updateAsync(war),
-                        "war " + war.getUuid(), () -> war.setStateChanged(true));
-            }
-        }
-        for (var warZone : warZones.values()) {
-            if (warZone.stateChanged()) {
-                warZone.setStateChanged(false);
-                WarsDbService.onWriteFailed(databaseManager.getWarZoneService().updateAsync(warZone),
-                        "war zone " + warZone.getUuid(), () -> warZone.setStateChanged(true));
-            }
-        }
-        for (var warFaction : warFactions.values()) {
-            if (warFaction.stateChanged()) {
-                warFaction.setStateChanged(false);
-                WarsDbService.onWriteFailed(databaseManager.getWarFactionService().updateAsync(warFaction),
-                        "war faction " + warFaction.getUuid(), () -> warFaction.setStateChanged(true));
-            }
-        }
+        for (var war : getWars())
+            databaseManager.getWarService().saveIfChanged(war);
+        for (var warZone : warZones.values())
+            databaseManager.getWarZoneService().saveIfChanged(warZone);
+        for (var warFaction : warFactions.values())
+            databaseManager.getWarFactionService().saveIfChanged(warFaction);
     }
 
     public void updateTownImmunities() {
@@ -317,9 +308,11 @@ public class WarManager {
             addWarZone(zone);
 
         // Create database records
-        databaseManager.getWarFactionService().createAllAsync(war.getWarFactions());
-        databaseManager.getWarZoneService().createAllAsync(war.getWarZones());
-        databaseManager.getWarService().createAsync(war);
+        for (var faction : war.getWarFactions())
+            databaseManager.getWarFactionService().insert(faction);
+        for (var zone : war.getWarZones())
+            databaseManager.getWarZoneService().insert(zone);
+        databaseManager.getWarService().insert(war);
 
         war.getWarGoal().onWarRegistered(war);
 
@@ -385,7 +378,7 @@ public class WarManager {
         activeWars.remove(war.getUuid());
         pendingWars.remove(war.getUuid());
 
-        databaseManager.getWarService().updateAsync(war);
+        databaseManager.getWarService().save(war);
 
         for (var onlinePlayer : Bukkit.getOnlinePlayers()) {
             validateMetaData(onlinePlayer);
@@ -510,13 +503,13 @@ public class WarManager {
 
     public void addMercenary(WarFaction faction, Citizen citizen) {
         faction.addMercenary(citizen);
-        databaseManager.getWarFactionService().updateAsync(faction);
+        databaseManager.getWarFactionService().save(faction);
         faction.getWar().refreshOnlinePlayerFactions();
     }
 
     public void removeMercenary(WarFaction faction, Citizen citizen) {
         faction.removeMercenary(citizen);
-        databaseManager.getWarFactionService().updateAsync(faction);
+        databaseManager.getWarFactionService().save(faction);
 
         var player = Bukkit.getPlayer(citizen.getUuid());
         if (player == null)
@@ -834,10 +827,8 @@ public class WarManager {
         war.addWarZone(warZone);
         addWarZone(warZone);
 
-        databaseManager.getWarZoneService().createAsync(warZone);
-        war.setStateChanged(false);
-        WarsDbService.onWriteFailed(databaseManager.getWarService().updateAsync(war),
-                "war " + war.getUuid(), () -> war.setStateChanged(true));
+        databaseManager.getWarZoneService().insert(warZone);
+        databaseManager.getWarService().save(war);
     }
 
     public void removeWarZone(WarZone warZone) {

@@ -18,6 +18,7 @@ import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.classes.database.Identifiable;
+import org.unitedlands.wars.classes.db.TrackedEntity;
 import org.unitedlands.libs.ormlite.field.DataType;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
@@ -37,7 +38,7 @@ import org.unitedlands.wars.utils.ReferenceSet;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 
-public class War implements Identifiable {
+public class War implements Identifiable, TrackedEntity {
 
     @DatabaseField(id = true, width = 36, canBeNull = false)
     private UUID uuid;
@@ -200,10 +201,24 @@ public class War implements Identifiable {
         this.stateChanged = true;
     }
 
+    private transient boolean needsInsert = false;
+
+    @Override
+    public boolean needsInsert() {
+        return needsInsert;
+    }
+
+    @Override
+    public void setNeedsInsert(boolean needsInsert) {
+        this.needsInsert = needsInsert;
+    }
+
+    @Override
     public boolean stateChanged() {
         return stateChanged;
     }
 
+    @Override
     public void setStateChanged(boolean stateChanged) {
         this.stateChanged = stateChanged;
     }
@@ -524,10 +539,10 @@ public class War implements Identifiable {
         if (activityPoints == 0)
             return;
 
-        for (var playerFactionEntry : playerFactions.entrySet()) {
+        for (var player : new ArrayList<>(playerFactions.keySet())) {
 
-            var player = playerFactionEntry.getKey();
-            if (!player.isOnline())
+            var faction = playerFactions.get(player);
+            if (faction == null || !player.isOnline())
                 continue;
 
             var playerChunkCoords = CoordinateUtils.locationToChunkCoordinates(player.getLocation());
@@ -537,12 +552,12 @@ public class War implements Identifiable {
             // does NOT belong to the player's faction
             if (warZone == null)
                 continue;
-            if (playerFactionEntry.getValue().equals(warZone.getOccupier()))
+            if (faction.equals(warZone.getOccupier()))
                 continue;
             if (WarMetaDataManager.instance().getWarLives(player, this) <= 0)
                 continue;
 
-            var activityScoreEvent = new WarScoreEvent(this, player, playerFactionEntry.getValue(), WarScoreType.ACTIVITY, activityPoints);
+            var activityScoreEvent = new WarScoreEvent(this, player, faction, WarScoreType.ACTIVITY, activityPoints);
             activityScoreEvent.callEvent();
         }
 

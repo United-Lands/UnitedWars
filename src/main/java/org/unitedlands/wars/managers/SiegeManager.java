@@ -9,11 +9,11 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
 import org.unitedlands.unitedlands.classes.Coordinates;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.classes.db.WarsDbService;
 import org.unitedlands.wars.classes.war.SiegeChunk;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
@@ -75,11 +75,7 @@ public class SiegeManager {
 
     public void saveChangedSiegeChunks() {
         for (var siegeChunk : siegeChunks.values()) {
-            if (!siegeChunk.stateChanged())
-                continue;
-            siegeChunk.setStateChanged(false);
-            WarsDbService.onWriteFailed(databaseManager.getSiegeChunkService().updateAsync(siegeChunk),
-                    "siege chunk " + siegeChunk.getUuid(), () -> siegeChunk.setStateChanged(true));
+            databaseManager.getSiegeChunkService().saveIfChanged(siegeChunk);
         }
     }
 
@@ -118,10 +114,8 @@ public class SiegeManager {
             removePlayerFromSiegeChunk(player, fromCoordinates);
         }
 
-        // TODO: Reactivate!!
-
-        // if (player.getGameMode() != GameMode.SURVIVAL)
-        // return;
+        if (player.getGameMode() != GameMode.SURVIVAL)
+            return;
         if (player.hasPotionEffect(PotionEffectType.INVISIBILITY) || player.isInvisible())
             return;
 
@@ -154,7 +148,7 @@ public class SiegeManager {
 
                 siegeChunks.put(toCoordinates, siegeChunk);
                 siegeChunk.setStateChanged(false);
-                databaseManager.getSiegeChunkService().createAsync(siegeChunk);
+                databaseManager.getSiegeChunkService().insert(siegeChunk);
 
                 return true;
             }
@@ -169,11 +163,14 @@ public class SiegeManager {
         if (siegeChunk == null)
             return;
 
-        if (WarMetaDataManager.instance().getWarLives(player, siegeChunk.getWar()) == 0)
-            return;
+        var war = siegeChunk.getWar();
+        if (war != null && war.isPlayerInWar(player)) {
+            if (WarMetaDataManager.instance().getWarLives(player, war) == 0)
+                return;
+            siegeChunk.addPlayer(player);
+            activeSiegeChunks.add(siegeChunk);
+        }
 
-        siegeChunk.addPlayer(player);
-        activeSiegeChunks.add(siegeChunk);
         SiegeChunkDisplayManager.instance().addPlayerToHealthBar(siegeChunk, player);
     }
 
