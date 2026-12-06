@@ -212,12 +212,10 @@ public class SiegeChunk implements Identifiable {
     }
 
     public void removePlayer(Player player) {
-        var playerFaction = getWar().getPlayerFaction(player);
-        if (playerFaction == null)
-            return;
-
-        var factionList = playersInChunk.computeIfAbsent(playerFaction, v -> new LinkedHashSet<Player>());
-        factionList.remove(player);
+        playersInChunk.values().removeIf(factionList -> {
+            factionList.remove(player);
+            return factionList.isEmpty();
+        });
     }
 
     public static SiegeChunk create(WarZone warZone, Coordinates coordinates) {

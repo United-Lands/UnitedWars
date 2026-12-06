@@ -67,6 +67,7 @@ public class PlayerDeathListener implements Listener {
         Integer killerWarLives = 0;
 
         LivingEntity killer = findKillingEntity(victim, (EntityDamageByEntityEvent) damageEvent);
+        Player killingPlayer = null;
 
         if (killer == null) {
             // There's no killer. Cancel.
@@ -84,6 +85,8 @@ public class PlayerDeathListener implements Listener {
                 }
                 if (sharedWar == null)
                     return;
+
+                killingPlayer = playerKiller;
 
                 // Populate the killer data based on the shared war
                 var killerCitizen = UnitedLandsDataManager.instance().getCitizen(playerKiller);
@@ -179,7 +182,7 @@ public class PlayerDeathListener implements Listener {
         }
 
         // Call the score event for the killer
-        WarScoreEvent scoreEvent = new WarScoreEvent(sharedWar, null, killerFaction, scoreType, adjustedReward);
+        WarScoreEvent scoreEvent = new WarScoreEvent(sharedWar, killingPlayer, killerFaction, scoreType, adjustedReward);
         scoreEvent.callEvent();
 
         // Update the victim's death stats regardless of war lives

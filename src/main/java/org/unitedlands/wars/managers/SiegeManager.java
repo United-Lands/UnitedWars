@@ -92,6 +92,16 @@ public class SiegeManager {
         }
     }
 
+    public void removePlayerFromSiegeChunks(Player player, War war) {
+        for (var siegeChunk : new ArrayList<>(activeSiegeChunks)) {
+            if (!war.getUuid().equals(siegeChunk.getWarId()))
+                continue;
+            siegeChunk.removePlayer(player);
+            if (!siegeChunk.hasPlayersInChunk())
+                activeSiegeChunks.remove(siegeChunk);
+        }
+    }
+
     public void updateSieges() {
         for (var war : WarManager.instance().getActiveWars()) {
             war.updateSiegesInWarZones();

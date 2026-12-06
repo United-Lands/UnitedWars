@@ -33,6 +33,7 @@ public class UnitedWars extends JavaPlugin {
     private static UnitedWars instance;
     private DatabaseManager databaseManager;
     private LuckPermsIntegration luckPermsIntegration;
+    private boolean dataLoaded = false;
 
     @Override
     public void onEnable() {
@@ -67,13 +68,15 @@ public class UnitedWars extends JavaPlugin {
         if (databaseManager == null)
             return;
 
-        try {
-            if (WarManager.instance() != null)
-                WarManager.instance().saveChangedData();
-            if (SiegeManager.instance() != null)
-                SiegeManager.instance().saveChangedSiegeChunks();
-        } catch (Exception ex) {
-            United.logger().error("Could not flush war data on shutdown: " + ex.getMessage(), "UnitedWars");
+        if (dataLoaded) {
+            try {
+                if (WarManager.instance() != null)
+                    WarManager.instance().saveChangedData();
+                if (SiegeManager.instance() != null)
+                    SiegeManager.instance().saveChangedSiegeChunks();
+            } catch (Exception ex) {
+                United.logger().error("Could not flush war data on shutdown: " + ex.getMessage(), "UnitedWars");
+            }
         }
 
         if (databaseManager.getConnectionSource() != null)
@@ -119,6 +122,10 @@ public class UnitedWars extends JavaPlugin {
 
     public static UnitedWars instance() {
         return instance;
+    }
+
+    public void markDataLoaded() {
+        dataLoaded = true;
     }
 
     public LuckPermsIntegration getLuckPermsIntegration() {

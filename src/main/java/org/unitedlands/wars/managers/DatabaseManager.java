@@ -53,7 +53,7 @@ public class DatabaseManager {
                 host,
                 port,
                 database,
-                UnitedWarsConfig.get().developerMode() ? "false" : "true");
+                UnitedWarsConfig.get().mysql().useSsl() ? "true" : "false");
 
         try {
 
@@ -77,6 +77,13 @@ public class DatabaseManager {
             connectionSource = new DataSourceConnectionSource(hikariDataSource, jdbcUrl);
 
             United.logger().info("Connected to MySQL database with HikariCP.", "UnitedWars");
+
+            if (UnitedWarsConfig.get().mysql().resetDatabaseOnStart()) {
+                United.logger().warning("**************************************************************", "UnitedWars");
+                United.logger().warning("reset-database-on-start is enabled: ALL tables in database '" + database
+                        + "' are being dropped and recreated. All data is lost.", "UnitedWars");
+                United.logger().warning("**************************************************************", "UnitedWars");
+            }
 
             verifySchemaVersion();
             registerServices();
@@ -124,8 +131,7 @@ public class DatabaseManager {
 
     public <T, ID> Dao<T, ID> getDao(Class<T> clazz) throws SQLException {
 
-        // In developer mode, drop the table if it exists
-        if (UnitedWarsConfig.get().developerMode())
+        if (UnitedWarsConfig.get().mysql().resetDatabaseOnStart())
             TableUtils.dropTable(connectionSource, clazz, true);
 
         TableUtils.createTableIfNotExists(connectionSource, clazz);

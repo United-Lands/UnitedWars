@@ -1,12 +1,9 @@
 package org.unitedlands.wars.listeners.UnitedLands;
 
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
-import org.unitedlands.unitedlands.classes.Coordinates;
 import org.unitedlands.unitedlands.classes.events.base.PlayerChangeChunkEvent;
 import org.unitedlands.unitedlands.classes.events.player.PlayerEnterSettlementEvent;
 import org.unitedlands.unitedlands.utils.CoordinateUtils;
@@ -35,7 +32,7 @@ public class UnitedLandsMovementListener implements Listener {
             return;
 
         if (WarManager.instance().isChunkInWarZone(event.getToCoordinates())) {
-            handleElytra(event.getPlayer(), event.getToCoordinates());
+            handleElytra(event.getPlayer());
         } else {
             if (!WarManager.instance().isChunkInWarZone(event.getFromCoordinates()))
                 return;
@@ -44,17 +41,17 @@ public class UnitedLandsMovementListener implements Listener {
         SiegeManager.instance().updatePlayersInChunk(event.getPlayer(), event.getFromCoordinates(), event.getToCoordinates());
     }
 
-    private void handleElytra(Player player, Coordinates coords) {
+    private void handleElytra(Player player) {
 
-        if (UnitedWarsConfig.get().warzonePvp().disableElytra())
+        if (!UnitedWarsConfig.get().warzonePvp().disableElytra())
             return;
 
-        ItemStack chestplate = player.getInventory().getChestplate();
+        if (!player.isGliding())
+            return;
 
-        if (chestplate != null && chestplate.getType() == Material.ELYTRA) {
-            player.setVelocity(new Vector());
-            United.messenger().send(player, "errors.elytra");
-        }
+        player.setGliding(false);
+        player.setVelocity(new Vector());
+        United.messenger().send(player, "errors.elytra");
     }
 
 }

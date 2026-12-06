@@ -29,6 +29,7 @@ import org.unitedlands.wars.classes.wargoal.WarGoal;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.classes.warzone.WarZoneWarcamp;
 import org.unitedlands.wars.events.WarScoreEvent;
+import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.utils.GeopolUtils;
@@ -620,6 +621,7 @@ public class War implements Identifiable {
         var factionPlayerList = factionPlayers.get(faction);
         if (factionPlayerList != null)
             factionPlayerList.remove(player);
+        SiegeManager.instance().removePlayerFromSiegeChunks(player, this);
     }
 
     public boolean hasChunkInWarZone(Coordinates coords) {

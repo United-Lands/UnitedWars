@@ -172,7 +172,7 @@ public class UnitedLandsCountryListener implements Listener {
             var serverKills = PlayerWarStatsManager.instance().getTotalFor(WarStatType.PLAYER_KILL) + PlayerWarStatsManager.instance().getTotalFor(WarStatType.NPC_KILL);
             var serverDeaths = Math.max(1, PlayerWarStatsManager.instance().getTotalFor(WarStatType.PLAYER_DEATH) + PlayerWarStatsManager.instance().getTotalFor(WarStatType.NPC_DEATH));
 
-            var weightedServerKDR = (serverKills / serverDeaths) * Math.sqrt(serverKills);
+            var weightedServerKDR = ((double) serverKills / serverDeaths) * Math.sqrt(serverKills);
 
             warStatsTotalsCache = new WarStatsTotalsCache(
                 System.currentTimeMillis(), 

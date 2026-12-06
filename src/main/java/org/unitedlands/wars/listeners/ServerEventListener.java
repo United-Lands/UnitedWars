@@ -14,7 +14,9 @@ import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 import org.unitedlands.unitedlands.utils.CoordinateUtils;
+import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
+import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.schedulers.WarScheduler;
@@ -29,8 +31,17 @@ public class ServerEventListener implements Listener {
 
     @EventHandler
     public void onServerLoad(ServerLoadEvent event) {
+        var plugin = UnitedWars.instance();
+        try {
+            WarManager.instance().loadWars();
+            PlayerWarStatsManager.instance().loadWarStats();
+        } catch (RuntimeException ex) {
+            United.logger().error("Could not load war data, disabling UnitedWars to protect existing data: " + ex.getMessage(), "UnitedWars");
+            Bukkit.getPluginManager().disablePlugin(plugin);
+            return;
+        }
+        plugin.markDataLoaded();
         WarScheduler.instance().initialize();
-        WarManager.instance().loadWars();
     }
 
     @EventHandler
