@@ -440,7 +440,7 @@ public class WarManager {
     }
 
     public GeopolAttribute getMobilisation(GeopolObject geopolObject) {
-        return geopolObject.getAttribute("MOBILIZATION", UnitedWarsConfig.get().geopolAttributeDefaults().get("MOBILIZATION"));
+        return geopolObject.getAttribute("MOBILIZATION");
     }
 
     public boolean isWarTarget(UUID geopolObjectId) {

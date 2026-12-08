@@ -143,8 +143,7 @@ public class CmdWarBook implements UnitedCommandExecutor {
             ItemStack warBook = WarBookUtils.createWarBook(warGoal.getId(), finalDeclarer.getUuid(), finalTarget.getUuid());
 
             var mobilisation = WarManager.instance().getMobilisation(finalDeclarer);
-            mobilisation.setCurrentValue(mobilisation.getCurrentValue() - cost);
-            finalDeclarer.addAttribute("MOBILIZATION", mobilisation);
+            finalDeclarer.setAttributeValue("MOBILIZATION", mobilisation.getCurrentValue() - cost);
             finalDeclarer.save();
 
 

@@ -95,8 +95,7 @@ public class UnitedLandsCountryListener implements Listener {
         }
 
         var mobilisation = WarManager.instance().getMobilisation(attackingCountry);
-        mobilisation.setCurrentValue(mobilisation.getCurrentValue() - warGoal.getSettings().cost());
-        attackingCountry.addAttribute("MOBILIZATION", mobilisation);
+        attackingCountry.setAttributeValue("MOBILIZATION", mobilisation.getCurrentValue() - warGoal.getSettings().cost());
         attackingCountry.save();
 
         region.setClaimEndTime(null);

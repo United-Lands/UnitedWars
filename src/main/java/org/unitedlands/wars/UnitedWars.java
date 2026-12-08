@@ -6,6 +6,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import org.unitedlands.utils.United;
 import org.unitedlands.classes.database.BaseDbService;
+import org.unitedlands.unitedlands.classes.GeopolAttributeScope;
+import org.unitedlands.unitedlands.managers.GeopolAttributeManager;
+import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.integrations.LuckPermsIntegration;
 import org.unitedlands.wars.managers.DatabaseManager;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
@@ -41,6 +44,8 @@ public class UnitedWars extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+
+        registerGeopolAttributes();
 
         loadIntegrations();
 
@@ -85,6 +90,14 @@ public class UnitedWars extends JavaPlugin {
         new SiegeChunkDisplayManager();
         new WarMetaDataManager();
         new WarScheduler();
+    }
+
+    public void registerGeopolAttributes() {
+        var manager = GeopolAttributeManager.instance();
+        var section = UnitedWarsConfig.get().geopolAttributeDefaults();
+        manager.unregisterAll(this);
+        manager.register(this, GeopolAttributeScope.SETTLEMENT, section);
+        manager.register(this, GeopolAttributeScope.COUNTRY, section);
     }
 
     private void loadIntegrations() {

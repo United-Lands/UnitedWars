@@ -27,6 +27,7 @@ public class CmdWarAdminReload implements UnitedCommandExecutor {
         UnitedWars.instance().reloadConfig();
         UnitedWarsConfig.get().reload();
         UnitedMessagesRegistrar.reload(UnitedWars.instance());
+        UnitedWars.instance().registerGeopolAttributes();
 
         WarScheduler.instance().initialize();
 

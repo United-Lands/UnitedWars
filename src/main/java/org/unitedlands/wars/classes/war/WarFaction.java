@@ -17,7 +17,6 @@ import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.unitedlands.utils.ColorUtils;
 import org.unitedlands.unitedlands.utils.SerializationUtils;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.utils.GeopolUtils;
 import org.unitedlands.wars.utils.ReferenceSet;
@@ -211,7 +210,7 @@ public class WarFaction implements Identifiable, TrackedEntity {
 
     public double getMaxMercenaries() {
         var leader = GeopolUtils.getGeopolObject(factionLeaderId);
-        return leader.getModifiedAttribute("MAX_MERCENARIES", UnitedWarsConfig.get().geopolAttributeDefaults().get("MAX_MERCENARIES")).getCurrentValue();
+        return leader.getModifiedAttribute("MAX_MERCENARIES").getCurrentValue();
     }
 
     public int getMercenaryCount() {

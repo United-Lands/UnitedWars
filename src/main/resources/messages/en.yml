@@ -223,6 +223,9 @@ war-conditions:
 # |               War Messages                  | #
 # +---------------------------------------------+ #
 
+geopol-attributes:
+  MOBILIZATION: "Mobilisation"
+  MAX_MERCENARIES: "Maximum mercenaries"
 info-screens:
   war-declared:
     custom-description: "<gold><i>{1}</i></gold><br>"
