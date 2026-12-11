@@ -1,13 +1,10 @@
 package org.unitedlands.wars.listeners;
 
-import java.util.UUID;
-
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.classes.events.UnitedLandsPreActionEvent;
 import org.unitedlands.unitedlands.classes.Region;
-import org.unitedlands.unitedlands.classes.events.ConfirmationPreExecuteEvent;
 import org.unitedlands.unitedlands.classes.events.country.CountryPreBankruptcyRemovalEvent;
 import org.unitedlands.unitedlands.classes.events.country.CountryPreCapitalChangeEvent;
 import org.unitedlands.unitedlands.classes.events.country.CountryPreCreateEvent;
@@ -30,33 +27,13 @@ import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreRankCh
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreRemoveEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreUnclaimEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreWithdrawEvent;
-import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.managers.WarManager;
 
 @UnitedListener
 public class WarLockListener implements Listener {
 
     public static final String BYPASS_PERMISSION = "unitedwars.bypass.warlock";
-
-    @EventHandler(ignoreCancelled = true)
-    public void onConfirmationPreExecute(ConfirmationPreExecuteEvent event) {
-        var confirmation = event.getConfirmation();
-
-        var whitelist = UnitedWarsConfig.get().warConfirmationWhitelist();
-        if (whitelist != null && whitelist.contains(confirmation.getKey()))
-            return;
-
-        var sender = confirmation.getSender();
-        if (sender != null && sender.hasPermission(BYPASS_PERMISSION))
-            return;
-
-        if (!isPlayerLocked(confirmation.getSenderUuid()) && !isPlayerLocked(confirmation.getReceiverUuid()))
-            return;
-
-        event.cancel(United.messenger().get("war-lock.action-blocked"));
-    }
 
     @EventHandler(ignoreCancelled = true)
     public void onSettlementPreClaim(SettlementPreClaimEvent event) {
@@ -236,13 +213,6 @@ public class WarLockListener implements Listener {
     private boolean isBypassed(UnitedLandsPreActionEvent event) {
         var initiator = event.getInitiator();
         return initiator != null && initiator.hasPermission(BYPASS_PERMISSION);
-    }
-
-    private boolean isPlayerLocked(UUID playerId) {
-        if (playerId == null)
-            return false;
-        var citizen = UnitedLandsDataManager.instance().getCitizen(playerId);
-        return citizen != null && citizen.hasSettlement() && WarManager.instance().isInWar(citizen.getSettlement());
     }
 
 }

@@ -56,14 +56,6 @@ war-immunity-duration: 10080 # in minutes
 # Allow factions to invite countries and settlements after the warmup phase has ended
 allow-invites-during-war: false
 
-# Requests (invites, merges, deletions etc.) are blocked when accepted while the sender or receiver
-# belongs to a settlement or country at war, even if they were sent before the war started.
-# Requests with these keys are exempt.
-war-confirmation-whitelist:
-  - "war-invite"
-  - "mercenary-invite"
-  - "warbook"
-
 # Settings for different war goals
 war-goal-settings:
   skirmish:
