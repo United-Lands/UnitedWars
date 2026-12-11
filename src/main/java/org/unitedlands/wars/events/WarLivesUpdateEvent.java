@@ -12,12 +12,12 @@ public class WarLivesUpdateEvent extends WarEvent {
     private final int oldLives;
     private int newLives;
 
-    public WarLivesUpdateEvent(War war, Player player, WarFaction faction, int oldLives) {
+    public WarLivesUpdateEvent(War war, Player player, WarFaction faction, int oldLives, int newLives) {
         super(war);
         this.player = player;
         this.faction = faction;
         this.oldLives = oldLives;
-        this.newLives = oldLives;
+        this.newLives = newLives;
     }
 
     public Player getPlayer() {

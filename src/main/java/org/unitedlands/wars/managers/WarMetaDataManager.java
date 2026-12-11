@@ -23,6 +23,7 @@ public class WarMetaDataManager {
     private static WarMetaDataManager instance;
 
     private final String WAR_LIVES_KEY = "unitedwar_war_lives_";
+    private static final int DEFAULT_WAR_LIVES = 5;
     private final String MILITARY_RANK_KEY = "unitedwars_military_rank";
     private final String MILITARY_RANK_SCOPE_KEY = "unitedwars_military_rank_scope";
     private final String WAR_IMMUNITY_KEY = "unitedwars_war_immunity";
@@ -76,8 +77,8 @@ public class WarMetaDataManager {
         List<String> oldWarLivesMetas = new ArrayList<>();
         for (var entry : citizenMeta.entrySet()) {
             if (entry.getKey().startsWith(WAR_LIVES_KEY)) {
-                var warId = UUID.fromString(entry.getKey().replace(WAR_LIVES_KEY, ""));
-                if (WarManager.instance().getWar(warId) == null) {
+                var warId = parseWarId(entry.getKey());
+                if (warId == null || WarManager.instance().getWar(warId) == null) {
                     oldWarLivesMetas.add(entry.getKey());
                 }
             }
@@ -102,10 +103,22 @@ public class WarMetaDataManager {
         }
     }
 
-    private IntegerMetaDataField addWarLivesMeta(Citizen citizen, String warKey, War war) {
+    private UUID parseWarId(String warKey) {
+        try {
+            return UUID.fromString(warKey.substring(WAR_LIVES_KEY.length()));
+        } catch (IllegalArgumentException ex) {
+            United.logger().warning("Malformed war lives key '" + warKey + "', removing.", "UnitedWars");
+            return null;
+        }
+    }
+
+    private int getStartingWarLives(War war) {
         var goalSettings = war.getWarGoal().getSettings();
-        var warGoalLives = goalSettings != null ? goalSettings.warLives() : 0;
-        var warLivedMetaData = new IntegerMetaDataField(warKey, warGoalLives, war.getCleanTitle() + " War Lives", true);
+        return goalSettings != null ? goalSettings.warLives() : DEFAULT_WAR_LIVES;
+    }
+
+    private IntegerMetaDataField addWarLivesMeta(Citizen citizen, String warKey, War war) {
+        var warLivedMetaData = new IntegerMetaDataField(warKey, getStartingWarLives(war), war.getCleanTitle() + " War Lives", true);
         citizen.addMetadata(warLivedMetaData);
         return warLivedMetaData;
     }
@@ -135,8 +148,10 @@ public class WarMetaDataManager {
             United.logger().error("Couldn't find citizen data for " + player.getName(), "UnitedWars");
             return 0;
         }
-        var warLivesMeta = getOrCreateWarLivesMeta(citizen, war);
-        return warLivesMeta.getValue();
+        var warLivesMeta = citizen.getMetadata(getWarLivesMetaKey(war.getUuid()));
+        if (warLivesMeta == null)
+            return getStartingWarLives(war);
+        return ((IntegerMetaDataField) warLivesMeta).getValue();
     }
 
     public void setWarLives(Player player, War war, int warLives) {
@@ -153,7 +168,7 @@ public class WarMetaDataManager {
         citizen.save();
     }
 
-    public void removeWarLives(Player player, War war, int warLives) {
+    public void removeWarLives(Player player, War war) {
         var citizen = UnitedLandsDataManager.instance().getCitizen(player);
         if (citizen == null) {
             United.logger().error("Couldn't find citizen data for " + player.getName(), "UnitedWars");

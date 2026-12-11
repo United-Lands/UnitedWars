@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -137,6 +138,10 @@ public class PlayerDeathListener implements Listener {
             }
         }
 
+        var victimFaction = sharedWar.getPlayerFaction(victim);
+        if (victimFaction == null || victimFaction.equals(killerFaction))
+            return;
+
         // If the players are not tracked by UnitedLands, don't continue
         var victimCitizen = UnitedLandsDataManager.instance().getCitizen(victim);
         if (victimCitizen == null)
@@ -156,7 +161,12 @@ public class PlayerDeathListener implements Listener {
             isVictimLeader = true;
         }
 
-        // Get the victim's military rank
+        // Update the victim's death stats regardless of war lives
+        if (isNPCKill) {
+            PlayerWarStatsManager.instance().updatePlayerStats(Map.of(WarStatType.NPC_DEATH, 1), victim);
+        } else {
+            PlayerWarStatsManager.instance().updatePlayerStats(Map.of(WarStatType.PLAYER_DEATH, 1), victim);
+        }
 
         var killReward = calculateKillReward(killerRank, victimMilitaryRank);
         if (killReward == null)
@@ -189,32 +199,33 @@ public class PlayerDeathListener implements Listener {
         WarScoreEvent scoreEvent = new WarScoreEvent(sharedWar, killingPlayer, killerFaction, scoreType, adjustedReward);
         scoreEvent.callEvent();
 
-        // Update the victim's death stats regardless of war lives
-        if (isNPCKill) {
-            PlayerWarStatsManager.instance().updatePlayerStats(Map.of(WarStatType.NPC_DEATH, 1), victim);
-        } else {
-            PlayerWarStatsManager.instance().updatePlayerStats(Map.of(WarStatType.PLAYER_DEATH, 1), victim);
-        }
-
         // Deduct war lives for the victim
         var newVictimLives = Math.max(0, victimWarLives - 1);
+        var war = sharedWar;
 
-        WarLivesUpdateEvent warLivesUpdateEvent = new WarLivesUpdateEvent(sharedWar, victim, sharedWar.getPlayerFaction(victim), newVictimLives);
+        Bukkit.getScheduler().runTask(UnitedWars.instance(), () -> deductWarLife(war, victim, victimFaction, victimWarLives, newVictimLives));
+    }
+
+    private void deductWarLife(War war, Player victim, WarFaction victimFaction, int oldLives, int newLives) {
+
+        if (WarManager.instance().getWar(war.getUuid()) == null)
+            return;
+
+        WarLivesUpdateEvent warLivesUpdateEvent = new WarLivesUpdateEvent(war, victim, victimFaction, oldLives, newLives);
         warLivesUpdateEvent.callEvent();
 
-        if (!warLivesUpdateEvent.isCancelled()) {
+        if (warLivesUpdateEvent.isCancelled())
+            return;
 
-            WarMetaDataManager.instance().setWarLives(victim, sharedWar, warLivesUpdateEvent.getNewLives());
+        WarMetaDataManager.instance().setWarLives(victim, war, warLivesUpdateEvent.getNewLives());
 
-            if (warLivesUpdateEvent.getNewLives() == 0) {
-                // This death eliminated them.
-                United.messenger().send(victim, "player.war.war-lives.final", sharedWar.getCleanTitle());
-            } else {
-                // Lives still remaining.
-                United.messenger().send(victim, "player.war.war-lives.lost", String.valueOf(warLivesUpdateEvent.getNewLives()), sharedWar.getCleanTitle());
-            }
+        if (warLivesUpdateEvent.getNewLives() <= 0) {
+            // This death eliminated them.
+            United.messenger().send(victim, "player.war.war-lives.final", war.getCleanTitle());
+        } else {
+            // Lives still remaining.
+            United.messenger().send(victim, "player.war.war-lives.lost", String.valueOf(warLivesUpdateEvent.getNewLives()), war.getCleanTitle());
         }
-
     }
 
     public static Integer calculateKillReward(String killerRank, String victimRank) {

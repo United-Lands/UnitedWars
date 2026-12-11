@@ -165,7 +165,7 @@ public class SiegeManager {
 
         var war = siegeChunk.getWar();
         if (war != null && war.isPlayerInWar(player)) {
-            if (WarMetaDataManager.instance().getWarLives(player, war) == 0)
+            if (WarMetaDataManager.instance().getWarLives(player, war) <= 0)
                 return;
             siegeChunk.addPlayer(player);
             activeSiegeChunks.add(siegeChunk);
