@@ -18,11 +18,13 @@ import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import com.artillexstudios.axgraves.api.events.GravePreSpawnEvent;
+import org.bukkit.event.EventPriority;
+import org.unitedlands.unitedlands.managers.PlayerCacheManager;
 
 @UnitedListener(requirePlugins = "AxGraves")
 public class AxGravesListener implements Listener {
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH)
     public void onGraveSpawnPrepare(GravePreSpawnEvent event) {
 
         if (!WarManager.instance().anyWarsActive())
@@ -64,6 +66,7 @@ public class AxGravesListener implements Listener {
         // If a third party kills a war participant, force grave creation.
         if (punishThirdParty && victimInWar && !killerInWar) {
             United.logger().info(String.format("[GraveManager] %s (neutral) killed %s (war participant). Creating grave.", killer.getName(), victim.getName()));
+            forceGrave(event);
             return;
         }
 
@@ -99,6 +102,7 @@ public class AxGravesListener implements Listener {
                         // Civilian is in their own town, create grave.
                         United.logger().info(String.format("[GraveManager] %s (civilian of %s) was killed by %s in their own town. Creating grave.",
                                 victim.getName(), settlement.getName(), killer.getName()));
+                        forceGrave(event);
                         return;
                     }
 
@@ -155,6 +159,7 @@ public class AxGravesListener implements Listener {
                 if (UnitedWarsConfig.get().warGraves().gravesInFriendlyLand()) {
                     United.logger().info(String.format("[GraveManager] %s killed %s in a friendly war zone in war '%s. Creating grave.", killer.getName(),
                             victim.getName(), victimWar.getTitle()));
+                    forceGrave(event);
                 } else {
                     United.logger().info(String.format("[GraveManager] %s killed %s in friendly land in war '%s'. Dropping items.", killer.getName(),
                             victim.getName(), victimWar.getTitle()));
@@ -183,6 +188,7 @@ public class AxGravesListener implements Listener {
             
             United.logger().info(String.format("[GraveManager] %s was killed by %s in war '%s'. Creating grave.", victim.getName(), killer.getName(),
                     victimWar.getTitle()));
+            forceGrave(event);
             return;
 
         }
@@ -190,6 +196,12 @@ public class AxGravesListener implements Listener {
         United.logger().info(String.format("[GraveManager] %s died during war, killed by %s. They don't share any wars. Creating grave.",
                 victim.getName(), killer.getName()));
 
+    }
+
+    private void forceGrave(GravePreSpawnEvent event) {
+        if (PlayerCacheManager.instance().getPlayerCache(event.getPlayer()).hasKeptInventoryOnDeath())
+            return;
+        event.setCancelled(false);
     }
 
 }

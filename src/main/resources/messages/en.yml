@@ -107,8 +107,6 @@ player:
       final: "<error>You lost your last war life in {1}. You can no longer earn kill points or take part in sieges in this war.</error>"
   war-zone:
     entering: "<error>Now entering a war zone!</error>"
-  war-lock:
-    command-blocked: "<error>This command is disabled while your settlement or country is at war.</error>"
   warcamp:
     already-set: "<error>Your faction already has a war camp.</error>"
     not-wilderness: "<error>War camps can only be set up in the wilderness.</error>"
@@ -143,6 +141,9 @@ war-lock:
   action-blocked: "This isn't possible while a settlement or country involved is at war."
   claim-in-war-zone: "This chunk is part of an active war zone and can't be claimed."
   create-in-war-zone: "You can't found a settlement inside an active war zone."
+  create-country-in-war: "You can't found a country while your settlement or this region is involved in a pending or active war."
+  membership-locked: "Settlement membership can't change while the settlement is involved in a pending or active war."
+  ranks-locked: "Ranks can't change while the settlement or country is involved in a pending or active war."
 
 # +---------------------------------------------+ #
 # |               War Goals                     | #

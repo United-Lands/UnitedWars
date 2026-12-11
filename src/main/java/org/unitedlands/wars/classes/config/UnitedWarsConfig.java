@@ -48,9 +48,6 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
     @UnitedSetting(key = "war-immunity-duration", def = "10080")
     long warImmunityDuration();
 
-    @UnitedSetting(key = "war-command-whitelist")
-    List<String> warCommandWhitelist();
-
     @UnitedSetting(key = "war-confirmation-whitelist")
     List<String> warConfirmationWhitelist();
 

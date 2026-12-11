@@ -4,6 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.classes.Country;
@@ -127,7 +128,7 @@ public class UnitedLandsCountryListener implements Listener {
         return new WarGoal.ValidationResult(true, null);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCountryPreRemove(CountryPreRemoveEvent event) {
 
         var country = event.getCountry();

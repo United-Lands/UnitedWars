@@ -8,6 +8,7 @@ import org.unitedlands.unitedlands.classes.BankRecordTransactionType;
 import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Region;
+import org.unitedlands.unitedlands.classes.events.country.CountryRemovalCause;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.unitedlands.managers.UnitedLandsEconomyManager;
 import org.unitedlands.utils.United;
@@ -194,11 +195,16 @@ public class WarGoalConquest extends WarGoal {
 
     private void removeCountry(Country winningCountry, Country losingCountry) {
 
-        // Remaining money will go to the winning country
-        UnitedLandsEconomyManager.instance().deposit(winningCountry.getUuid(), UnitedLandsEconomyManager.instance().getBalance(losingCountry.getUuid()),
-               BankRecordTransactionType.WAR, "Dismanteled " + losingCountry.getCleanName());
+        var remainingBalance = UnitedLandsEconomyManager.instance().getBalance(losingCountry.getUuid());
 
-        UnitedLandsDataManager.instance().removeCountry(losingCountry);
+        if (!UnitedLandsDataManager.instance().removeCountry(losingCountry, CountryRemovalCause.WAR, null)) {
+            United.logger().error("Removal of conquered country " + losingCountry.getName() + " was cancelled by another plugin", "UnitedWars");
+            return;
+        }
+
+        // Remaining money will go to the winning country
+        UnitedLandsEconomyManager.instance().deposit(winningCountry.getUuid(), remainingBalance,
+               BankRecordTransactionType.WAR, "Dismanteled " + losingCountry.getCleanName());
     }
 
     @Override
