@@ -104,7 +104,9 @@ player:
       region-contested: "<error>{1} is being fought over in a claim dispute and can't be claimed until the war has ended.</error>"
     war-lives:
       lost: "<error>You lost a war life in {2}. Lives remaining: {1}</error>"
-      final: "<error>You lost your last war life in {1}. You can no longer earn kill points or take part in sieges in this war.</error>"
+      final: "<error>You lost your last war life in {1}. You can no longer fight enemies, earn kill points or take part in sieges in this war.</error>"
+      pvp-blocked-self: "<error>You have no war lives left in {1} and can't fight its enemies.</error>"
+      pvp-blocked-target: "<error>{1} has no war lives left in {2} and can't be attacked.</error>"
   war-zone:
     entering: "<error>Now entering a war zone!</error>"
   warcamp:
