@@ -424,21 +424,6 @@ public class War implements Identifiable, TrackedEntity {
             return true;
         }
 
-        if (scheduledEndTime <= System.currentTimeMillis()) {
-            WarFaction winner = null;
-            int highestScore = Integer.MIN_VALUE;
-            for (var faction : remainingFactions) {
-                if (faction.getScore() == highestScore) {
-                    winner = null;
-                } else if (faction.getScore() > highestScore) {
-                    highestScore = faction.getScore();
-                    winner = faction;
-                }
-            }
-            setWinningFaction(winner);
-            return true;
-        }
-
         List<WarFaction> winners = new ArrayList<>();
         List<String> winningConditions = new ArrayList<>();
 
@@ -461,6 +446,21 @@ public class War implements Identifiable, TrackedEntity {
             return true;
         } else if (winners.size() > 1) {
             setWinningFaction(null);
+            return true;
+        }
+
+        if (scheduledEndTime <= System.currentTimeMillis()) {
+            WarFaction winner = null;
+            int highestScore = Integer.MIN_VALUE;
+            for (var faction : remainingFactions) {
+                if (faction.getScore() == highestScore) {
+                    winner = null;
+                } else if (faction.getScore() > highestScore) {
+                    highestScore = faction.getScore();
+                    winner = faction;
+                }
+            }
+            setWinningFaction(winner);
             return true;
         }
 

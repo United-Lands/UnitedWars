@@ -29,6 +29,7 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
+import org.unitedlands.wars.classes.war.WarFactionRole;
 import org.unitedlands.wars.classes.warcondition.WarConditionLastFactionAlive;
 import org.unitedlands.wars.classes.warcondition.WarConditionOwnAllWarZones;
 import org.unitedlands.wars.classes.warcondition.WarConditionOwnMinimumWarZones;
@@ -277,7 +278,7 @@ public class WarManager {
         var dataManager = UnitedLandsDataManager.instance();
 
         for (var faction : war.getWarFactions()) {
-            if (faction.equals(winner))
+            if (faction.equals(winner) || faction.getRole() != WarFactionRole.DEFENDER)
                 continue;
             for (var country : faction.getCountries()) {
                 if (dataManager.getCountry(country.getUuid()) != null)
