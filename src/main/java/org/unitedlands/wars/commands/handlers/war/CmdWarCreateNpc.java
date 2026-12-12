@@ -3,17 +3,15 @@ package org.unitedlands.wars.commands.handlers.war;
 import java.util.List;
 
 import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.persistence.PersistentDataType;
 import org.unitedlands.UnitedLib;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
+import org.unitedlands.wars.classes.war.WarNpc;
 import org.unitedlands.wars.commands.CmdWar;
 import org.unitedlands.wars.managers.WarManager;
 
@@ -76,11 +74,7 @@ public class CmdWarCreateNpc implements UnitedCommandExecutor {
 
         UnitedLib.getInstance().getMobFactory().setName(newMobId, "Town Guard (" + faction.getColoredName() + ")");
 
-        var pbc = entity.getPersistentDataContainer();
-        pbc.set(new NamespacedKey(UnitedWars.instance(), "npc"), PersistentDataType.BOOLEAN, true);
-        pbc.set(new NamespacedKey(UnitedWars.instance(), "rank"), PersistentDataType.STRING, "soldier");
-        pbc.set(new NamespacedKey(UnitedWars.instance(), "faction"), PersistentDataType.STRING, faction.getUuid().toString());
-        pbc.set(new NamespacedKey(UnitedWars.instance(), "war"), PersistentDataType.STRING, faction.getWar().getUuid().toString());
+        WarNpc.tag(entity, faction, "soldier");
     }
 
 }

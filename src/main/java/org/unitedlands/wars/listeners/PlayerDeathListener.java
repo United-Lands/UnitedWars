@@ -2,10 +2,8 @@ package org.unitedlands.wars.listeners;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -19,7 +17,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.persistence.PersistentDataType;
 import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
@@ -27,6 +24,7 @@ import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
+import org.unitedlands.wars.classes.war.WarNpc;
 import org.unitedlands.wars.classes.war.WarScoreType;
 import org.unitedlands.wars.events.WarLivesUpdateEvent;
 import org.unitedlands.wars.events.WarScoreEvent;
@@ -103,36 +101,13 @@ public class PlayerDeathListener implements Listener {
 
                 // If the killer is an NPC, see if it shares its war with the victim. If so,
                 // populate the killer data, otherwise cancel.
-                var pdc = killer.getPersistentDataContainer();
-                // Regular mobs carry no NPC tag, so default to false instead of unboxing null
-                if (!pdc.getOrDefault(new NamespacedKey(UnitedWars.instance(), "npc"), PersistentDataType.BOOLEAN, false)) {
-                    return;
-                }
-
-                var warId = pdc.get(new NamespacedKey(UnitedWars.instance(), "war"), PersistentDataType.STRING);
-                var factionId = pdc.get(new NamespacedKey(UnitedWars.instance(), "faction"), PersistentDataType.STRING);
-                var rank = pdc.get(new NamespacedKey(UnitedWars.instance(), "rank"), PersistentDataType.STRING);
-                if (warId == null || factionId == null || rank == null)
+                var npc = WarNpc.of(killer);
+                if (npc == null || !victimWars.contains(npc.war()))
                     return;
 
-                var npcWar = WarManager.instance().getWar(UUID.fromString(warId));
-                if (npcWar == null)
-                    return;
-
-                for (var victimWar : victimWars) {
-                    if (victimWar.equals(npcWar)) {
-                        sharedWar = victimWar;
-                        break;
-                    }
-                }
-                if (sharedWar == null)
-                    return;
-
-                killerFaction = WarManager.instance().getWarFaction(UUID.fromString(factionId));
-                if (killerFaction == null)
-                    return;
-
-                killerRank = rank;
+                sharedWar = npc.war();
+                killerFaction = npc.faction();
+                killerRank = npc.rank();
                 killerWarLives = 1;
                 isNPCKill = true;
             }
