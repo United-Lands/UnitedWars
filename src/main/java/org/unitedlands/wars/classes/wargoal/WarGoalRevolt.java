@@ -22,6 +22,7 @@ import org.unitedlands.wars.classes.warcondition.WarConditionReachScore;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.classes.warzone.WarZoneRegion;
 import org.unitedlands.wars.events.WarGoalValidationEvent;
+import org.unitedlands.wars.managers.MercenaryManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.utils.RegionZoneSearch;
@@ -232,7 +233,7 @@ public class WarGoalRevolt extends WarGoal {
 
         faction.addSettlement(settlement);
         WarManager.instance().getDatabaseManager().getWarFactionService().save(faction);
-        WarManager.instance().removeConflictingMercenaries(war);
+        MercenaryManager.instance().removeConflictingMercenaries(war);
 
         if (settlement.hasCountry()) {
             var country = settlement.getCountry();

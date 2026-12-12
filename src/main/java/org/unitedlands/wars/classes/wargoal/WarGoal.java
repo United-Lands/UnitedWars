@@ -24,6 +24,7 @@ import org.unitedlands.wars.classes.warzone.WarZoneSettlement;
 import org.unitedlands.wars.classes.warzone.WarZoneWarcamp;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.events.WarInviteEvent;
+import org.unitedlands.wars.managers.MercenaryManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.utils.RegionZoneSearch;
@@ -59,7 +60,7 @@ public abstract class WarGoal {
             return;
 
         WarManager.instance().getDatabaseManager().getWarFactionService().save(faction);
-        WarManager.instance().removeConflictingMercenaries(faction.getWar());
+        MercenaryManager.instance().removeConflictingMercenaries(faction.getWar());
         faction.getWar().refreshOnlinePlayerFactions();
     }
 

@@ -8,6 +8,7 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.managers.MercenaryManager;
 import org.unitedlands.wars.managers.WarManager;
 
 @UnitedSubCommand(
@@ -60,7 +61,7 @@ public class CmdWarAdminMercenaryRemove implements UnitedCommandExecutor {
             return;
         }
 
-        WarManager.instance().removeMercenary(faction, citizen);
+        MercenaryManager.instance().removeMercenary(faction, citizen);
 
         United.messenger().send(sender, "admin.mercenary.remove.success", citizen.getName(), faction.getCleanName());
     }

@@ -13,6 +13,7 @@ import org.unitedlands.unitedlands.classes.Confirmation;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.WarFaction;
+import org.unitedlands.wars.managers.MercenaryManager;
 import org.unitedlands.wars.managers.WarManager;
 
 @UnitedSubCommand(
@@ -67,7 +68,7 @@ public class CmdWarMercenaryAdd implements UnitedCommandExecutor {
             return;
         }
 
-        var error = WarManager.instance().validateMercenary(faction, targetCitizen, targetPlayer);
+        var error = MercenaryManager.instance().validateMercenary(faction, targetCitizen, targetPlayer);
         if (error != null) {
             United.messenger().send(sender, "player.mercenary.add." + error);
             return;
@@ -79,7 +80,7 @@ public class CmdWarMercenaryAdd implements UnitedCommandExecutor {
         new Confirmation("mercenary-invite")
                 .setValidator(() -> revalidate(faction, targetCitizen, targetPlayer, leaderId))
                 .setRunnable(() -> {
-                    WarManager.instance().addMercenary(faction, targetCitizen);
+                    MercenaryManager.instance().addMercenary(faction, targetCitizen);
 
                     United.messenger().send(targetPlayer, "player.mercenary.add.joined", faction.getCleanName(), faction.getWar().getCleanTitle());
                     var leader = Bukkit.getPlayer(leaderId);
@@ -100,7 +101,7 @@ public class CmdWarMercenaryAdd implements UnitedCommandExecutor {
             return false;
         }
 
-        var error = WarManager.instance().validateMercenary(faction, targetCitizen, targetPlayer);
+        var error = MercenaryManager.instance().validateMercenary(faction, targetCitizen, targetPlayer);
         if (error != null) {
             United.messenger().send(targetPlayer, "player.mercenary.add.invite-invalid");
             if (leader != null)

@@ -9,6 +9,7 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.managers.MercenaryManager;
 import org.unitedlands.wars.managers.WarManager;
 
 @UnitedSubCommand(
@@ -56,13 +57,13 @@ public class CmdWarAdminMercenaryAdd implements UnitedCommandExecutor {
             return;
         }
 
-        var error = WarManager.instance().validateMercenary(faction, citizen, player);
+        var error = MercenaryManager.instance().validateMercenary(faction, citizen, player);
         if (error != null) {
             United.messenger().send(sender, "admin.mercenary.add." + error);
             return;
         }
 
-        WarManager.instance().addMercenary(faction, citizen);
+        MercenaryManager.instance().addMercenary(faction, citizen);
 
         United.messenger().send(sender, "admin.mercenary.add.success", player.getName(), faction.getCleanName());
     }

@@ -487,22 +487,6 @@ public class WarManager {
         return false;
     }
 
-    public String validateMercenary(WarFaction faction, Citizen citizen, Player player) {
-        if (getWarFaction(faction.getUuid()) == null)
-            return "faction-gone";
-        if (faction.getMercenaries().contains(citizen))
-            return "already-mercenary";
-        if (faction.getMercenaryCount() >= faction.getMaxMercenaries())
-            return "limit-reached";
-        if (citizen.hasSettlement() && faction.getWar().isParticipant(citizen.getSettlement()))
-            return "participant";
-        if (!getPlayerWars(player).isEmpty())
-            return "player-in-war";
-        if (!MilitaryRankManager.instance().hasMilitaryRank(citizen))
-            return "no-military-rank";
-        return null;
-    }
-
     public WarGoal.ValidationResult validateInvite(WarFaction faction, GeopolObject receiver) {
         var war = faction.getWar();
         if (getWarFaction(faction.getUuid()) == null || war == null || Boolean.TRUE.equals(war.hasEnded()))
@@ -514,62 +498,10 @@ public class WarManager {
         if (war.isDirectParticipant(receiver))
             return new WarGoal.ValidationResult(false, United.messenger().get("errors.invite.already-participant", receiver.getCleanName()));
 
-        if (hasMercenariesInWar(war, receiver))
+        if (MercenaryManager.instance().hasMercenariesInWar(war, receiver))
             return new WarGoal.ValidationResult(false, United.messenger().get("errors.invite.has-mercenaries", receiver.getCleanName()));
 
         return war.getWarGoal().validateInvite(faction, receiver);
-    }
-
-    private boolean hasMercenariesInWar(War war, GeopolObject receiver) {
-        for (var warFaction : war.getWarFactions()) {
-            for (var mercenary : warFaction.getMercenaries()) {
-                var settlement = mercenary.getSettlement();
-                if (settlement == null)
-                    continue;
-                if (receiver.equals(settlement) || receiver.equals(settlement.getCountry()))
-                    return true;
-            }
-        }
-        return false;
-    }
-
-    public void addMercenary(WarFaction faction, Citizen citizen) {
-        faction.addMercenary(citizen);
-        databaseManager.getWarFactionService().save(faction);
-        faction.getWar().refreshOnlinePlayerFactions();
-    }
-
-    public void removeMercenary(WarFaction faction, Citizen citizen) {
-        faction.removeMercenary(citizen);
-        databaseManager.getWarFactionService().save(faction);
-
-        var player = Bukkit.getPlayer(citizen.getUuid());
-        if (player == null)
-            return;
-
-        var war = faction.getWar();
-        if (faction.equals(war.getPlayerFaction(player))) {
-            war.removePlayer(player);
-            WarMetaDataManager.instance().removeFactionPermission(player, faction);
-        }
-        war.refreshOnlinePlayerFactions();
-    }
-
-    public void removeConflictingMercenaries(War war) {
-        for (var faction : war.getWarFactions()) {
-            for (var mercenary : new ArrayList<>(faction.getMercenaries())) {
-                if (!mercenary.hasSettlement() || !war.isParticipant(mercenary.getSettlement()))
-                    continue;
-
-                removeMercenary(faction, mercenary);
-                United.logger().info("Removed mercenary " + mercenary.getName() + " from faction " + faction.getName()
-                        + " because their settlement or country joined the war " + war.getTitle(), "UnitedWars");
-
-                var player = Bukkit.getPlayer(mercenary.getUuid());
-                if (player != null)
-                    United.messenger().send(player, "player.mercenary.remove.home-joined", faction.getCleanName(), war.getCleanTitle());
-            }
-        }
     }
 
     public List<String> getWarGoalIds() {
