@@ -119,7 +119,7 @@ public class EliminatedPlayerCombatListener implements Listener {
         return !hasLives(player, npc.war());
     }
 
-    private void sendBlockedMessage(Player attacker, String messageKey, String... args) {
+    private void sendBlockedMessage(Player attacker, String messageKey, Object... args) {
         var now = System.currentTimeMillis();
         var lastMessage = lastMessageTimes.get(attacker.getUniqueId());
         if (lastMessage != null && now - lastMessage < MESSAGE_COOLDOWN_MILLIS)

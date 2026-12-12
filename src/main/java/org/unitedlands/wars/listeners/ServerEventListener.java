@@ -6,6 +6,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerEditBookEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -111,12 +112,24 @@ public class ServerEventListener implements Listener {
         });
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPrepareCraft(PrepareItemCraftEvent event) {
+        for (var ingredient : event.getInventory().getMatrix()) {
+            if (ingredient != null && WarBookUtils.isWarBook(ingredient)) {
+                event.getInventory().setResult(null);
+                return;
+            }
+        }
+    }
+
     // Workaround for book signing
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onBookEdit(PlayerEditBookEvent event) {
 
-        var item = event.getPlayer().getInventory().getItemInMainHand();
-        if (!item.getType().equals(Material.WRITABLE_BOOK))
+        var inventory = event.getPlayer().getInventory();
+        var slot = event.getSlot();
+        var item = slot == -1 ? inventory.getItemInOffHand() : inventory.getItem(slot);
+        if (item == null || !item.getType().equals(Material.WRITABLE_BOOK))
             return;
 
         if (!WarBookUtils.isWarBook(item))
@@ -135,7 +148,13 @@ public class ServerEventListener implements Listener {
             // Swap the book a tick later, otherwise Minecraft will overwrite
             // the slot with the old book.
             Bukkit.getScheduler().runTaskLater(UnitedWars.instance(), () -> {
-                event.getPlayer().getInventory().setItemInMainHand(signedBook);
+                var current = slot == -1 ? inventory.getItemInOffHand() : inventory.getItem(slot);
+                if (current == null || !current.getType().equals(Material.WRITABLE_BOOK) || !WarBookUtils.isWarBook(current))
+                    return;
+                if (slot == -1)
+                    inventory.setItemInOffHand(signedBook);
+                else
+                    inventory.setItem(slot, signedBook);
             }, 1);
 
         } else {
