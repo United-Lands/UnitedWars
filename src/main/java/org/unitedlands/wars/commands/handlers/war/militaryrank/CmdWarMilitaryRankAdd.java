@@ -8,7 +8,6 @@ import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.classes.Citizen;
-import org.unitedlands.unitedlands.managers.PermissionManager;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.WarManager;
@@ -17,7 +16,7 @@ import org.unitedlands.wars.managers.WarMetaDataManager;
 @UnitedSubCommand(
     parent = CmdWarMilitaryRank.class,
     name = "add",
-    description = "Assigns a military rank to a citizen of your country",
+    description = "Assigns a military rank to a member of your country or settlement",
     usage = "/war militaryrank add <player> <rank>",
     playerOnly = true,
     catchAll = true
@@ -29,10 +28,10 @@ public class CmdWarMilitaryRankAdd implements UnitedCommandExecutor {
         if (!(sender instanceof Player player))
             return null;
         var citizen = UnitedLandsDataManager.instance().getCitizen(player);
-        if (citizen == null || citizen.getCountry() == null)
+        if (citizen == null || !citizen.hasSettlement())
             return null;
         return switch (args.length) {
-            case 1 -> citizen.getCountry().getCitizens().stream().map(Citizen::getName).toList();
+            case 1 -> WarManager.instance().getMilitaryRankScopeMembers(citizen).stream().map(Citizen::getName).toList();
             case 2 -> WarManager.instance().getAssignableMilitaryRanks();
             default -> null;
         };
@@ -54,13 +53,12 @@ public class CmdWarMilitaryRankAdd implements UnitedCommandExecutor {
             return;
         }
 
-        var country = citizen.getCountry();
-        if (country == null) {
-            United.messenger().send(sender, "player.military-rank.not-in-country");
+        if (!citizen.hasSettlement()) {
+            United.messenger().send(sender, "player.military-rank.not-in-settlement");
             return;
         }
 
-        if (!PermissionManager.instance().hasRankPermission(CmdWarMilitaryRank.PERMISSION, citizen)) {
+        if (!CmdWarMilitaryRank.canManageMilitaryRanks(citizen)) {
             United.messenger().send(sender, "player.military-rank.no-permission");
             return;
         }
@@ -76,8 +74,9 @@ public class CmdWarMilitaryRankAdd implements UnitedCommandExecutor {
             return;
         }
 
-        if (!country.equals(targetCitizen.getCountry())) {
-            United.messenger().send(sender, "player.military-rank.target-not-in-country", targetCitizen.getName());
+        if (!WarManager.instance().shareMilitaryRankScope(citizen, targetCitizen)) {
+            var scope = citizen.hasCountry() ? citizen.getCountry().getCleanName() : citizen.getSettlement().getCleanName();
+            United.messenger().send(sender, "player.military-rank.target-not-member", targetCitizen.getName(), scope);
             return;
         }
 

@@ -230,8 +230,16 @@ public class WarMetaDataManager {
         if (!citizen.hasMetadata(MILITARY_RANK_KEY) && !citizen.hasMetadata(MILITARY_RANK_SCOPE_KEY))
             return;
         var rank = getMilitaryRank(citizen);
-        if (rank == null || !WarManager.instance().isAssignableMilitaryRank(rank))
-            removeMilitaryRank(citizen);
+        if (rank != null && WarManager.instance().isAssignableMilitaryRank(rank))
+            return;
+
+        var rankMeta = citizen.getMetadata(MILITARY_RANK_KEY);
+        var storedRank = rankMeta != null && rankMeta.getValue() != null ? rankMeta.getValue().toString() : null;
+        removeMilitaryRank(citizen);
+
+        var player = citizen.getPlayer();
+        if (storedRank != null && player != null && player.isOnline())
+            United.messenger().send(player, "player.military-rank.lost", storedRank);
     }
 
     public void validateMilitaryRankMetaData(Settlement settlement) {

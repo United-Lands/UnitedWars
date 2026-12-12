@@ -52,7 +52,7 @@ admin:
   military-rank:
     unknown-rank: "<error>Unknown military rank: {1}</error>"
     already-owned: "<error>{1} already has the military rank {2}.</error>"
-    unique-taken: "<error>The military rank {1} is unique and already held by {2} in this country.</error>"
+    unique-taken: "<error>The military rank {1} is unique and already held by {2} in this country or settlement.</error>"
     add-success: "<success>Assigned military rank {1} to {2}.</success>"
     no-rank: "<error>{1} doesn't have a military rank.</error>"
     remove-success: "<success>Removed military rank {1} from {2}.</success>"
@@ -60,6 +60,7 @@ admin:
     no-settlement: "<error>{1} is not a citizen of a settlement. Military ranks require a settlement.</error>"
   npc:
     war-not-active: "<error>NPCs can only be created for active wars.</error>"
+    unknown-rank: "<error>Unknown military rank for NPC: {1}. Specify a configured rank.</error>"
   war-lives:
     not-participant: "<error>{1} is not taking part in {2}.</error>"
     invalid-value: "<error>Invalid number of war lives: {1}. Use a whole number of 0 or more.</error>"
@@ -68,9 +69,9 @@ admin:
 
 player:
   military-rank:
-    not-in-country: "<error>You are not part of a country.</error>"
-    no-permission: "<error>You don't have permission to manage military ranks in your country.</error>"
-    target-not-in-country: "<error>{1} is not a citizen of your country.</error>"
+    not-in-settlement: "<error>You are not part of a settlement.</error>"
+    no-permission: "<error>You don't have permission to manage military ranks.</error>"
+    target-not-member: "<error>{1} is not a member of {2}.</error>"
     unknown-rank: "<error>Unknown military rank: {1}</error>"
     already-owned: "<error>{1} already has the military rank {2}.</error>"
     unique-taken: "<error>The military rank {1} can only be held by one citizen and is already held by {2}.</error>"

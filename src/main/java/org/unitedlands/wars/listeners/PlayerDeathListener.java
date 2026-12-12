@@ -63,7 +63,7 @@ public class PlayerDeathListener implements Listener {
         War sharedWar = null;
 
         boolean isNPCKill = false;
-        String killerRank = "default";
+        String killerRank = WarManager.DEFAULT_MILITARY_RANK;
         WarFaction killerFaction = null;
         Integer killerWarLives = 0;
 
@@ -126,7 +126,7 @@ public class PlayerDeathListener implements Listener {
         String victimMilitaryRank = WarManager.instance().getCitizenMilitaryRank(victimCitizen);
 
         // Skip if the killer is a civilian
-        if (victimMilitaryRank.equals("default") || killerRank.equals("default")) {
+        if (victimMilitaryRank.equals(WarManager.DEFAULT_MILITARY_RANK) || killerRank.equals(WarManager.DEFAULT_MILITARY_RANK)) {
             return;
         }
 
@@ -143,36 +143,33 @@ public class PlayerDeathListener implements Listener {
             PlayerWarStatsManager.instance().updatePlayerStats(Map.of(WarStatType.PLAYER_DEATH, 1), victim);
         }
 
-        var killReward = calculateKillReward(killerRank, victimMilitaryRank);
-        if (killReward == null)
-            return;
-
-        Double leaderBonusMultiplier = UnitedWarsConfig.get().scoreSettings().pvpKills().leaderKillMultiplier();
-
         // If either player is out of lives, continue
         var victimWarLives = WarMetaDataManager.instance().getWarLives(victim, sharedWar);
 
         if (victimWarLives <= 0 || killerWarLives <= 0)
             return;
 
-        // Adjust score based on ranks and bonuses
+        var killReward = calculateKillReward(killerRank, victimMilitaryRank);
+        if (killReward != null) {
 
-        WarScoreType scoreType;
-        int adjustedReward = killReward;
+            Double leaderBonusMultiplier = UnitedWarsConfig.get().scoreSettings().pvpKills().leaderKillMultiplier();
 
-        if (isNPCKill) {
-            scoreType = WarScoreType.NPC_KILLED_PLAYER;
-        } else {
-            scoreType = WarScoreType.PVP_KILL;
-            if (isVictimLeader) {
-                scoreType = WarScoreType.PVP_KILL_LEADER;
-                adjustedReward = (int) Math.round((double) adjustedReward * leaderBonusMultiplier);
+            WarScoreType scoreType;
+            int adjustedReward = killReward;
+
+            if (isNPCKill) {
+                scoreType = WarScoreType.NPC_KILLED_PLAYER;
+            } else {
+                scoreType = WarScoreType.PVP_KILL;
+                if (isVictimLeader) {
+                    scoreType = WarScoreType.PVP_KILL_LEADER;
+                    adjustedReward = (int) Math.round((double) adjustedReward * leaderBonusMultiplier);
+                }
             }
-        }
 
-        // Call the score event for the killer
-        WarScoreEvent scoreEvent = new WarScoreEvent(sharedWar, killingPlayer, killerFaction, scoreType, adjustedReward);
-        scoreEvent.callEvent();
+            WarScoreEvent scoreEvent = new WarScoreEvent(sharedWar, killingPlayer, killerFaction, scoreType, adjustedReward);
+            scoreEvent.callEvent();
+        }
 
         // Deduct war lives for the victim
         var newVictimLives = Math.max(0, victimWarLives - 1);

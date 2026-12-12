@@ -19,12 +19,14 @@ import org.unitedlands.wars.managers.WarManager;
     parent = CmdWar.class, 
     name = "createnpc", 
     description = "Creates an npc for a war", 
-    usage = "/war createnpc <war> <faction>", 
+    usage = "/war createnpc <war> <faction> [rank]", 
     catchAll = true, 
     playerOnly = true,
     permission = "united.wars.admin"
 )
 public class CmdWarCreateNpc implements UnitedCommandExecutor {
+
+    private static final String DEFAULT_NPC_RANK = "soldier";
 
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
@@ -37,13 +39,15 @@ public class CmdWarCreateNpc implements UnitedCommandExecutor {
             if (war != null)
                 return war.getWarFactions().stream().map(WarFaction::getName).toList();
         }
+        if (args.length == 3)
+            return WarManager.instance().getAssignableMilitaryRanks();
         return null;
     }
 
     @Override
     public void handleCommand(CommandSender sender, String[] args) {
 
-        if (args.length != 2) {
+        if (args.length < 2 || args.length > 3) {
             sendUsage(sender);
             return;
         }
@@ -65,6 +69,12 @@ public class CmdWarCreateNpc implements UnitedCommandExecutor {
             return;
         }
 
+        var rank = args.length == 3 ? args[2] : DEFAULT_NPC_RANK;
+        if (!WarManager.instance().isAssignableMilitaryRank(rank)) {
+            United.messenger().send(sender, "admin.npc.unknown-rank", rank);
+            return;
+        }
+
         var newMobId = UnitedLib.getInstance().getMobFactory().createMobAtLocation("TownGuard", player.getLocation(), 1, faction.getUuid().toString());
         var entity = newMobId != null ? Bukkit.getServer().getEntity(newMobId) : null;
         if (entity == null) {
@@ -74,7 +84,7 @@ public class CmdWarCreateNpc implements UnitedCommandExecutor {
 
         UnitedLib.getInstance().getMobFactory().setName(newMobId, "Town Guard (" + faction.getColoredName() + ")");
 
-        WarNpc.tag(entity, faction, "soldier");
+        WarNpc.tag(entity, faction, rank);
     }
 
 }

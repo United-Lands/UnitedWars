@@ -560,14 +560,27 @@ public class WarManager {
         return !rank.equals(DEFAULT_MILITARY_RANK) && UnitedWarsConfig.get().militaryRanks().has(rank);
     }
 
+    public Set<Citizen> getMilitaryRankScopeMembers(Citizen citizen) {
+        var country = citizen.getCountry();
+        if (country != null)
+            return country.getCitizens();
+        var settlement = citizen.getSettlement();
+        return settlement != null ? settlement.getCitizens() : Set.of();
+    }
+
+    public boolean shareMilitaryRankScope(Citizen citizen, Citizen other) {
+        var country = citizen.getCountry();
+        if (country != null)
+            return country.equals(other.getCountry());
+        var settlement = citizen.getSettlement();
+        return settlement != null && settlement.equals(other.getSettlement());
+    }
+
     public Citizen getUniqueMilitaryRankHolder(Citizen target, String rank) {
         var rankSettings = UnitedWarsConfig.get().militaryRanks().get(rank);
         if (rankSettings == null || !rankSettings.unique())
             return null;
-        var country = target.getCountry();
-        if (country == null)
-            return null;
-        for (var citizen : country.getCitizens()) {
+        for (var citizen : getMilitaryRankScopeMembers(target)) {
             if (!citizen.equals(target) && getCitizenMilitaryRank(citizen).equals(rank))
                 return citizen;
         }
