@@ -8,8 +8,8 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.WarManager;
-import org.unitedlands.wars.managers.WarMetaDataManager;
 
 @UnitedSubCommand(
     parent = CmdWarAdminMilitaryRank.class,
@@ -46,13 +46,13 @@ public class CmdWarAdminMilitaryRankRemove implements UnitedCommandExecutor {
             return;
         }
 
-        var rank = WarManager.instance().getCitizenMilitaryRank(targetCitizen);
-        if (rank.equals(WarManager.DEFAULT_MILITARY_RANK)) {
+        var rank = MilitaryRankManager.instance().getMilitaryRank(targetCitizen);
+        if (rank.equals(MilitaryRankManager.DEFAULT_RANK)) {
             United.messenger().send(sender, "admin.military-rank.no-rank", targetCitizen.getName());
             return;
         }
 
-        WarMetaDataManager.instance().removeMilitaryRank(targetCitizen);
+        MilitaryRankManager.instance().removeMilitaryRank(targetCitizen);
 
         United.messenger().send(sender, "admin.military-rank.remove-success", rank, targetCitizen.getName());
 

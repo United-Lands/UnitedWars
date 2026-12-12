@@ -7,6 +7,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.war.WarNpc;
 import org.unitedlands.wars.classes.war.WarScoreType;
@@ -46,8 +47,8 @@ public class NpcDeathListener implements Listener {
         if (killerCitizen == null)
             return;
 
-        var killerRank = WarManager.instance().getCitizenMilitaryRank(killerCitizen);
-        if (killerRank.equals(WarManager.DEFAULT_MILITARY_RANK))
+        var killerRank = MilitaryRankManager.instance().getMilitaryRank(killerCitizen);
+        if (killerRank.equals(MilitaryRankManager.DEFAULT_RANK))
             return;
 
         if (WarMetaDataManager.instance().getWarLives(killer, war) <= 0)

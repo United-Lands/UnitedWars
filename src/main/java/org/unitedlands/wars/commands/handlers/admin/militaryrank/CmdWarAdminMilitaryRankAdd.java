@@ -8,8 +8,8 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.WarManager;
-import org.unitedlands.wars.managers.WarMetaDataManager;
 
 @UnitedSubCommand(
     parent = CmdWarAdminMilitaryRank.class,
@@ -24,7 +24,7 @@ public class CmdWarAdminMilitaryRankAdd implements UnitedCommandExecutor {
     public List<String> handleTab(CommandSender sender, String[] args) {
         return switch (args.length) {
             case 1 -> UnitedLandsDataManager.instance().getCitizenNames();
-            case 2 -> WarManager.instance().getAssignableMilitaryRanks();
+            case 2 -> MilitaryRankManager.instance().getAssignableRanks();
             default -> null;
         };
     }
@@ -54,23 +54,23 @@ public class CmdWarAdminMilitaryRankAdd implements UnitedCommandExecutor {
         }
 
         var rank = args[1];
-        if (!WarManager.instance().isAssignableMilitaryRank(rank)) {
+        if (!MilitaryRankManager.instance().isAssignableRank(rank)) {
             United.messenger().send(sender, "admin.military-rank.unknown-rank", rank);
             return;
         }
 
-        if (WarManager.instance().getCitizenMilitaryRank(targetCitizen).equals(rank)) {
+        if (MilitaryRankManager.instance().getMilitaryRank(targetCitizen).equals(rank)) {
             United.messenger().send(sender, "admin.military-rank.already-owned", targetCitizen.getName(), rank);
             return;
         }
 
-        var uniqueHolder = WarManager.instance().getUniqueMilitaryRankHolder(targetCitizen, rank);
+        var uniqueHolder = MilitaryRankManager.instance().getUniqueRankHolder(targetCitizen, rank);
         if (uniqueHolder != null) {
             United.messenger().send(sender, "admin.military-rank.unique-taken", rank, uniqueHolder.getName());
             return;
         }
 
-        WarMetaDataManager.instance().setMilitaryRank(targetCitizen, rank);
+        MilitaryRankManager.instance().setMilitaryRank(targetCitizen, rank);
 
         United.messenger().send(sender, "admin.military-rank.add-success", rank, targetCitizen.getName());
 

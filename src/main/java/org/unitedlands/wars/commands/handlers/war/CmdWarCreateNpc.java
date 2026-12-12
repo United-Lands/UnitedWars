@@ -9,6 +9,7 @@ import org.unitedlands.UnitedLib;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.classes.war.WarNpc;
@@ -40,7 +41,7 @@ public class CmdWarCreateNpc implements UnitedCommandExecutor {
                 return war.getWarFactions().stream().map(WarFaction::getName).toList();
         }
         if (args.length == 3)
-            return WarManager.instance().getAssignableMilitaryRanks();
+            return MilitaryRankManager.instance().getAssignableRanks();
         return null;
     }
 
@@ -70,7 +71,7 @@ public class CmdWarCreateNpc implements UnitedCommandExecutor {
         }
 
         var rank = args.length == 3 ? args[2] : DEFAULT_NPC_RANK;
-        if (!WarManager.instance().isAssignableMilitaryRank(rank)) {
+        if (!MilitaryRankManager.instance().isAssignableRank(rank)) {
             United.messenger().send(sender, "admin.npc.unknown-rank", rank);
             return;
         }

@@ -10,8 +10,8 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.WarManager;
-import org.unitedlands.wars.managers.WarMetaDataManager;
 
 @UnitedSubCommand(
     parent = CmdWarMilitaryRank.class,
@@ -31,8 +31,8 @@ public class CmdWarMilitaryRankAdd implements UnitedCommandExecutor {
         if (citizen == null || !citizen.hasSettlement())
             return null;
         return switch (args.length) {
-            case 1 -> WarManager.instance().getMilitaryRankScopeMembers(citizen).stream().map(Citizen::getName).toList();
-            case 2 -> WarManager.instance().getAssignableMilitaryRanks();
+            case 1 -> MilitaryRankManager.instance().getScopeMembers(citizen).stream().map(Citizen::getName).toList();
+            case 2 -> MilitaryRankManager.instance().getAssignableRanks();
             default -> null;
         };
     }
@@ -74,30 +74,30 @@ public class CmdWarMilitaryRankAdd implements UnitedCommandExecutor {
             return;
         }
 
-        if (!WarManager.instance().shareMilitaryRankScope(citizen, targetCitizen)) {
+        if (!MilitaryRankManager.instance().shareScope(citizen, targetCitizen)) {
             var scope = citizen.hasCountry() ? citizen.getCountry().getCleanName() : citizen.getSettlement().getCleanName();
             United.messenger().send(sender, "player.military-rank.target-not-member", targetCitizen.getName(), scope);
             return;
         }
 
         var rank = args[1];
-        if (!WarManager.instance().isAssignableMilitaryRank(rank)) {
+        if (!MilitaryRankManager.instance().isAssignableRank(rank)) {
             United.messenger().send(sender, "player.military-rank.unknown-rank", rank);
             return;
         }
 
-        if (WarManager.instance().getCitizenMilitaryRank(targetCitizen).equals(rank)) {
+        if (MilitaryRankManager.instance().getMilitaryRank(targetCitizen).equals(rank)) {
             United.messenger().send(sender, "player.military-rank.already-owned", targetCitizen.getName(), rank);
             return;
         }
 
-        var uniqueHolder = WarManager.instance().getUniqueMilitaryRankHolder(targetCitizen, rank);
+        var uniqueHolder = MilitaryRankManager.instance().getUniqueRankHolder(targetCitizen, rank);
         if (uniqueHolder != null) {
             United.messenger().send(sender, "player.military-rank.unique-taken", rank, uniqueHolder.getName());
             return;
         }
 
-        WarMetaDataManager.instance().setMilitaryRank(targetCitizen, rank);
+        MilitaryRankManager.instance().setMilitaryRank(targetCitizen, rank);
 
         United.messenger().send(sender, "player.military-rank.add-success", rank, targetCitizen.getName());
 

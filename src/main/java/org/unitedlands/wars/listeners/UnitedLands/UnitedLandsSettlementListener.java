@@ -15,9 +15,9 @@ import org.unitedlands.unitedlands.classes.events.settlement.SettlementKeepInven
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementRemovedEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementUpdatedEvent;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.managers.WarManager;
-import org.unitedlands.wars.managers.WarMetaDataManager;
 
 @UnitedListener
 public class UnitedLandsSettlementListener implements Listener {
@@ -31,7 +31,7 @@ public class UnitedLandsSettlementListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onSettlementUpdated(SettlementUpdatedEvent event) {
-        WarMetaDataManager.instance().validateMilitaryRankMetaData(event.getSettlement());
+        MilitaryRankManager.instance().validateMilitaryRanks(event.getSettlement());
     }
 
     @EventHandler

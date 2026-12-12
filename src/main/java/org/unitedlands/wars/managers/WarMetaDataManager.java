@@ -9,10 +9,8 @@ import java.util.UUID;
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.GeopolObject;
-import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.classes.metadata.IntegerMetaDataField;
 import org.unitedlands.unitedlands.classes.metadata.LongMetaDataField;
-import org.unitedlands.unitedlands.classes.metadata.StringMetaDataField;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
@@ -25,8 +23,6 @@ public class WarMetaDataManager {
 
     private final String WAR_LIVES_KEY = "unitedwar_war_lives_";
     private static final int DEFAULT_WAR_LIVES = 5;
-    private final String MILITARY_RANK_KEY = "unitedwars_military_rank";
-    private final String MILITARY_RANK_SCOPE_KEY = "unitedwars_military_rank_scope";
     private final String WAR_IMMUNITY_KEY = "unitedwars_war_immunity";
 
     public static WarMetaDataManager instance() {
@@ -190,76 +186,6 @@ public class WarMetaDataManager {
 
     private String getWarLivesMetaKey(UUID warId) {
         return WAR_LIVES_KEY + warId;
-    }
-
-    public String getMilitaryRank(Citizen citizen) {
-        var rankMeta = citizen.getMetadata(MILITARY_RANK_KEY);
-        if (rankMeta == null || rankMeta.getValue() == null)
-            return null;
-        if (!citizen.hasSettlement())
-            return null;
-        if (!getMilitaryRankScopeId(citizen).equals(getScopeId(citizen)))
-            return null;
-        return rankMeta.getValue().toString();
-    }
-
-    public void setMilitaryRank(Citizen citizen, String rank) {
-        citizen.addMetadata(new StringMetaDataField(MILITARY_RANK_KEY, rank, "Military Rank", true));
-        citizen.addMetadata(new StringMetaDataField(MILITARY_RANK_SCOPE_KEY, getScopeId(citizen), "Military Rank Scope", false));
-        citizen.save();
-    }
-
-    public void removeMilitaryRank(Citizen citizen) {
-        if (!citizen.hasMetadata(MILITARY_RANK_KEY) && !citizen.hasMetadata(MILITARY_RANK_SCOPE_KEY))
-            return;
-        citizen.removeMetadata(MILITARY_RANK_KEY);
-        citizen.removeMetadata(MILITARY_RANK_SCOPE_KEY);
-        citizen.save();
-    }
-
-    public void validateMilitaryRankMetaData(Player player) {
-        var citizen = UnitedLandsDataManager.instance().getCitizen(player);
-        if (citizen == null) {
-            United.logger().error("Couldn't find citizen data for " + player.getName(), "UnitedWars");
-            return;
-        }
-        validateMilitaryRankMetaData(citizen);
-    }
-
-    public void validateMilitaryRankMetaData(Citizen citizen) {
-        if (!citizen.hasMetadata(MILITARY_RANK_KEY) && !citizen.hasMetadata(MILITARY_RANK_SCOPE_KEY))
-            return;
-        var rank = getMilitaryRank(citizen);
-        if (rank != null && WarManager.instance().isAssignableMilitaryRank(rank))
-            return;
-
-        var rankMeta = citizen.getMetadata(MILITARY_RANK_KEY);
-        var storedRank = rankMeta != null && rankMeta.getValue() != null ? rankMeta.getValue().toString() : null;
-        removeMilitaryRank(citizen);
-
-        var player = citizen.getPlayer();
-        if (storedRank != null && player != null && player.isOnline())
-            United.messenger().send(player, "player.military-rank.lost", storedRank);
-    }
-
-    public void validateMilitaryRankMetaData(Settlement settlement) {
-        for (var citizen : new ArrayList<>(settlement.getCitizens()))
-            validateMilitaryRankMetaData(citizen);
-    }
-
-    private String getMilitaryRankScopeId(Citizen citizen) {
-        var scopeMeta = citizen.getMetadata(MILITARY_RANK_SCOPE_KEY);
-        if (scopeMeta == null || scopeMeta.getValue() == null)
-            return "";
-        return scopeMeta.getValue().toString();
-    }
-
-    private String getScopeId(Citizen citizen) {
-        var country = citizen.getCountry();
-        if (country != null)
-            return country.getUuid().toString();
-        var settlement = citizen.getSettlement();
-        return settlement != null ? settlement.getUuid().toString() : "";
     }
 
     // Faction permissions

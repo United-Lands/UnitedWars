@@ -18,6 +18,7 @@ import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.classes.database.Identifiable;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.classes.db.TrackedEntity;
 import org.unitedlands.libs.ormlite.field.DataType;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
@@ -528,7 +529,7 @@ public class War implements Identifiable, TrackedEntity {
         var citizen = UnitedLandsDataManager.instance().getCitizen(player);
         if (citizen == null)
             return null;
-        if (!WarManager.instance().citizenHasMilitaryRank(citizen))
+        if (!MilitaryRankManager.instance().hasMilitaryRank(citizen))
             return null;
         return getFaction(citizen);
     }

@@ -10,8 +10,8 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.WarManager;
-import org.unitedlands.wars.managers.WarMetaDataManager;
 
 @UnitedSubCommand(
     parent = CmdWarMilitaryRank.class,
@@ -31,8 +31,8 @@ public class CmdWarMilitaryRankRemove implements UnitedCommandExecutor {
         if (citizen == null || !citizen.hasSettlement())
             return null;
         if (args.length == 1)
-            return WarManager.instance().getMilitaryRankScopeMembers(citizen).stream()
-                    .filter(c -> !WarManager.instance().getCitizenMilitaryRank(c).equals(WarManager.DEFAULT_MILITARY_RANK))
+            return MilitaryRankManager.instance().getScopeMembers(citizen).stream()
+                    .filter(c -> !MilitaryRankManager.instance().getMilitaryRank(c).equals(MilitaryRankManager.DEFAULT_RANK))
                     .map(Citizen::getName)
                     .toList();
         return null;
@@ -75,19 +75,19 @@ public class CmdWarMilitaryRankRemove implements UnitedCommandExecutor {
             return;
         }
 
-        if (!WarManager.instance().shareMilitaryRankScope(citizen, targetCitizen)) {
+        if (!MilitaryRankManager.instance().shareScope(citizen, targetCitizen)) {
             var scope = citizen.hasCountry() ? citizen.getCountry().getCleanName() : citizen.getSettlement().getCleanName();
             United.messenger().send(sender, "player.military-rank.target-not-member", targetCitizen.getName(), scope);
             return;
         }
 
-        var rank = WarManager.instance().getCitizenMilitaryRank(targetCitizen);
-        if (rank.equals(WarManager.DEFAULT_MILITARY_RANK)) {
+        var rank = MilitaryRankManager.instance().getMilitaryRank(targetCitizen);
+        if (rank.equals(MilitaryRankManager.DEFAULT_RANK)) {
             United.messenger().send(sender, "player.military-rank.no-rank", targetCitizen.getName());
             return;
         }
 
-        WarMetaDataManager.instance().removeMilitaryRank(targetCitizen);
+        MilitaryRankManager.instance().removeMilitaryRank(targetCitizen);
 
         United.messenger().send(sender, "player.military-rank.remove-success", rank, targetCitizen.getName());
 

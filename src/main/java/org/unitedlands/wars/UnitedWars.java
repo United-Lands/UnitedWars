@@ -11,6 +11,7 @@ import org.unitedlands.unitedlands.managers.GeopolAttributeManager;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.integrations.LuckPermsIntegration;
 import org.unitedlands.wars.managers.DatabaseManager;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.SiegeChunkDisplayManager;
 import org.unitedlands.wars.managers.SiegeManager;
@@ -89,6 +90,7 @@ public class UnitedWars extends JavaPlugin {
         new PlayerWarStatsManager(databaseManager);
         new SiegeChunkDisplayManager();
         new WarMetaDataManager();
+        new MilitaryRankManager();
         new WarScheduler();
     }
 

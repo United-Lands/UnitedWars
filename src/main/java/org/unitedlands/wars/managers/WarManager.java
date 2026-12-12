@@ -55,7 +55,6 @@ public class WarManager {
 
     private static WarManager instance;
 
-    public static final String DEFAULT_MILITARY_RANK = "default";
     public static final String DRAW = "DRAW";
     private static final Pattern FACTION_NAME_PATTERN = Pattern.compile("[A-Za-z0-9_]{3,24}");
     private static final Pattern WAR_TITLE_PATTERN = Pattern.compile("[A-Za-z0-9_'\\-]{3,40}");
@@ -432,7 +431,7 @@ public class WarManager {
     public void validateMetaData(Player player) {
         WarMetaDataManager.instance().validateWarLivesMetaData(player);
         WarMetaDataManager.instance().validateFactionPermissions(player);
-        WarMetaDataManager.instance().validateMilitaryRankMetaData(player);
+        MilitaryRankManager.instance().validateMilitaryRank(player);
     }
 
     public boolean updatePlayerLists() {
@@ -499,7 +498,7 @@ public class WarManager {
             return "participant";
         if (!getPlayerWars(player).isEmpty())
             return "player-in-war";
-        if (!citizenHasMilitaryRank(citizen))
+        if (!MilitaryRankManager.instance().hasMilitaryRank(citizen))
             return "no-military-rank";
         return null;
     }
@@ -571,54 +570,6 @@ public class WarManager {
                     United.messenger().send(player, "player.mercenary.remove.home-joined", faction.getCleanName(), war.getCleanTitle());
             }
         }
-    }
-
-    public boolean citizenHasMilitaryRank(Citizen citizen) {
-        return !getCitizenMilitaryRank(citizen).equals(DEFAULT_MILITARY_RANK);
-    }
-
-    public String getCitizenMilitaryRank(Citizen citizen) {
-        var rank = WarMetaDataManager.instance().getMilitaryRank(citizen);
-        if (rank == null || !UnitedWarsConfig.get().militaryRanks().has(rank))
-            return DEFAULT_MILITARY_RANK;
-        return rank;
-    }
-
-    public List<String> getAssignableMilitaryRanks() {
-        return UnitedWarsConfig.get().militaryRanks().keys().stream()
-                .filter(rank -> !rank.equals(DEFAULT_MILITARY_RANK))
-                .collect(Collectors.toList());
-    }
-
-    public boolean isAssignableMilitaryRank(String rank) {
-        return !rank.equals(DEFAULT_MILITARY_RANK) && UnitedWarsConfig.get().militaryRanks().has(rank);
-    }
-
-    public Set<Citizen> getMilitaryRankScopeMembers(Citizen citizen) {
-        var country = citizen.getCountry();
-        if (country != null)
-            return country.getCitizens();
-        var settlement = citizen.getSettlement();
-        return settlement != null ? settlement.getCitizens() : Set.of();
-    }
-
-    public boolean shareMilitaryRankScope(Citizen citizen, Citizen other) {
-        var country = citizen.getCountry();
-        if (country != null)
-            return country.equals(other.getCountry());
-        var settlement = citizen.getSettlement();
-        return settlement != null && settlement.equals(other.getSettlement());
-    }
-
-    public Citizen getUniqueMilitaryRankHolder(Citizen target, String rank) {
-        var rankSettings = UnitedWarsConfig.get().militaryRanks().get(rank);
-        if (rankSettings == null || !rankSettings.unique())
-            return null;
-        for (var citizen : getMilitaryRankScopeMembers(target)) {
-            if (!citizen.equals(target) && getCitizenMilitaryRank(citizen).equals(rank))
-                return citizen;
-        }
-        return null;
     }
 
     public List<String> getWarGoalIds() {

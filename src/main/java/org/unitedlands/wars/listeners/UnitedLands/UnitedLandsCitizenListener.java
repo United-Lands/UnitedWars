@@ -6,16 +6,16 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.classes.events.citizen.CitizenUpdatedEvent;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
-import org.unitedlands.wars.managers.WarMetaDataManager;
 
 @UnitedListener
 public class UnitedLandsCitizenListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onCitizenUpdated(CitizenUpdatedEvent event) {
-        WarMetaDataManager.instance().validateMilitaryRankMetaData(event.getCitizen());
+        MilitaryRankManager.instance().validateMilitaryRank(event.getCitizen());
 
         var warManager = WarManager.instance();
         if (!warManager.anyWarsPending() && !warManager.anyWarsActive())

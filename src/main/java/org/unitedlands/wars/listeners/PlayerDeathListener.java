@@ -20,6 +20,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.war.War;
@@ -63,7 +64,7 @@ public class PlayerDeathListener implements Listener {
         War sharedWar = null;
 
         boolean isNPCKill = false;
-        String killerRank = WarManager.DEFAULT_MILITARY_RANK;
+        String killerRank = MilitaryRankManager.DEFAULT_RANK;
         WarFaction killerFaction = null;
         Integer killerWarLives = 0;
 
@@ -93,7 +94,7 @@ public class PlayerDeathListener implements Listener {
                 var killerCitizen = UnitedLandsDataManager.instance().getCitizen(playerKiller);
                 if (killerCitizen == null)
                     return;
-                killerRank = WarManager.instance().getCitizenMilitaryRank(killerCitizen);
+                killerRank = MilitaryRankManager.instance().getMilitaryRank(killerCitizen);
                 killerFaction = sharedWar.getPlayerFaction(playerKiller);
                 killerWarLives = WarMetaDataManager.instance().getWarLives(playerKiller, sharedWar);
 
@@ -123,10 +124,10 @@ public class PlayerDeathListener implements Listener {
             return;
 
         // Get the victim's and killer's military rank
-        String victimMilitaryRank = WarManager.instance().getCitizenMilitaryRank(victimCitizen);
+        String victimMilitaryRank = MilitaryRankManager.instance().getMilitaryRank(victimCitizen);
 
         // Skip if the killer is a civilian
-        if (victimMilitaryRank.equals(WarManager.DEFAULT_MILITARY_RANK) || killerRank.equals(WarManager.DEFAULT_MILITARY_RANK)) {
+        if (victimMilitaryRank.equals(MilitaryRankManager.DEFAULT_RANK) || killerRank.equals(MilitaryRankManager.DEFAULT_RANK)) {
             return;
         }
 
