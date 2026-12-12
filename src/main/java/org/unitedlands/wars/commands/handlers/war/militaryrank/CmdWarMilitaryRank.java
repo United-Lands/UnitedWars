@@ -4,8 +4,10 @@ import org.bukkit.command.CommandSender;
 import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.classes.Citizen;
+import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.managers.PermissionManager;
 import org.unitedlands.wars.commands.CmdWar;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 
 @UnitedSubCommand(
     parent          = CmdWar.class,
@@ -18,7 +20,10 @@ public class CmdWarMilitaryRank implements UnitedCommandExecutor {
     public static final String SETTLEMENT_PERMISSION = "settlement.manage.military-ranks";
 
     public static boolean canManageMilitaryRanks(Citizen citizen) {
-        var permission = citizen.getCountry() != null ? COUNTRY_PERMISSION : SETTLEMENT_PERMISSION;
+        var authority = MilitaryRankManager.instance().getAuthority(citizen);
+        if (authority == null)
+            return false;
+        var permission = authority instanceof Country ? COUNTRY_PERMISSION : SETTLEMENT_PERMISSION;
         return PermissionManager.instance().hasRankPermission(permission, citizen);
     }
 

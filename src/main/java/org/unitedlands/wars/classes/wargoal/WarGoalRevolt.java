@@ -23,6 +23,7 @@ import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.classes.warzone.WarZoneRegion;
 import org.unitedlands.wars.events.WarGoalValidationEvent;
 import org.unitedlands.wars.managers.MercenaryManager;
+import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarValidator;
 import org.unitedlands.wars.managers.WarMetaDataManager;
@@ -181,6 +182,9 @@ public class WarGoalRevolt extends WarGoal {
             return;
         }
         var rebelFaction = attackerFactions.getFirst();
+
+        for (var settlement : rebelFaction.getSettlements())
+            MilitaryRankManager.instance().revokeMilitaryRanks(settlement);
 
         // TODO Cooldowns
         if (war.getWinningFaction() == null || !war.getWinningFaction().equals(rebelFaction))

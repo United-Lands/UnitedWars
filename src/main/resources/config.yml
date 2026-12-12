@@ -114,6 +114,7 @@ war-goal-settings:
 
 # Military ranks are stored per citizen and assigned via "/war militaryrank" or "/uwa militaryrank".
 # Each citizen can hold one rank. Ranks are managed per country, or per settlement for settlements without a country.
+# Settlements revolting against their country manage their own ranks for the duration of the revolt and lose them when it ends.
 # Unique ranks can only be held by one citizen per country (or settlement).
 # A rank is dropped when the citizen's settlement or country changes.
 military-ranks:

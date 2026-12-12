@@ -1,17 +1,22 @@
 package org.unitedlands.wars.managers;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Citizen;
+import org.unitedlands.unitedlands.classes.Country;
+import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.classes.metadata.StringMetaDataField;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
+import org.unitedlands.wars.classes.war.WarFactionRole;
+import org.unitedlands.wars.classes.wargoal.WarGoalRevolt;
 
 public class MilitaryRankManager {
 
@@ -65,20 +70,41 @@ public class MilitaryRankManager {
         return !rank.equals(DEFAULT_RANK) && UnitedWarsConfig.get().militaryRanks().has(rank);
     }
 
-    public Set<Citizen> getScopeMembers(Citizen citizen) {
-        var country = citizen.getCountry();
-        if (country != null)
-            return country.getCitizens();
+    public GeopolObject getAuthority(Citizen citizen) {
         var settlement = citizen.getSettlement();
-        return settlement != null ? settlement.getCitizens() : Set.of();
+        if (settlement == null)
+            return null;
+        var country = settlement.getCountry();
+        if (country == null || isRebelSettlement(settlement))
+            return settlement;
+        return country;
+    }
+
+    public boolean isRebelSettlement(Settlement settlement) {
+        return WarRegistry.instance().getWars().stream()
+                .filter(w -> !Boolean.TRUE.equals(w.hasEnded()) && w.getWarGoal() instanceof WarGoalRevolt)
+                .map(w -> w.getWarFaction(WarFactionRole.ATTACKER))
+                .anyMatch(f -> f != null && f.hasSettlement(settlement));
+    }
+
+    public Set<Citizen> getScopeMembers(Citizen citizen) {
+        var authority = getAuthority(citizen);
+        if (authority instanceof Settlement settlement)
+            return settlement.getCitizens();
+        if (authority instanceof Country country) {
+            Set<Citizen> members = new HashSet<>();
+            for (var settlement : country.getSettlements()) {
+                if (!isRebelSettlement(settlement))
+                    members.addAll(settlement.getCitizens());
+            }
+            return members;
+        }
+        return Set.of();
     }
 
     public boolean shareScope(Citizen citizen, Citizen other) {
-        var country = citizen.getCountry();
-        if (country != null)
-            return country.equals(other.getCountry());
-        var settlement = citizen.getSettlement();
-        return settlement != null && settlement.equals(other.getSettlement());
+        var authority = getAuthority(citizen);
+        return authority != null && authority.equals(getAuthority(other));
     }
 
     public Citizen getUniqueRankHolder(Citizen target, String rank) {
@@ -114,6 +140,16 @@ public class MilitaryRankManager {
         var player = citizen.getPlayer();
         if (storedRank != null && player != null && player.isOnline())
             United.messenger().send(player, "player.military-rank.lost", storedRank);
+    }
+
+    public void revokeMilitaryRanks(Settlement settlement) {
+        for (var citizen : new ArrayList<>(settlement.getCitizens())) {
+            var rank = getMilitaryRank(citizen);
+            removeMilitaryRank(citizen);
+            var player = citizen.getPlayer();
+            if (!rank.equals(DEFAULT_RANK) && player != null && player.isOnline())
+                United.messenger().send(player, "player.military-rank.lost", rank);
+        }
     }
 
     public void validateMilitaryRanks(Settlement settlement) {

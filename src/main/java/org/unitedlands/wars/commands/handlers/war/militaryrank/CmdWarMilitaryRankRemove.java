@@ -76,7 +76,7 @@ public class CmdWarMilitaryRankRemove implements UnitedCommandExecutor {
         }
 
         if (!MilitaryRankManager.instance().shareScope(citizen, targetCitizen)) {
-            var scope = citizen.hasCountry() ? citizen.getCountry().getCleanName() : citizen.getSettlement().getCleanName();
+            var scope = MilitaryRankManager.instance().getAuthority(citizen).getCleanName();
             United.messenger().send(sender, "player.military-rank.target-not-member", targetCitizen.getName(), scope);
             return;
         }
