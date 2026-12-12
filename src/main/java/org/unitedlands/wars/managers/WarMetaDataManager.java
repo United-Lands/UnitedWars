@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.classes.GeopolObject;
+import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.classes.metadata.IntegerMetaDataField;
 import org.unitedlands.unitedlands.classes.metadata.LongMetaDataField;
 import org.unitedlands.unitedlands.classes.metadata.StringMetaDataField;
@@ -222,11 +223,20 @@ public class WarMetaDataManager {
             United.logger().error("Couldn't find citizen data for " + player.getName(), "UnitedWars");
             return;
         }
-        if (!citizen.hasMetadata(MILITARY_RANK_KEY))
+        validateMilitaryRankMetaData(citizen);
+    }
+
+    public void validateMilitaryRankMetaData(Citizen citizen) {
+        if (!citizen.hasMetadata(MILITARY_RANK_KEY) && !citizen.hasMetadata(MILITARY_RANK_SCOPE_KEY))
             return;
         var rank = getMilitaryRank(citizen);
         if (rank == null || !WarManager.instance().isAssignableMilitaryRank(rank))
             removeMilitaryRank(citizen);
+    }
+
+    public void validateMilitaryRankMetaData(Settlement settlement) {
+        for (var citizen : new ArrayList<>(settlement.getCitizens()))
+            validateMilitaryRankMetaData(citizen);
     }
 
     private String getMilitaryRankScopeId(Citizen citizen) {
