@@ -148,6 +148,10 @@ public class WarMetaDataManager {
             United.logger().error("Couldn't find citizen data for " + player.getName(), "UnitedWars");
             return 0;
         }
+        return getWarLives(citizen, war);
+    }
+
+    public int getWarLives(Citizen citizen, War war) {
         var warLivesMeta = citizen.getMetadata(getWarLivesMetaKey(war.getUuid()));
         if (warLivesMeta == null)
             return getStartingWarLives(war);
@@ -160,6 +164,10 @@ public class WarMetaDataManager {
             United.logger().error("Couldn't find citizen data for " + player.getName(), "UnitedWars");
             return;
         }
+        setWarLives(citizen, war, warLives);
+    }
+
+    public void setWarLives(Citizen citizen, War war, int warLives) {
         var warLivesMeta = getOrCreateWarLivesMeta(citizen, war);
         if (warLivesMeta == null) {
             return;

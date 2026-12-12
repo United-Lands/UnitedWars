@@ -60,6 +60,11 @@ admin:
     no-settlement: "<error>{1} is not a citizen of a settlement. Military ranks require a settlement.</error>"
   npc:
     war-not-active: "<error>NPCs can only be created for active wars.</error>"
+  war-lives:
+    not-participant: "<error>{1} is not taking part in {2}.</error>"
+    invalid-value: "<error>Invalid number of war lives: {1}. Use a whole number of 0 or more.</error>"
+    show: "<success>{1} has {2} war lives left in {3}.</success>"
+    set-success: "<success>Set {1}'s war lives in {2} from {3} to {4}.</success>"
 
 player:
   military-rank:
@@ -107,6 +112,7 @@ player:
       final: "<error>You lost your last war life in {1}. You can no longer fight enemies, earn kill points or take part in sieges in this war.</error>"
       pvp-blocked-self: "<error>You have no war lives left in {1} and can't fight its enemies.</error>"
       pvp-blocked-target: "<error>{1} has no war lives left in {2} and can't be attacked.</error>"
+      admin-set: "<error>An admin set your war lives in {1} to {2}.</error>"
   war-zone:
     entering: "<error>Now entering a war zone!</error>"
   warcamp:
