@@ -83,6 +83,14 @@ public abstract class WarGoal {
 
     public abstract void resolve(War war);
 
+    public ValidationResult validateStart(War war) {
+        return new ValidationResult(true, null);
+    }
+
+    protected ValidationResult startInvalid(String key) {
+        return new ValidationResult(false, United.messenger().get("war-goals." + id + ".start-validation." + key));
+    }
+
     public void onWarRegistered(War war) {
     }
 

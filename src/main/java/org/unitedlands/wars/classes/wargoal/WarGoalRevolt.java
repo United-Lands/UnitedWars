@@ -144,6 +144,33 @@ public class WarGoalRevolt extends WarGoal {
     }
 
     @Override
+    public ValidationResult validateStart(War war) {
+        var rebelFaction = war.getWarFaction(WarFactionRole.ATTACKER);
+        var revoltingSettlement = rebelFaction != null ? UnitedLandsDataManager.instance().getSettlement(rebelFaction.getFactionLeaderId()) : null;
+        if (revoltingSettlement == null)
+            return startInvalid("attacker-missing");
+
+        var country = getRevoltedCountry(war);
+        var region = UnitedLandsDataManager.instance().getRegion(war.getWarTargetId());
+        if (country == null || region == null)
+            return startInvalid("target-missing");
+
+        if (!country.equals(revoltingSettlement.getCountry()))
+            return startInvalid("settlement-left-country");
+
+        if (!region.equals(revoltingSettlement.getRegion()))
+            return startInvalid("settlement-left-region");
+
+        if (!country.equals(region.getCountry()))
+            return startInvalid("region-changed-owner");
+
+        if (revoltingSettlement.equals(country.getCapital()))
+            return startInvalid("settlement-became-capital");
+
+        return new ValidationResult(true, null);
+    }
+
+    @Override
     public void resolve(War war) {
 
         var attackerFactions = war.getWarFactionMap().get(WarFactionRole.ATTACKER);

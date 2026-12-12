@@ -177,6 +177,9 @@ war-goals:
     validation:
       not-claimed: "<error>The region is not being claimed.</error>"
       already-claimant: "<error>Your country is already claiming this region.</error>"
+    start-validation:
+      target-missing: "The disputed region no longer exists."
+      region-claimed: "The disputed region has been claimed by a country in the meantime."
   conquest:
     display-name: "<br>                          <b><gradient:#FAC230:#FF9B00>REGION CONQUEST</gradient></b><br>"
     description: "<body>The attackers have declared war to take <b>{1}</b>. Defenders may attempt a counterattack in the closest enemy region.</body><br>"
@@ -187,6 +190,10 @@ war-goals:
     validation:
       region-unowned: "<error>The target region is unowned.</error>"
       region-owned-by-declarer: "<error>The target region already belongs to your country.</error>"
+    start-validation:
+      target-missing: "The target region no longer exists."
+      attacker-missing: "The attacking country no longer exists."
+      region-changed-owner: "The target region no longer belongs to the defending country."
   revolt:
     display-name: "<br>                               <b><gradient:#55FF55:#00AA00>REVOLT</gradient></b><br>"
     description: "<body>A revolt has broken out in <b>{1}</b>. The rebels are fighting for their independence, or to seize the country if its capital lies in the region.</body><br>"
@@ -202,6 +209,13 @@ war-goals:
       region-unowned: "<error>The target region doesn't belong to a country.</error>"
       region-other-country: "<error>The target region doesn't belong to your settlement's country.</error>"
       capital: "<error>A country's capital can't revolt.</error>"
+    start-validation:
+      attacker-missing: "The revolting settlement no longer exists."
+      target-missing: "The revolted country or region no longer exists."
+      settlement-left-country: "The revolting settlement is no longer part of the country."
+      settlement-left-region: "The revolting settlement is no longer in the target region."
+      region-changed-owner: "The target region no longer belongs to the revolted country."
+      settlement-became-capital: "The revolting settlement has become the country's capital."
   subjugation:
     display-name: "<br>                             <b><gradient:#55FFFF:#0000AA>SUBJUGATION</gradient></b><br>"
     description: "<body>The attackers are trying to force <b>{1}</b> to join their country.</body><br>"
@@ -215,6 +229,11 @@ war-goals:
       no-region: "<error>The settlement is not in a region.</error>"
       region-unowned: "<error>The settlement is in an unowned region.</error>"
       region-not-owned: "<error>Your country doesn't own the target settlement's region.</error>"
+    start-validation:
+      target-missing: "The target settlement no longer exists."
+      attacker-missing: "The attacking country no longer exists."
+      settlement-joined-country: "The target settlement has joined a country in the meantime."
+      region-changed-owner: "The target settlement's region no longer belongs to the attacking country."
 
 
 # +---------------------------------------------+ #
@@ -294,4 +313,7 @@ score-siege-capture-default: "<body>Your team received <white><bold>{1}</bold></
 # +---------------------------------------------+ #
 
 war-book-created: "<success>You have created a war declaration book. Edit it to add your reasons for the war. The name of the signed book will be the name of the war. If you wish to set a longer war name, rename this book at an anvil after signing."
+war-start:
+  cancelled: "<broadcast>The war {1} could not start and ends as a draw: {2}</broadcast>"
+  cancelled-by-listener: "It was cancelled by another plugin or listener."
 war-immunity-expired: "<broadcast>{1} is no longer protected by war immunity and can be targeted by war declarations again.</broadcast>"

@@ -30,6 +30,8 @@ import net.kyori.adventure.text.Component;
 @UnitedListener
 public class ServerEventListener implements Listener {
 
+    private static final int OFF_HAND_SLOT = 40;
+
     public ServerEventListener() {
     }
 
@@ -127,13 +129,14 @@ public class ServerEventListener implements Listener {
     public void onBookEdit(PlayerEditBookEvent event) {
 
         var inventory = event.getPlayer().getInventory();
-        var slot = event.getSlot();
-        var item = slot == -1 ? inventory.getItemInOffHand() : inventory.getItem(slot);
-        if (item == null || !item.getType().equals(Material.WRITABLE_BOOK))
+        int slot;
+        if (isUnsignedWarBook(inventory.getItemInMainHand()))
+            slot = inventory.getHeldItemSlot();
+        else if (isUnsignedWarBook(inventory.getItemInOffHand()))
+            slot = OFF_HAND_SLOT;
+        else
             return;
-
-        if (!WarBookUtils.isWarBook(item))
-            return;
+        var item = inventory.getItem(slot);
 
         event.setCancelled(true);
 
@@ -148,19 +151,17 @@ public class ServerEventListener implements Listener {
             // Swap the book a tick later, otherwise Minecraft will overwrite
             // the slot with the old book.
             Bukkit.getScheduler().runTaskLater(UnitedWars.instance(), () -> {
-                var current = slot == -1 ? inventory.getItemInOffHand() : inventory.getItem(slot);
-                if (current == null || !current.getType().equals(Material.WRITABLE_BOOK) || !WarBookUtils.isWarBook(current))
-                    return;
-                if (slot == -1)
-                    inventory.setItemInOffHand(signedBook);
-                else
+                if (isUnsignedWarBook(inventory.getItem(slot)))
                     inventory.setItem(slot, signedBook);
             }, 1);
 
         } else {
             item.setItemMeta(event.getNewBookMeta());
         }
+    }
 
+    private boolean isUnsignedWarBook(ItemStack item) {
+        return item != null && item.getType().equals(Material.WRITABLE_BOOK) && WarBookUtils.isWarBook(item);
     }
 
 }

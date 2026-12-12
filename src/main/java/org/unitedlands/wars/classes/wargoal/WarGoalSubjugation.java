@@ -128,6 +128,27 @@ public class WarGoalSubjugation extends WarGoal {
     }
 
     @Override
+    public ValidationResult validateStart(War war) {
+        var settlement = UnitedLandsDataManager.instance().getSettlement(war.getWarTargetId());
+        if (settlement == null)
+            return startInvalid("target-missing");
+
+        if (settlement.hasCountry())
+            return startInvalid("settlement-joined-country");
+
+        var attackerFaction = war.getWarFaction(WarFactionRole.ATTACKER);
+        var country = attackerFaction != null ? UnitedLandsDataManager.instance().getCountry(attackerFaction.getFactionLeaderId()) : null;
+        if (country == null)
+            return startInvalid("attacker-missing");
+
+        var region = settlement.getRegion();
+        if (region == null || !country.equals(region.getCountry()))
+            return startInvalid("region-changed-owner");
+
+        return new ValidationResult(true, null);
+    }
+
+    @Override
     public void resolve(War war) {
 
         // Don't do anything in case of a draw

@@ -137,6 +137,24 @@ public class WarGoalConquest extends WarGoal {
     }
 
     @Override
+    public ValidationResult validateStart(War war) {
+        var region = UnitedLandsDataManager.instance().getRegion(war.getWarTargetId());
+        if (region == null)
+            return startInvalid("target-missing");
+
+        var attackerFaction = war.getWarFaction(WarFactionRole.ATTACKER);
+        if (attackerFaction == null || UnitedLandsDataManager.instance().getCountry(attackerFaction.getFactionLeaderId()) == null)
+            return startInvalid("attacker-missing");
+
+        var defenderFaction = war.getWarFaction(WarFactionRole.DEFENDER);
+        var owner = region.getCountry();
+        if (owner == null || defenderFaction == null || !owner.getUuid().equals(defenderFaction.getFactionLeaderId()))
+            return startInvalid("region-changed-owner");
+
+        return new ValidationResult(true, null);
+    }
+
+    @Override
     public void resolve(War war) {
 
         // Don't do anything in case of a draw

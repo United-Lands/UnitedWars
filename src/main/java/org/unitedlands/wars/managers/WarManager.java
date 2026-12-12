@@ -44,6 +44,7 @@ import org.unitedlands.wars.classes.wargoal.WarGoal;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.events.WarEndEvent;
 import org.unitedlands.wars.events.WarPreRegisterEvent;
+import org.unitedlands.wars.events.WarPreStartEvent;
 import org.unitedlands.wars.events.WarRegisteredEvent;
 import org.unitedlands.wars.events.WarStartEvent;
 import org.unitedlands.wars.utils.GeopolUtils;
@@ -200,11 +201,23 @@ public class WarManager {
             endWar(expiredWar);
         }
 
-        Set<War> startingWars = new HashSet<>();
+        Set<War> dueWars = new HashSet<>();
         for (War war : pendingWars.values()) {
             if (war.canBeStarted()) {
-                startingWars.add(war);
+                dueWars.add(war);
             }
+        }
+
+        Set<War> startingWars = new HashSet<>();
+        for (var dueWar : dueWars) {
+            var startResult = validateWarStart(dueWar);
+            if (!startResult.valid()) {
+                United.logger().warning("War " + dueWar.getTitle() + " failed its start validation, ending it as a draw: " + startResult.message(), "UnitedWars");
+                United.messenger().broadcast("war-start.cancelled", dueWar.getCleanTitle(), startResult.message());
+                endWar(dueWar);
+                continue;
+            }
+            startingWars.add(dueWar);
         }
 
         for (var startingWar : startingWars) {
@@ -324,6 +337,23 @@ public class WarManager {
         return new WarGoal.ValidationResult(true, null);
     }
 
+    private WarGoal.ValidationResult validateWarStart(War war) {
+        var goalResult = war.getWarGoal().validateStart(war);
+        if (!goalResult.valid())
+            return goalResult;
+
+        var warPreStartEvent = new WarPreStartEvent(war);
+        warPreStartEvent.callEvent();
+        if (warPreStartEvent.isCancelled() || !warPreStartEvent.isValid()) {
+            var message = warPreStartEvent.getValidationMessage();
+            if (message == null)
+                message = United.messenger().get("war-start.cancelled-by-listener");
+            return new WarGoal.ValidationResult(false, message);
+        }
+
+        return new WarGoal.ValidationResult(true, null);
+    }
+
     public void startWar(War war) {
 
         // Back chunk backups for griefable areas
@@ -345,6 +375,8 @@ public class WarManager {
 
         if (Boolean.TRUE.equals(war.hasEnded()))
             return;
+
+        var wasStarted = Boolean.TRUE.equals(war.isActive());
 
         war.setActive(false);
         war.setEnded(true);
@@ -372,7 +404,8 @@ public class WarManager {
         // Restore griefable areas
         for (var warZone : war.getWarZones()) {
             warZone.removeMarkers();
-            warZone.restoreGriefZone();
+            if (wasStarted)
+                warZone.restoreGriefZone();
         }
 
         activeWars.remove(war.getUuid());

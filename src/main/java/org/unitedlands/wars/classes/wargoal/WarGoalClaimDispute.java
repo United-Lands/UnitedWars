@@ -92,6 +92,18 @@ public class WarGoalClaimDispute extends WarGoal {
     }
 
     @Override
+    public ValidationResult validateStart(War war) {
+        var region = UnitedLandsDataManager.instance().getRegion(war.getWarTargetId());
+        if (region == null)
+            return startInvalid("target-missing");
+
+        if (region.getCountry() != null)
+            return startInvalid("region-claimed");
+
+        return new ValidationResult(true, null);
+    }
+
+    @Override
     public void resolve(War war) {
 
         // Don't do anything in case of a draw
