@@ -9,6 +9,7 @@ import org.unitedlands.unitedlands.classes.events.citizen.CitizenUpdatedEvent;
 import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedListener
 public class UnitedLandsCitizenListener implements Listener {
@@ -17,15 +18,15 @@ public class UnitedLandsCitizenListener implements Listener {
     public void onCitizenUpdated(CitizenUpdatedEvent event) {
         MilitaryRankManager.instance().validateMilitaryRank(event.getCitizen());
 
-        var warManager = WarManager.instance();
-        if (!warManager.anyWarsPending() && !warManager.anyWarsActive())
+        var registry = WarRegistry.instance();
+        if (!registry.anyWarsPending() && !registry.anyWarsActive())
             return;
 
         var player = Bukkit.getPlayer(event.getCitizen().getUuid());
         if (player == null)
             return;
 
-        if (warManager.refreshPlayer(player))
+        if (WarManager.instance().refreshPlayer(player))
             SiegeManager.instance().updateSieges();
     }
 

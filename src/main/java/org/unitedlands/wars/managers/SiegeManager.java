@@ -51,7 +51,7 @@ public class SiegeManager {
         Set<SiegeChunk> orphanedChunks = new HashSet<>();
         for (var siegeChunk : loadedSiegeChunks) {
             // Chunks of wars that are no longer loaded would block new sieges at the same coordinates.
-            if (WarManager.instance().getWar(siegeChunk.getWarId()) == null) {
+            if (WarRegistry.instance().getWar(siegeChunk.getWarId()) == null) {
                 orphanedChunks.add(siegeChunk);
                 continue;
             }
@@ -99,7 +99,7 @@ public class SiegeManager {
     }
 
     public void updateSieges() {
-        for (var war : WarManager.instance().getActiveWars()) {
+        for (var war : WarRegistry.instance().getActiveWars()) {
             war.updateSiegesInWarZones();
         }
     }
@@ -132,7 +132,7 @@ public class SiegeManager {
 
     private boolean createSiegeChunk(Player player, Coordinates toCoordinates) {
 
-        for (var war : WarManager.instance().getActiveWars()) {
+        for (var war : WarRegistry.instance().getActiveWars()) {
 
             if (!war.isPlayerInWar(player))
                 continue;

@@ -7,7 +7,7 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.warcondition.WarConditionReachScore;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 import net.kyori.adventure.audience.Audience;
 
@@ -41,7 +41,7 @@ public class WarInfoScreen extends UnitedWarInfoScreen {
 
             List<String> winConditions = new ArrayList<>();
             for (var entry : faction.getWinConditions().entrySet()) {
-                var condition = WarManager.instance().getWarCondition(entry.getKey());
+                var condition = WarRegistry.instance().getWarCondition(entry.getKey());
                 var conditionValueStr = entry.getValue() != null ? " (" + String.valueOf(entry.getValue()) + ")" : "";
                 winConditions.add(condition.getDescription(viewer) + conditionValueStr);
             }
@@ -50,7 +50,7 @@ public class WarInfoScreen extends UnitedWarInfoScreen {
 
             List<String> loseConditions = new ArrayList<>();
             for (var entry : faction.getLoseConditions().entrySet()) {
-                var condition = WarManager.instance().getWarCondition(entry.getKey());
+                var condition = WarRegistry.instance().getWarCondition(entry.getKey());
                 var conditionValueStr = entry.getValue() != null ? "(" + String.valueOf(entry.getValue()) + ")" : "";
                 loseConditions.add(condition.getDescription(viewer) + conditionValueStr);
             }

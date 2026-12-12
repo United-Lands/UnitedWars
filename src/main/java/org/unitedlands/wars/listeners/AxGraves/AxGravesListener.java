@@ -11,7 +11,7 @@ import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.classes.warzone.WarZoneSettlement;
 import org.unitedlands.wars.listeners.PlayerDeathListener;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.unitedlands.utils.CoordinateUtils;
@@ -27,7 +27,7 @@ public class AxGravesListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onGraveSpawnPrepare(GravePreSpawnEvent event) {
 
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
 
         if (!UnitedWarsConfig.get().warGraves().enableWarGraveControl())
@@ -56,8 +56,8 @@ public class AxGravesListener implements Listener {
             return;
         }
 
-        var victimWars = WarManager.instance().getActivePlayerWars(victim);
-        var killerWars = WarManager.instance().getActivePlayerWars(killer);
+        var victimWars = WarRegistry.instance().getActivePlayerWars(victim);
+        var killerWars = WarRegistry.instance().getActivePlayerWars(killer);
 
         boolean punishThirdParty = UnitedWarsConfig.get().warGraves().punishThirdPartyInterference();
         boolean victimInWar = (victimWars != null) && !victimWars.isEmpty();
@@ -76,9 +76,9 @@ public class AxGravesListener implements Listener {
         if (punishThirdParty && !victimInWar && killerInWar) {
 
             // Determine if death location is a warzone.
-            if (WarManager.instance().isChunkInWarZone(victimDeathCoordinates)) {
+            if (WarRegistry.instance().isChunkInWarZone(victimDeathCoordinates)) {
 
-                WarZone warZone = WarManager.instance().getWarZone(victimDeathCoordinates);
+                WarZone warZone = WarRegistry.instance().getWarZone(victimDeathCoordinates);
 
                 // Civilian protection: war zone is a WarZoneSettlement and the victim is a
                 // civilian citizen of that resident.

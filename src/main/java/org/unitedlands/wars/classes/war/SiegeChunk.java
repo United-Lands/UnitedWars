@@ -17,7 +17,7 @@ import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.classes.warzone.WarZoneWarcamp;
 import org.unitedlands.wars.events.SiegeChunkHealthChangeEvent;
 import org.unitedlands.wars.events.WarScoreEvent;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 public class SiegeChunk implements Identifiable, TrackedEntity {
 
@@ -93,7 +93,7 @@ public class SiegeChunk implements Identifiable, TrackedEntity {
 
     public War getWar() {
         if (war == null && warId != null)
-            war = WarManager.instance().getWar(warId);
+            war = WarRegistry.instance().getWar(warId);
         return war;
     }
 
@@ -108,7 +108,7 @@ public class SiegeChunk implements Identifiable, TrackedEntity {
 
     public WarZone getWarZone() {
         if (warZone == null && warZoneId != null)
-            warZone = WarManager.instance().getWarZone(warZoneId);
+            warZone = WarRegistry.instance().getWarZone(warZoneId);
         return warZone;
     }
 
@@ -119,7 +119,7 @@ public class SiegeChunk implements Identifiable, TrackedEntity {
 
     public WarFaction getOwner() {
         if (owner == null && ownerId != null)
-            owner = WarManager.instance().getWarFaction(ownerId);
+            owner = WarRegistry.instance().getWarFaction(ownerId);
         return owner;
     }
 

@@ -28,7 +28,7 @@ import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreRemove
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreUnclaimEvent;
 import org.unitedlands.unitedlands.classes.events.settlement.SettlementPreWithdrawEvent;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedListener
 public class WarLockListener implements Listener {
@@ -37,12 +37,12 @@ public class WarLockListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onSettlementPreClaim(SettlementPreClaimEvent event) {
-        if (WarManager.instance().isInWar(event.getSettlement())) {
+        if (WarRegistry.instance().isInWar(event.getSettlement())) {
             event.cancel(United.messenger().get("war-lock.action-blocked"));
             return;
         }
         var coords = event.getChunkCoordinates();
-        if (coords != null && WarManager.instance().isChunkInWarZone(coords)) {
+        if (coords != null && WarRegistry.instance().isChunkInWarZone(coords)) {
             event.cancel(United.messenger().get("war-lock.claim-in-war-zone"));
         }
     }
@@ -50,28 +50,28 @@ public class WarLockListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onSettlementPreCreate(SettlementPreCreateEvent event) {
         var coords = event.getChunkCoordinates();
-        if (coords == null || !WarManager.instance().isChunkInWarZone(coords))
+        if (coords == null || !WarRegistry.instance().isChunkInWarZone(coords))
             return;
         event.cancel(United.messenger().get("war-lock.create-in-war-zone"));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onSettlementPreMerge(SettlementPreMergeEvent event) {
-        if (!WarManager.instance().isInWar(event.getSettlement()) && !WarManager.instance().isInWar(event.getPrevailing()))
+        if (!WarRegistry.instance().isInWar(event.getSettlement()) && !WarRegistry.instance().isInWar(event.getPrevailing()))
             return;
         event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onSettlementPreJoinCountry(SettlementPreJoinCountryEvent event) {
-        if (!WarManager.instance().isInWar(event.getSettlement()) && !WarManager.instance().isInWar(event.getCountry()))
+        if (!WarRegistry.instance().isInWar(event.getSettlement()) && !WarRegistry.instance().isInWar(event.getCountry()))
             return;
         event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onSettlementPreBankruptcyRemoval(SettlementPreBankruptcyRemovalEvent event) {
-        if (WarManager.instance().isInWar(event.getSettlement()))
+        if (WarRegistry.instance().isInWar(event.getSettlement()))
             event.setCancelled(true);
     }
 
@@ -79,8 +79,8 @@ public class WarLockListener implements Listener {
     public void onSettlementPreUnclaim(SettlementPreUnclaimEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getSettlement())
-                || WarManager.instance().isChunkInWarZone(event.getSettlementChunk().getCoordinates()))
+        if (WarRegistry.instance().isInWar(event.getSettlement())
+                || WarRegistry.instance().isChunkInWarZone(event.getSettlementChunk().getCoordinates()))
             event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
@@ -88,7 +88,7 @@ public class WarLockListener implements Listener {
     public void onSettlementPreCitizenAdd(SettlementPreCitizenAddEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getSettlement()))
+        if (WarRegistry.instance().isInWar(event.getSettlement()))
             event.cancel(United.messenger().get("war-lock.membership-locked"));
     }
 
@@ -96,7 +96,7 @@ public class WarLockListener implements Listener {
     public void onSettlementPreCitizenRemove(SettlementPreCitizenRemoveEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getSettlement()))
+        if (WarRegistry.instance().isInWar(event.getSettlement()))
             event.cancel(United.messenger().get("war-lock.membership-locked"));
     }
 
@@ -104,7 +104,7 @@ public class WarLockListener implements Listener {
     public void onSettlementPreWithdraw(SettlementPreWithdrawEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getSettlement()))
+        if (WarRegistry.instance().isInWar(event.getSettlement()))
             event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
@@ -112,7 +112,7 @@ public class WarLockListener implements Listener {
     public void onCountryPreWithdraw(CountryPreWithdrawEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getCountry()))
+        if (WarRegistry.instance().isInWar(event.getCountry()))
             event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
@@ -120,7 +120,7 @@ public class WarLockListener implements Listener {
     public void onSettlementPreRemove(SettlementPreRemoveEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getSettlement()))
+        if (WarRegistry.instance().isInWar(event.getSettlement()))
             event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
@@ -128,7 +128,7 @@ public class WarLockListener implements Listener {
     public void onSettlementPreLeaveCountry(SettlementPreLeaveCountryEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getSettlement()) || WarManager.instance().isInWar(event.getCountry()))
+        if (WarRegistry.instance().isInWar(event.getSettlement()) || WarRegistry.instance().isInWar(event.getCountry()))
             event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
@@ -136,7 +136,7 @@ public class WarLockListener implements Listener {
     public void onRegionPreClaim(RegionPreClaimEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getCountry()) || isRegionInWar(event.getRegion()))
+        if (WarRegistry.instance().isInWar(event.getCountry()) || isRegionInWar(event.getRegion()))
             event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
@@ -145,7 +145,7 @@ public class WarLockListener implements Listener {
         if (isBypassed(event))
             return;
         var country = event.getRegion().getCountry();
-        if (country != null && WarManager.instance().isInWar(country))
+        if (country != null && WarRegistry.instance().isInWar(country))
             event.cancel(United.messenger().get("war-lock.ranks-locked"));
     }
 
@@ -153,7 +153,7 @@ public class WarLockListener implements Listener {
     public void onRegionPreUnclaim(RegionPreUnclaimEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getCountry()) || WarManager.instance().isWarTarget(event.getRegion().getUuid()))
+        if (WarRegistry.instance().isInWar(event.getCountry()) || WarRegistry.instance().isWarTarget(event.getRegion().getUuid()))
             event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
@@ -161,7 +161,7 @@ public class WarLockListener implements Listener {
     public void onSettlementPreRankChange(SettlementPreRankChangeEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getSettlement()))
+        if (WarRegistry.instance().isInWar(event.getSettlement()))
             event.cancel(United.messenger().get("war-lock.ranks-locked"));
     }
 
@@ -169,7 +169,7 @@ public class WarLockListener implements Listener {
     public void onCountryPreRankChange(CountryPreRankChangeEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getCountry()))
+        if (WarRegistry.instance().isInWar(event.getCountry()))
             event.cancel(United.messenger().get("war-lock.ranks-locked"));
     }
 
@@ -177,7 +177,7 @@ public class WarLockListener implements Listener {
     public void onCountryPreCreate(CountryPreCreateEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getCapital()) || isRegionInWar(event.getRegion()))
+        if (WarRegistry.instance().isInWar(event.getCapital()) || isRegionInWar(event.getRegion()))
             event.cancel(United.messenger().get("war-lock.create-country-in-war"));
     }
 
@@ -185,7 +185,7 @@ public class WarLockListener implements Listener {
     public void onCountryPreCapitalChange(CountryPreCapitalChangeEvent event) {
         if (isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getCountry()))
+        if (WarRegistry.instance().isInWar(event.getCountry()))
             event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
@@ -193,21 +193,21 @@ public class WarLockListener implements Listener {
     public void onCountryPreRemove(CountryPreRemoveEvent event) {
         if (event.getCause() == CountryRemovalCause.WAR || isBypassed(event))
             return;
-        if (WarManager.instance().isInWar(event.getCountry()))
+        if (WarRegistry.instance().isInWar(event.getCountry()))
             event.cancel(United.messenger().get("war-lock.action-blocked"));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onCountryPreBankruptcyRemoval(CountryPreBankruptcyRemovalEvent event) {
-        if (WarManager.instance().isInWar(event.getCountry()))
+        if (WarRegistry.instance().isInWar(event.getCountry()))
             event.setCancelled(true);
     }
 
     private boolean isRegionInWar(Region region) {
         var regionId = region.getUuid();
-        if (WarManager.instance().isWarTarget(regionId))
+        if (WarRegistry.instance().isWarTarget(regionId))
             return true;
-        return WarManager.instance().getWarZones().stream().anyMatch(z -> regionId.equals(z.getGeopolObjectId()));
+        return WarRegistry.instance().getWarZones().stream().anyMatch(z -> regionId.equals(z.getGeopolObjectId()));
     }
 
     private boolean isBypassed(UnitedLandsPreActionEvent event) {

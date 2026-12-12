@@ -12,7 +12,7 @@ import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.war.WarNpc;
 import org.unitedlands.wars.classes.war.WarScoreType;
 import org.unitedlands.wars.events.WarScoreEvent;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 
 @UnitedListener
@@ -21,7 +21,7 @@ public class NpcDeathListener implements Listener {
     @EventHandler
     public void onNpcDeath(EntityDeathEvent event) {
 
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
 
         var entity = event.getEntity();

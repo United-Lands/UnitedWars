@@ -10,7 +10,7 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.MercenaryManager;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedSubCommand(
     parent = CmdWarAdminMercenary.class,
@@ -25,7 +25,7 @@ public class CmdWarAdminMercenaryAdd implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         return switch (args.length) {
-            case 1 -> WarManager.instance().getWarFactionNames();
+            case 1 -> WarRegistry.instance().getWarFactionNames();
             case 2 -> Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
             default -> null;
         };
@@ -39,7 +39,7 @@ public class CmdWarAdminMercenaryAdd implements UnitedCommandExecutor {
             return;
         }
 
-        var faction = WarManager.instance().getWarFaction(args[0]);
+        var faction = WarRegistry.instance().getWarFaction(args[0]);
         if (faction == null) {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;

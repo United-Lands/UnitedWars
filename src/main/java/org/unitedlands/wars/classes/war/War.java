@@ -33,6 +33,7 @@ import org.unitedlands.wars.classes.warzone.WarZoneWarcamp;
 import org.unitedlands.wars.events.WarScoreEvent;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.utils.GeopolUtils;
 import org.unitedlands.wars.utils.ReferenceSet;
@@ -141,7 +142,7 @@ public class War implements Identifiable, TrackedEntity {
 
     public WarGoal getWarGoal() {
         if (warGoal == null && warGoalId != null)
-            warGoal = WarManager.instance().getWarGoal(warGoalId);
+            warGoal = WarRegistry.instance().getWarGoal(warGoalId);
         return warGoal;
     }
 
@@ -152,7 +153,7 @@ public class War implements Identifiable, TrackedEntity {
 
     public WarFaction getWinningFaction() {
         if (winningFaction == null && winningFactionId != null)
-            winningFaction = WarManager.instance().getWarFaction(winningFactionId);
+            winningFaction = WarRegistry.instance().getWarFaction(winningFactionId);
         return winningFaction;
     }
 
@@ -269,7 +270,7 @@ public class War implements Identifiable, TrackedEntity {
 
     private ReferenceSet<WarFaction> warFactionsRefs() {
         if (this.warFactions == null)
-            this.warFactions = new ReferenceSet<>(warFactionsSerialized, WarManager.instance()::getWarFaction, "war factions of war " + uuid);
+            this.warFactions = new ReferenceSet<>(warFactionsSerialized, WarRegistry.instance()::getWarFaction, "war factions of war " + uuid);
         return this.warFactions;
     }
 
@@ -309,7 +310,7 @@ public class War implements Identifiable, TrackedEntity {
 
     private ReferenceSet<WarZone> warZonesRefs() {
         if (this.warZones == null)
-            this.warZones = new ReferenceSet<>(warZonesSerialized, WarManager.instance()::getWarZone, "war zones of war " + uuid);
+            this.warZones = new ReferenceSet<>(warZonesSerialized, WarRegistry.instance()::getWarZone, "war zones of war " + uuid);
         return this.warZones;
     }
 
@@ -397,7 +398,7 @@ public class War implements Identifiable, TrackedEntity {
 
             for (var entry : faction.getLoseConditions().entrySet()) {
 
-                var condition = WarManager.instance().getWarCondition(entry.getKey());
+                var condition = WarRegistry.instance().getWarCondition(entry.getKey());
                 if (condition == null) {
                     United.logger().error("Unknown condition: " + entry.getKey());
                     continue;
@@ -470,7 +471,7 @@ public class War implements Identifiable, TrackedEntity {
 
     private String findMetWinCondition(WarFaction faction) {
         for (var entry : faction.getWinConditions().entrySet()) {
-            var condition = WarManager.instance().getWarCondition(entry.getKey());
+            var condition = WarRegistry.instance().getWarCondition(entry.getKey());
             if (condition == null) {
                 United.logger().error("Unknown condition: " + entry.getKey());
                 continue;

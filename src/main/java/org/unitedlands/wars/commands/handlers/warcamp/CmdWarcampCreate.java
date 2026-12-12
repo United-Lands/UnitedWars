@@ -12,6 +12,7 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.commands.CmdWarcamp;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.utils.WarcampUtils;
 
 @UnitedSubCommand(
@@ -26,7 +27,7 @@ public class CmdWarcampCreate implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return WarManager.instance().getLedFactionNames(sender);
+            return WarRegistry.instance().getLedFactionNames(sender);
         }
         return null;
     }
@@ -41,7 +42,7 @@ public class CmdWarcampCreate implements UnitedCommandExecutor {
 
         var player = (Player) sender;
 
-        var faction = WarManager.instance().getWarFaction(args[0]);
+        var faction = WarRegistry.instance().getWarFaction(args[0]);
         if (faction == null) {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;
@@ -80,7 +81,7 @@ public class CmdWarcampCreate implements UnitedCommandExecutor {
             return;
         }
 
-        if (WarManager.instance().isChunkInWarZone(CoordinateUtils.locationToChunkCoordinates(location))) {
+        if (WarRegistry.instance().isChunkInWarZone(CoordinateUtils.locationToChunkCoordinates(location))) {
             United.messenger().send(sender, "player.warcamp.inside-war-zone");
             return;
         }

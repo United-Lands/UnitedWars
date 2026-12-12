@@ -8,6 +8,7 @@ import org.unitedlands.annotations.UnitedSubCommand;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedSubCommand(
     parent = CmdWarFactionSet.class, 
@@ -22,7 +23,7 @@ public class CmdWarFactionSetName implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return WarManager.instance().getLedFactionNames(sender);
+            return WarRegistry.instance().getLedFactionNames(sender);
         }
         return null;
     }
@@ -37,7 +38,7 @@ public class CmdWarFactionSetName implements UnitedCommandExecutor {
 
         var player = (Player) sender;
 
-        var faction = WarManager.instance().getWarFaction(args[0]);
+        var faction = WarRegistry.instance().getWarFaction(args[0]);
         if (faction == null) {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;
@@ -48,12 +49,12 @@ public class CmdWarFactionSetName implements UnitedCommandExecutor {
             return;
         }
 
-        if (!WarManager.instance().isValidFactionName(args[1])) {
+        if (!WarRegistry.instance().isValidFactionName(args[1])) {
             United.messenger().send(sender, "player.faction.name-invalid");
             return;
         }
 
-        if (!WarManager.instance().isFactionNameAvailable(args[1], faction)) {
+        if (!WarRegistry.instance().isFactionNameAvailable(args[1], faction)) {
             United.messenger().send(sender, "player.faction.name-in-use");
             return;
         }

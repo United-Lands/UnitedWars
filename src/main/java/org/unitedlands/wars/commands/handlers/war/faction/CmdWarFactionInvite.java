@@ -16,7 +16,7 @@ import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.WarFaction;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarValidator;
 
 @UnitedSubCommand(
@@ -33,7 +33,7 @@ public class CmdWarFactionInvite implements UnitedCommandExecutor {
     public List<String> handleTab(CommandSender sender, String[] args) {
         switch (args.length) {
             case 1:
-                return WarManager.instance().getLedFactionNames(sender);
+                return WarRegistry.instance().getLedFactionNames(sender);
             case 2:
                 var options = UnitedLandsDataManager.instance().getCountryNames();
                 options.addAll(UnitedLandsDataManager.instance().getSettlementNames());
@@ -51,7 +51,7 @@ public class CmdWarFactionInvite implements UnitedCommandExecutor {
 
         var player = (Player) sender;
 
-        var faction = WarManager.instance().getWarFaction(args[0]);
+        var faction = WarRegistry.instance().getWarFaction(args[0]);
         if (faction == null) {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;

@@ -9,7 +9,7 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.MilitaryRankManager;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedSubCommand(
     parent = CmdWarAdminMilitaryRank.class,
@@ -48,7 +48,7 @@ public class CmdWarAdminMilitaryRankAdd implements UnitedCommandExecutor {
             return;
         }
 
-        if (WarManager.instance().isCitizenInActiveWar(targetCitizen)) {
+        if (WarRegistry.instance().isCitizenInActiveWar(targetCitizen)) {
             United.messenger().send(sender, "admin.military-rank.in-active-war", targetCitizen.getName());
             return;
         }

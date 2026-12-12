@@ -11,7 +11,7 @@ import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.MercenaryManager;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedSubCommand(
     parent = CmdWarMercenary.class,
@@ -25,9 +25,9 @@ public class CmdWarMercenaryRemove implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return WarManager.instance().getLedFactionNames(sender);
+            return WarRegistry.instance().getLedFactionNames(sender);
         } else if (args.length == 2) {
-            var faction = WarManager.instance().getWarFaction(args[0]);
+            var faction = WarRegistry.instance().getWarFaction(args[0]);
             if (faction == null)
                 return null;
             return faction.getMercenaries().stream().map(Citizen::getName).toList();
@@ -45,7 +45,7 @@ public class CmdWarMercenaryRemove implements UnitedCommandExecutor {
 
         var player = (Player) sender;
 
-        var faction = WarManager.instance().getWarFaction(args[0]);
+        var faction = WarRegistry.instance().getWarFaction(args[0]);
         if (faction == null) {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;

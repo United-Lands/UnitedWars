@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.unitedlands.wars.UnitedWars;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 public record WarNpc(War war, WarFaction faction, String rank) {
 
@@ -35,11 +35,11 @@ public record WarNpc(War war, WarFaction faction, String rank) {
         if (warId == null || factionId == null || rank == null)
             return null;
 
-        var war = WarManager.instance().getWar(warId);
+        var war = WarRegistry.instance().getWar(warId);
         if (war == null || !Boolean.TRUE.equals(war.isActive()))
             return null;
 
-        var faction = WarManager.instance().getWarFaction(factionId);
+        var faction = WarRegistry.instance().getWarFaction(factionId);
         if (faction == null)
             return null;
 

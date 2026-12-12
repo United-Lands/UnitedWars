@@ -8,7 +8,7 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.infoscreens.WarParticipantsScreen;
 import org.unitedlands.wars.commands.CmdWar;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedSubCommand(
     parent = CmdWar.class, 
@@ -22,7 +22,7 @@ public class CmdWarParticipants implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1)
-            return WarManager.instance().getWarTitles();
+            return WarRegistry.instance().getWarTitles();
         return null;
     }
 
@@ -34,7 +34,7 @@ public class CmdWarParticipants implements UnitedCommandExecutor {
             return;
         }
 
-        var war = WarManager.instance().getWar(args[0]);
+        var war = WarRegistry.instance().getWar(args[0]);
         if (war == null) {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;

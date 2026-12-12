@@ -20,6 +20,7 @@ import org.unitedlands.wars.classes.wargoal.WarGoalSkirmish;
 import org.unitedlands.wars.classes.wargoal.WarGoalSubjugation;
 import org.unitedlands.wars.commands.CmdWar;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarValidator;
 import org.unitedlands.wars.managers.WarValidator.DeclarationChecks;
 import org.unitedlands.wars.utils.WarBookUtils;
@@ -31,7 +32,7 @@ public class CmdWarBook implements UnitedCommandExecutor {
     public List<String> handleTab(CommandSender sender, String[] args) {
         switch (args.length) {
         case 1:
-            return WarManager.instance().getWarGoalIds().stream().filter(id -> !WarGoalClaimDispute.ID.equals(id)).toList();
+            return WarRegistry.instance().getWarGoalIds().stream().filter(id -> !WarGoalClaimDispute.ID.equals(id)).toList();
         case 2:
             switch (args[0]) {
             case WarGoalRevolt.ID:
@@ -64,7 +65,7 @@ public class CmdWarBook implements UnitedCommandExecutor {
             return;
         }
 
-        var warGoal = WarManager.instance().getWarGoal(args[0]);
+        var warGoal = WarRegistry.instance().getWarGoal(args[0]);
         if (warGoal == null) {
             United.messenger().send(sender, "player.war.book.unknown-war-goal", args[0]);
             return;

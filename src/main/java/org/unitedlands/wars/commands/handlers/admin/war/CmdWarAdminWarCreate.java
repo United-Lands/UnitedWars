@@ -17,6 +17,7 @@ import org.unitedlands.wars.classes.wargoal.WarGoalRevolt;
 import org.unitedlands.wars.classes.wargoal.WarGoalSkirmish;
 import org.unitedlands.wars.classes.wargoal.WarGoalSubjugation;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarValidator;
 import org.unitedlands.wars.managers.WarValidator.DeclarationChecks;
 
@@ -44,7 +45,7 @@ public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1)
-            return WarManager.instance().getWarGoalIds();
+            return WarRegistry.instance().getWarGoalIds();
 
         var sides = GOAL_SIDES.get(args[0]);
         if (sides == null)
@@ -65,7 +66,7 @@ public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
             return;
         }
 
-        var warGoal = WarManager.instance().getWarGoal(args[0]);
+        var warGoal = WarRegistry.instance().getWarGoal(args[0]);
         var sides = GOAL_SIDES.get(args[0]);
         if (warGoal == null || sides == null) {
             United.messenger().send(sender, "errors.invalid-war-goal", args[0]);
@@ -93,11 +94,11 @@ public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
         String title;
         if (args.length >= 4) {
             title = args[3];
-            if (!WarManager.instance().isValidWarTitle(title)) {
+            if (!WarRegistry.instance().isValidWarTitle(title)) {
                 United.messenger().send(sender, "player.war.declare.title-invalid");
                 return;
             }
-            if (!WarManager.instance().isWarTitleAvailable(title, null)) {
+            if (!WarRegistry.instance().isWarTitleAvailable(title, null)) {
                 United.messenger().send(sender, "player.war.declare.title-in-use", title);
                 return;
             }
@@ -105,7 +106,7 @@ public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
             var random = new Random();
             do {
                 title = "Unnamed_War_" + random.nextInt(10000, 99999);
-            } while (!WarManager.instance().isWarTitleAvailable(title, null));
+            } while (!WarRegistry.instance().isWarTitleAvailable(title, null));
         }
 
         String description = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.";

@@ -9,6 +9,7 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.unitedlands.utils.ColorUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedSubCommand(
     parent = CmdWarFactionSet.class, 
@@ -23,7 +24,7 @@ public class CmdWarFactionSetColor implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return WarManager.instance().getLedFactionNames(sender);
+            return WarRegistry.instance().getLedFactionNames(sender);
         }
         return null;
     }
@@ -38,7 +39,7 @@ public class CmdWarFactionSetColor implements UnitedCommandExecutor {
 
         var player = (Player) sender;
 
-        var faction = WarManager.instance().getWarFaction(args[0]);
+        var faction = WarRegistry.instance().getWarFaction(args[0]);
         if (faction == null) {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;

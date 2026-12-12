@@ -1,40 +1,18 @@
 package org.unitedlands.wars.managers;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.unitedlands.unitedlands.classes.Citizen;
-import org.unitedlands.unitedlands.classes.Coordinates;
 import org.unitedlands.unitedlands.classes.GeopolAttribute;
 import org.unitedlands.unitedlands.classes.GeopolObject;
-import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
-import org.unitedlands.wars.classes.warcondition.WarConditionLastFactionAlive;
-import org.unitedlands.wars.classes.warcondition.WarConditionOwnAllWarZones;
-import org.unitedlands.wars.classes.warcondition.WarConditionOwnMinimumWarZones;
-import org.unitedlands.wars.classes.warcondition.WarConditionOwnNoWarZones;
-import org.unitedlands.wars.classes.warcondition.WarConditionReachScore;
-import org.unitedlands.wars.classes.warcondition.WarCondition;
-import org.unitedlands.wars.classes.wargoal.WarGoalClaimDispute;
-import org.unitedlands.wars.classes.wargoal.WarGoalConquest;
-import org.unitedlands.wars.classes.wargoal.WarGoalRevolt;
-import org.unitedlands.wars.classes.wargoal.WarGoalSkirmish;
-import org.unitedlands.wars.classes.wargoal.WarGoalSubjugation;
 import org.unitedlands.wars.classes.wargoal.WarGoal;
 import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.events.WarEndEvent;
@@ -48,46 +26,19 @@ public class WarManager {
 
     private static WarManager instance;
 
-    public static final String DRAW = "DRAW";
-    private static final Pattern FACTION_NAME_PATTERN = Pattern.compile("[A-Za-z0-9_]{3,24}");
-    private static final Pattern WAR_TITLE_PATTERN = Pattern.compile("[A-Za-z0-9_'\\-]{3,40}");
-
     public static WarManager instance() {
         return instance;
     }
 
     private final DatabaseManager databaseManager;
-
-    private Map<String, WarGoal> warGoals = new HashMap<>();
-    private Map<String, WarCondition> warConditions = new HashMap<>();
-
-    private Map<UUID, War> pendingWars = new HashMap<>();
-    private Map<UUID, War> activeWars = new HashMap<>();
-    private Map<UUID, WarFaction> warFactions = new HashMap<>();
-    private Map<UUID, WarZone> warZones = new HashMap<>();
+    private final WarRegistry registry;
 
     private final Set<UUID> refreshingPlayers = new HashSet<>();
 
-    public WarManager(DatabaseManager databaseManager) {
+    public WarManager(DatabaseManager databaseManager, WarRegistry registry) {
         instance = this;
         this.databaseManager = databaseManager;
-
-        initializeWarGoals();
-        initializeWarConditions();
-    }
-
-    private void initializeWarGoals() {
-        for (var warGoal : List.of(new WarGoalSkirmish(), new WarGoalRevolt(), new WarGoalClaimDispute(), new WarGoalConquest(),
-                new WarGoalSubjugation())) {
-            warGoals.put(warGoal.getId(), warGoal);
-        }
-    }
-
-    private void initializeWarConditions() {
-        for (var warCondition : List.of(new WarConditionReachScore(), new WarConditionOwnNoWarZones(), new WarConditionOwnMinimumWarZones(),
-                new WarConditionOwnAllWarZones(), new WarConditionLastFactionAlive())) {
-            warConditions.put(warCondition.getId(), warCondition);
-        }
+        this.registry = registry;
     }
 
     public void loadWars() {
@@ -119,16 +70,10 @@ public class WarManager {
                 // No need to load ended wars into memory
                 continue;
             }
-            var renamed = ensureUniqueWarTitle(war);
-            if (war.isActive()) {
-                activeWars.put(war.getUuid(), war);
-            } else {
-                pendingWars.put(war.getUuid(), war);
-            }
-            if (renamed)
+            if (registry.addWar(war))
                 databaseManager.getWarService().save(war);
         }
-        United.logger().info("Loaded " + getWars().size() + " war(s) from the database.", "UnitedWars");
+        United.logger().info("Loaded " + registry.getWars().size() + " war(s) from the database.", "UnitedWars");
 
     }
 
@@ -139,7 +84,7 @@ public class WarManager {
                 // Faction belongs to an ended war
                 continue;
             }
-            if (addWarFaction(faction))
+            if (registry.addWarFaction(faction))
                 databaseManager.getWarFactionService().save(faction);
         }
         United.logger().info("Loaded " + loadedWarFactions.size() + " war faction(s) from the database.", "UnitedWars");
@@ -159,25 +104,25 @@ public class WarManager {
                 settlementZone.generateAreas();
                 if (war.isActive())
                     settlementZone.renderMarkers();
-                addWarZone(settlementZone);
+                registry.addWarZone(settlementZone);
                 break;
             case "region":
                 var regionZone = zone.asRegiontWarZone();
                 regionZone.generateAreas();
                 if (war.isActive())
                     regionZone.renderMarkers();
-                addWarZone(regionZone);
+                registry.addWarZone(regionZone);
                 break;
             case "warcamp":
                 var warcampZone = zone.asWarcampWarZone();
                 warcampZone.generateAreas();
                 if (war.isActive())
                     warcampZone.renderMarkers();
-                addWarZone(warcampZone);
+                registry.addWarZone(warcampZone);
                 break;
             }
 
-            var cachedZone = getWarZone(zone.getUuid());
+            var cachedZone = registry.getWarZone(zone.getUuid());
             if (cachedZone != null)
                 cachedZone.setStateChanged(false);
         }
@@ -188,14 +133,14 @@ public class WarManager {
     public void handleWars() {
 
         var now = System.currentTimeMillis();
-        var expiredWars = pendingWars.values().stream().filter(w -> w.getScheduledEndTime() < now).toList();
+        var expiredWars = registry.getPendingWars().stream().filter(w -> w.getScheduledEndTime() < now).toList();
         for (var expiredWar : expiredWars) {
             United.logger().warning("War " + expiredWar.getTitle() + " passed its scheduled end before it could start, ending it as a draw.", "UnitedWars");
             endWar(expiredWar);
         }
 
         Set<War> dueWars = new HashSet<>();
-        for (War war : pendingWars.values()) {
+        for (War war : registry.getPendingWars()) {
             if (war.canBeStarted()) {
                 dueWars.add(war);
             }
@@ -214,8 +159,7 @@ public class WarManager {
         }
 
         for (var startingWar : startingWars) {
-            pendingWars.remove(startingWar.getUuid());
-            activeWars.put(startingWar.getUuid(), startingWar);
+            registry.activateWar(startingWar);
         }
 
         for (War war : startingWars) {
@@ -223,7 +167,7 @@ public class WarManager {
         }
 
         Set<War> endingWars = new HashSet<>();
-        for (War war : activeWars.values()) {
+        for (War war : registry.getActiveWars()) {
             war.awardActivityScores();
             if (war.canBeEnded()) {
                 endingWars.add(war);
@@ -231,7 +175,7 @@ public class WarManager {
         }
 
         for (var endingWar : endingWars) {
-            activeWars.remove(endingWar.getUuid());
+            registry.removeWar(endingWar);
         }
 
         for (War war : endingWars) {
@@ -242,11 +186,11 @@ public class WarManager {
     }
 
     public void saveChangedData() {
-        for (var war : getWars())
+        for (var war : registry.getWars())
             databaseManager.getWarService().saveIfChanged(war);
-        for (var warZone : warZones.values())
+        for (var warZone : registry.getWarZones())
             databaseManager.getWarZoneService().saveIfChanged(warZone);
-        for (var warFaction : warFactions.values())
+        for (var warFaction : registry.getWarFactions())
             databaseManager.getWarFactionService().saveIfChanged(warFaction);
     }
 
@@ -265,13 +209,13 @@ public class WarManager {
             return new WarGoal.ValidationResult(false, message);
         }
 
-        pendingWars.put(war.getUuid(), war);
+        registry.addWar(war);
 
         // Cache war factions and war zones
         for (var faction : war.getWarFactions())
-            addWarFaction(faction);
+            registry.addWarFaction(faction);
         for (var zone : war.getWarZones())
-            addWarZone(zone);
+            registry.addWarZone(zone);
 
         // Create database records
         for (var faction : war.getWarFactions())
@@ -346,11 +290,11 @@ public class WarManager {
             if (faction.getWarCampLocation() != null)
                 WarcampUtils.removeWarcamp(faction.getWarCampLocation());
 
-            warFactions.remove(faction.getUuid());
+            registry.removeWarFaction(faction);
             databaseManager.getWarFactionService().deleteAsync(faction);
         }
         for (var zone : war.getWarZones()) {
-            warZones.remove(zone.getUuid());
+            registry.removeWarZone(zone);
             databaseManager.getWarZoneService().deleteAsync(zone);
         }
 
@@ -361,8 +305,7 @@ public class WarManager {
                 warZone.restoreGriefZone();
         }
 
-        activeWars.remove(war.getUuid());
-        pendingWars.remove(war.getUuid());
+        registry.removeWar(war);
 
         databaseManager.getWarService().save(war);
 
@@ -373,14 +316,6 @@ public class WarManager {
         (new WarEndEvent(war)).callEvent();
     }
 
-    public boolean anyWarsPending() {
-        return pendingWars.size() > 0;
-    }
-
-    public boolean anyWarsActive() {
-        return activeWars.size() > 0;
-    }
-
     public void validateMetaData(Player player) {
         WarMetaDataManager.instance().validateWarLivesMetaData(player);
         WarMetaDataManager.instance().validateFactionPermissions(player);
@@ -389,7 +324,7 @@ public class WarManager {
 
     public boolean updatePlayerLists() {
         boolean changed = false;
-        for (var war : getWars()) {
+        for (var war : registry.getWars()) {
             if (war.refreshOnlinePlayerFactions())
                 changed = true;
         }
@@ -401,7 +336,7 @@ public class WarManager {
             return false;
         try {
             boolean changed = false;
-            for (var war : getWars()) {
+            for (var war : registry.getWars()) {
                 if (war.refreshPlayer(player))
                     changed = true;
             }
@@ -411,196 +346,16 @@ public class WarManager {
         }
     }
 
-    public List<String> getLedFactionNames(CommandSender sender) {
-        if (!(sender instanceof Player player))
-            return null;
-        return warFactions.values().stream()
-                .filter(f -> f.isFactionLeader(player.getUniqueId()))
-                .map(WarFaction::getName)
-                .toList();
-    }
-
-    public boolean isCitizenInActiveWar(Citizen citizen) {
-        return activeWars.values().stream().anyMatch(w -> w.isCitizenParticipant(citizen));
-    }
-
     public GeopolAttribute getMobilisation(GeopolObject geopolObject) {
         return geopolObject.getAttribute("MOBILIZATION");
     }
 
-    public boolean isWarTarget(UUID geopolObjectId) {
-        return getWars().stream().anyMatch(w -> !Boolean.TRUE.equals(w.hasEnded()) && geopolObjectId.equals(w.getWarTargetId()));
-    }
-
-    public List<String> getWarGoalIds() {
-        return warGoals.keySet().stream().collect(Collectors.toList());
-    }
-
-    public WarGoal getWarGoal(String id) {
-        return warGoals.get(id);
-    }
-
-    public WarCondition getWarCondition(String id) {
-        return warConditions.get(id);
-    }
-
-    public Collection<War> getWars() {
-        var allWars = new ArrayList<>(activeWars.values());
-        allWars.addAll(pendingWars.values());
-        return allWars;
-    }
-
-    public boolean isInWar(GeopolObject geopolObject) {
-        if (geopolObject == null)
-            return false;
-        return getWars().stream().anyMatch(w -> !Boolean.TRUE.equals(w.hasEnded()) && w.isParticipant(geopolObject));
-    }
-
-    public Collection<War> getActiveWars() {
-        return activeWars.values();
-    }
-
-    public Collection<War> getPendingWars() {
-        return pendingWars.values();
-    }
-
-    public War getWar(UUID id) {
-        if (pendingWars.containsKey(id))
-            return pendingWars.get(id);
-        if (activeWars.containsKey(id))
-            return activeWars.get(id);
-        return null;
-    }
-
-    public boolean isValidWarTitle(String title) {
-        return title != null && WAR_TITLE_PATTERN.matcher(title).matches();
-    }
-
-    public boolean isWarTitleAvailable(String title, War except) {
-        return getWars().stream().noneMatch(w -> w != except && title.equalsIgnoreCase(w.getTitle()));
-    }
-
-    private boolean ensureUniqueWarTitle(War war) {
-        var base = war.getTitle();
-        if (base == null || isWarTitleAvailable(base, war))
-            return false;
-
-        var suffix = 2;
-        while (!isWarTitleAvailable(base + "_" + suffix, war))
-            suffix++;
-
-        United.logger().info("War title " + base + " is already in use, renaming to " + base + "_" + suffix, "UnitedWars");
-        war.setTitle(base + "_" + suffix);
-        return true;
-    }
-
-    public War getWar(String title) {
-        var pending = pendingWars.values().stream().filter(w -> title.equalsIgnoreCase(w.getTitle())).findFirst().orElse(null);
-        if (pending != null)
-            return pending;
-        var active = activeWars.values().stream().filter(w -> title.equalsIgnoreCase(w.getTitle())).findFirst().orElse(null);
-        if (active != null)
-            return active;
-        return null;
-    }
-
-    public List<String> getPendingWarTitles() {
-        return pendingWars.values().stream().map(War::getTitle).collect(Collectors.toList());
-    }
-
-    public List<String> getActiveWarTitles() {
-        return activeWars.values().stream().map(War::getTitle).collect(Collectors.toList());
-    }
-
-    public List<String> getWarTitles() {
-        var titles = getPendingWarTitles();
-        titles.addAll(getActiveWarTitles());
-        return titles;
-    }
-
-    public boolean addWarFaction(WarFaction faction) {
-        var renamed = ensureUniqueFactionName(faction);
-        warFactions.put(faction.getUuid(), faction);
-        return renamed;
-    }
-
-    public boolean isValidFactionName(String name) {
-        return name != null && FACTION_NAME_PATTERN.matcher(name).matches();
-    }
-
-    public boolean isFactionNameAvailable(String name, WarFaction except) {
-        if (name.equalsIgnoreCase(DRAW))
-            return false;
-        return warFactions.values().stream().noneMatch(f -> f != except && name.equalsIgnoreCase(f.getName()));
-    }
-
-    private boolean ensureUniqueFactionName(WarFaction faction) {
-        var base = faction.getName();
-        if (isFactionNameAvailable(base, faction))
-            return false;
-
-        var suffix = 2;
-        while (!isFactionNameAvailable(base + "_" + suffix, faction))
-            suffix++;
-
-        United.logger().info("Faction name " + base + " is already in use, renaming to " + base + "_" + suffix, "UnitedWars");
-        faction.setName(base + "_" + suffix);
-        return true;
-    }
-
-    public void removeWarFaction(WarFaction faction) {
-        warFactions.remove(faction.getUuid());
-    }
-
-    public List<String> getWarFactionNames() {
-        return warFactions.values().stream().map(WarFaction::getName).toList();
-    }
-
-    public WarFaction getWarFaction(UUID id) {
-        return warFactions.get(id);
-    }
-
-    public WarFaction getWarFaction(String name) {
-        return warFactions.values().stream().filter(f -> name.equalsIgnoreCase(f.getName())).findFirst().orElse(null);
-    }
-
-    public void addWarZone(WarZone warZone) {
-        warZones.put(warZone.getUuid(), warZone);
-    }
-
-    public Collection<WarZone> getWarZones() {
-        return warZones.values();
-    }
-
-    public WarZone findOverlappingWarZone(Collection<WarZone> zones, UUID ownWarId) {
-        for (var existing : warZones.values()) {
-            if (ownWarId.equals(existing.getWarId()))
-                continue;
-            for (var zone : zones) {
-                if (zone.getArea().stream().anyMatch(existing::isInArea))
-                    return existing;
-            }
-        }
-        return null;
-    }
-
-    public WarZone getWarZoneOf(UUID geopolObjectId, UUID ownWarId) {
-        return warZones.values().stream()
-                .filter(z -> geopolObjectId.equals(z.getGeopolObjectId()))
-                .filter(z -> ownWarId == null || !ownWarId.equals(z.getWarId()))
-                .findFirst().orElse(null);
-    }
-
     public void addWarZoneToWar(War war, WarZone warZone) {
         war.addWarZone(warZone);
-        addWarZone(warZone);
+        registry.addWarZone(warZone);
 
         databaseManager.getWarZoneService().insert(warZone);
         databaseManager.getWarService().save(war);
-    }
-
-    public void removeWarZone(WarZone warZone) {
-        warZones.remove(warZone.getUuid());
     }
 
     public void removeWarZoneFromWar(War war, WarZone warZone) {
@@ -610,60 +365,8 @@ public class WarManager {
             warZone.restoreGriefZone();
 
         war.removeWarZone(warZone);
-        removeWarZone(warZone);
+        registry.removeWarZone(warZone);
         databaseManager.getWarZoneService().deleteAsync(warZone);
-    }
-
-    public WarZone getWarZone(UUID id) {
-        return warZones.get(id);
-    }
-
-    public WarZone getWarZone(Coordinates coords) {
-        return warZones.values().stream().filter(z -> z.isInArea(coords)).findAny().orElse(null);
-    }
-
-    public boolean isLocationInWarZone(Location location) {
-        var coords = CoordinateUtils.locationToChunkCoordinates(location);
-        return isChunkInWarZone(coords);
-    }
-
-    public boolean isChunkInWarZone(Coordinates coords) {
-        return warZones.values().stream().anyMatch(z -> z.isInArea(coords));
-    }
-
-    public boolean isLocationInActivePlayerWarzone(Player player, Location location) {
-        if (!anyWarsActive())
-            return false;
-
-        var coords = CoordinateUtils.locationToChunkCoordinates(location);
-        for (var war : activeWars.values()) {
-            if (war.isPlayerInWar(player) && war.hasChunkInWarZone(coords))
-                return true;
-        }
-        return false;
-    }
-
-    public Set<War> getPendingPlayerWars(Player player) {
-        return pendingWars.values().stream().filter(w -> w.isPlayerInWar(player)).collect(Collectors.toSet());
-    }
-
-    public Set<War> getActivePlayerWars(Player player) {
-        return activeWars.values().stream().filter(w -> w.isPlayerInWar(player)).collect(Collectors.toSet());
-    }
-
-    public Set<War> getPlayerWars(Player player) {
-        var wars = getPendingPlayerWars(player);
-        wars.addAll(getActivePlayerWars(player));
-        return wars;
-    }
-
-    public WarZone getActivePlayerWarZone(Player player, Coordinates coords) {
-        var warZone = getWarZone(coords);
-        if (warZone != null) {
-            if (getActivePlayerWars(player).stream().anyMatch(w -> w.hasChunkInWarZone(coords)))
-                return warZone;
-        }
-        return null;
     }
 
     public DatabaseManager getDatabaseManager() {

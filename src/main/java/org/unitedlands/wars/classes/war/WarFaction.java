@@ -16,7 +16,7 @@ import org.unitedlands.libs.ormlite.field.DatabaseField;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.unitedlands.utils.ColorUtils;
 import org.unitedlands.unitedlands.utils.SerializationUtils;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.utils.GeopolUtils;
 import org.unitedlands.wars.utils.ReferenceSet;
 
@@ -97,7 +97,7 @@ public class WarFaction implements Identifiable, TrackedEntity {
 
     public War getWar() {
         if (war == null && warId != null)
-            war = WarManager.instance().getWar(warId);
+            war = WarRegistry.instance().getWar(warId);
         return war;
     }
 

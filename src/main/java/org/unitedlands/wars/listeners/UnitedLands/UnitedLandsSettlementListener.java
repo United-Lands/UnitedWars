@@ -18,6 +18,7 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedListener
 public class UnitedLandsSettlementListener implements Listener {
@@ -25,7 +26,7 @@ public class UnitedLandsSettlementListener implements Listener {
     @EventHandler
     public void onSettlementKeepInventory(SettlementKeepInventoryEvent event) {
         var coords = event.getSettlementChunk().getCoordinates();
-        if (WarManager.instance().getActiveWars().stream().anyMatch(w -> w.hasChunkInWarZone(coords)))
+        if (WarRegistry.instance().getActiveWars().stream().anyMatch(w -> w.hasChunkInWarZone(coords)))
             event.setCancelled(true);
     }
 
@@ -43,7 +44,7 @@ public class UnitedLandsSettlementListener implements Listener {
         Set<War> warsToEnd = new LinkedHashSet<>();
         Set<War> affectedWars = new LinkedHashSet<>();
 
-        for (var war : new ArrayList<>(WarManager.instance().getWars())) {
+        for (var war : new ArrayList<>(WarRegistry.instance().getWars())) {
 
             if (Boolean.TRUE.equals(war.hasEnded()))
                 continue;

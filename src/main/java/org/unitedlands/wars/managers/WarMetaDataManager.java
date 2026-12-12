@@ -44,7 +44,7 @@ public class WarMetaDataManager {
         for (var entry : citizenMeta.entrySet()) {
             if (entry.getKey().startsWith(WAR_LIVES_KEY)) {
                 var warId = parseWarId(entry.getKey());
-                if (warId == null || WarManager.instance().getWar(warId) == null) {
+                if (warId == null || WarRegistry.instance().getWar(warId) == null) {
                     oldWarLivesMetas.add(entry.getKey());
                 }
             }
@@ -56,7 +56,7 @@ public class WarMetaDataManager {
 
         // Add wars that have been registered while the player was offline
         ArrayList<IntegerMetaDataField> newWarLivesMetas = new ArrayList<>();
-        var playerWars = WarManager.instance().getPlayerWars(player);
+        var playerWars = WarRegistry.instance().getPlayerWars(player);
         for (War war : playerWars) {
             var warKey = getWarLivesMetaKey(war.getUuid());
             if (!citizenMeta.containsKey(warKey)) {
@@ -195,7 +195,7 @@ public class WarMetaDataManager {
                     continue;
 
                 try {
-                    var faction = WarManager.instance().getWarFaction(UUID.fromString(factionPerm[1]));
+                    var faction = WarRegistry.instance().getWarFaction(UUID.fromString(factionPerm[1]));
                     if (faction == null) {
                         permsToRemove.add(perm);
                     }

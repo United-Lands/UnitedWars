@@ -3,7 +3,7 @@ package org.unitedlands.wars.classes.infoscreens;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.war.War;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 import net.kyori.adventure.audience.Audience;
 
@@ -29,7 +29,7 @@ public class WarEndInfoScreen extends UnitedWarInfoScreen {
             addComponent(viewer, "winner", "info-screens.war-end.winner", UnitedWars.instance(), faction.getColoredCleanName(), faction.getRole().toString());
 
             if (war.getWinningCondition() != null) {
-                var condition = WarManager.instance().getWarCondition(war.getWinningCondition());
+                var condition = WarRegistry.instance().getWarCondition(war.getWinningCondition());
                 addComponent(viewer, "win-condition", "info-screens.war-end.win-condition", UnitedWars.instance(), condition.getDescription(viewer));
             } else {
                 addComponent(viewer, "win-condition", "info-screens.war-end.win-by-highest-score", UnitedWars.instance());

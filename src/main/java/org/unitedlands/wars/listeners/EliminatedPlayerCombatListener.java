@@ -18,7 +18,7 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarNpc;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 
 @UnitedListener
@@ -36,7 +36,7 @@ public class EliminatedPlayerCombatListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent event) {
 
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
         if (!(event.getEntity() instanceof LivingEntity victim))
             return;
@@ -63,7 +63,7 @@ public class EliminatedPlayerCombatListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onNpcTarget(EntityTargetLivingEntityEvent event) {
 
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
         if (!(event.getTarget() instanceof Player target))
             return;
@@ -76,7 +76,7 @@ public class EliminatedPlayerCombatListener implements Listener {
     private void handlePlayerAttacksPlayer(EntityDamageByEntityEvent event, Player attacker, Player victim) {
 
         War blockingWar = null;
-        for (var war : WarManager.instance().getActivePlayerWars(victim)) {
+        for (var war : WarRegistry.instance().getActivePlayerWars(victim)) {
 
             var victimFaction = war.getPlayerFaction(victim);
             var attackerFaction = war.getPlayerFaction(attacker);

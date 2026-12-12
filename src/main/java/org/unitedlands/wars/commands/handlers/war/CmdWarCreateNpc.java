@@ -14,7 +14,7 @@ import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.classes.war.WarNpc;
 import org.unitedlands.wars.commands.CmdWar;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedSubCommand(
     parent = CmdWar.class, 
@@ -34,9 +34,9 @@ public class CmdWarCreateNpc implements UnitedCommandExecutor {
         if (!(sender instanceof Player player))
             return null;
         if (args.length == 1)
-            return WarManager.instance().getActivePlayerWars(player).stream().map(War::getTitle).toList();
+            return WarRegistry.instance().getActivePlayerWars(player).stream().map(War::getTitle).toList();
         if (args.length == 2) {
-            var war = WarManager.instance().getWar(args[0]);
+            var war = WarRegistry.instance().getWar(args[0]);
             if (war != null)
                 return war.getWarFactions().stream().map(WarFaction::getName).toList();
         }
@@ -54,7 +54,7 @@ public class CmdWarCreateNpc implements UnitedCommandExecutor {
         }
 
         var player = (Player) sender;
-        var war = WarManager.instance().getWar(args[0]);
+        var war = WarRegistry.instance().getWar(args[0]);
         if (war == null) {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;
@@ -64,7 +64,7 @@ public class CmdWarCreateNpc implements UnitedCommandExecutor {
             return;
         }
 
-        var faction = WarManager.instance().getWarFaction(args[1]);
+        var faction = WarRegistry.instance().getWarFaction(args[1]);
         if (faction == null || !war.equals(faction.getWar())) {
             United.messenger().send(sender, "errors.object-not-found", args[1]);
             return;

@@ -30,7 +30,7 @@ import org.unitedlands.wars.classes.war.WarScoreType;
 import org.unitedlands.wars.events.WarLivesUpdateEvent;
 import org.unitedlands.wars.events.WarScoreEvent;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.managers.PlayerWarStatsManager.WarStatType;
 
@@ -40,7 +40,7 @@ public class PlayerDeathListener implements Listener {
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
 
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
 
         var victim = event.getEntity();
@@ -51,7 +51,7 @@ public class PlayerDeathListener implements Listener {
         }
 
         // Check if the victim is in a war
-        var victimWars = WarManager.instance().getActivePlayerWars(victim);
+        var victimWars = WarRegistry.instance().getActivePlayerWars(victim);
         if (victimWars == null || victimWars.isEmpty()) {
             return;
         }
@@ -181,7 +181,7 @@ public class PlayerDeathListener implements Listener {
 
     private void deductWarLife(War war, Player victim, WarFaction victimFaction, int oldLives, int newLives) {
 
-        if (WarManager.instance().getWar(war.getUuid()) == null)
+        if (WarRegistry.instance().getWar(war.getUuid()) == null)
             return;
 
         WarLivesUpdateEvent warLivesUpdateEvent = new WarLivesUpdateEvent(war, victim, victimFaction, oldLives, newLives);

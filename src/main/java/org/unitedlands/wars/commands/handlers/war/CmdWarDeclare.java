@@ -16,6 +16,7 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.commands.CmdWar;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarValidator;
 import org.unitedlands.wars.managers.WarValidator.DeclarationChecks;
 import org.unitedlands.wars.utils.GeopolUtils;
@@ -60,7 +61,7 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
             return;
         }
 
-        var warGoal = WarManager.instance().getWarGoal(warGoalId);
+        var warGoal = WarRegistry.instance().getWarGoal(warGoalId);
         if (warGoal == null) {
             United.messenger().send(sender, "player.war.book.unknown-war-goal", warGoalId);
             return;
@@ -81,11 +82,11 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
         }
 
         var warName = WarBookUtils.getWarName(heldItem);
-        if (!WarManager.instance().isValidWarTitle(warName)) {
+        if (!WarRegistry.instance().isValidWarTitle(warName)) {
             United.messenger().send(sender, "player.war.declare.title-invalid");
             return;
         }
-        if (!WarManager.instance().isWarTitleAvailable(warName, null)) {
+        if (!WarRegistry.instance().isWarTitleAvailable(warName, null)) {
             United.messenger().send(sender, "player.war.declare.title-in-use", warName);
             return;
         }

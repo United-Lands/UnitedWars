@@ -11,7 +11,7 @@ import org.unitedlands.unitedlands.classes.Citizen;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.MilitaryRankManager;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedSubCommand(
     parent = CmdWarMilitaryRank.class,
@@ -70,7 +70,7 @@ public class CmdWarMilitaryRankRemove implements UnitedCommandExecutor {
             return;
         }
 
-        if (WarManager.instance().isCitizenInActiveWar(targetCitizen)) {
+        if (WarRegistry.instance().isCitizenInActiveWar(targetCitizen)) {
             United.messenger().send(sender, "player.military-rank.in-active-war", targetCitizen.getName());
             return;
         }

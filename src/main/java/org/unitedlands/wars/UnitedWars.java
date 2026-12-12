@@ -18,6 +18,7 @@ import org.unitedlands.wars.managers.SiegeChunkDisplayManager;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarImmunityManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.managers.WarValidator;
 import org.unitedlands.wars.schedulers.WarScheduler;
@@ -88,7 +89,8 @@ public class UnitedWars extends JavaPlugin {
         databaseManager = new DatabaseManager();
         databaseManager.initialize();
 
-        new WarManager(databaseManager);
+        var warRegistry = new WarRegistry();
+        new WarManager(databaseManager, warRegistry);
         new MercenaryManager(databaseManager);
         new SiegeManager(databaseManager);
         new PlayerWarStatsManager(databaseManager);

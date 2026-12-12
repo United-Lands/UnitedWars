@@ -14,7 +14,7 @@ import org.unitedlands.annotations.UnitedListener;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedListener
 public class PlayerActionListener implements Listener {
@@ -26,7 +26,7 @@ public class PlayerActionListener implements Listener {
 
             Player player = (Player) event.getEntity().getShooter();
 
-            if (!WarManager.instance().isLocationInActivePlayerWarzone(player, event.getLocation()))
+            if (!WarRegistry.instance().isLocationInActivePlayerWarzone(player, event.getLocation()))
                 return;
 
             var type = event.getEntityType().toString();
@@ -48,7 +48,7 @@ public class PlayerActionListener implements Listener {
 
         Player player = (Player) event.getPlayer();
 
-        if (!WarManager.instance().isLocationInActivePlayerWarzone(player, player.getLocation()))
+        if (!WarRegistry.instance().isLocationInActivePlayerWarzone(player, player.getLocation()))
             return;
 
         var type = event.getItem().getType().toString();
@@ -69,7 +69,7 @@ public class PlayerActionListener implements Listener {
         if (event.getEntity() instanceof Player) {
 
             var player = (Player) event.getEntity();
-            if (!WarManager.instance().isLocationInActivePlayerWarzone(player, player.getLocation()))
+            if (!WarRegistry.instance().isLocationInActivePlayerWarzone(player, player.getLocation()))
                 return;
 
             if (event.isGliding()) {
@@ -85,7 +85,7 @@ public class PlayerActionListener implements Listener {
     public void onRipTide(PlayerRiptideEvent event) {
 
         var player = (Player) event.getPlayer();
-        if (!WarManager.instance().isLocationInActivePlayerWarzone(player, player.getLocation()))
+        if (!WarRegistry.instance().isLocationInActivePlayerWarzone(player, player.getLocation()))
             return;
 
         Bukkit.getScheduler().runTaskLater(UnitedWars.instance(), () -> {

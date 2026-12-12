@@ -22,7 +22,7 @@ import org.unitedlands.wars.classes.war.SiegeChunk;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.managers.SiegeManager;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @DatabaseTable
 public class WarZone implements Identifiable, TrackedEntity {
@@ -129,7 +129,7 @@ public class WarZone implements Identifiable, TrackedEntity {
 
     public WarFaction getFaction() {
         if (faction == null && factionId != null)
-            faction = WarManager.instance().getWarFaction(factionId);
+            faction = WarRegistry.instance().getWarFaction(factionId);
         return faction;
     }
 
@@ -149,7 +149,7 @@ public class WarZone implements Identifiable, TrackedEntity {
 
     public WarFaction getOccupier() {
         if (occupier == null && occupierId != null)
-            occupier = WarManager.instance().getWarFaction(occupierId);
+            occupier = WarRegistry.instance().getWarFaction(occupierId);
         return occupier;
     }
 
@@ -161,7 +161,7 @@ public class WarZone implements Identifiable, TrackedEntity {
 
     public War getWar() {
         if (war == null && warId != null)
-            war = WarManager.instance().getWar(warId);
+            war = WarRegistry.instance().getWar(warId);
         return war;
     }
 

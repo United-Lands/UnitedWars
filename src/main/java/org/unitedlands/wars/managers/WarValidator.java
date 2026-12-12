@@ -92,7 +92,7 @@ public class WarValidator {
 
     public ValidationResult validateInvite(WarFaction faction, GeopolObject receiver) {
         var war = faction.getWar();
-        if (WarManager.instance().getWarFaction(faction.getUuid()) == null || war == null || Boolean.TRUE.equals(war.hasEnded()))
+        if (WarRegistry.instance().getWarFaction(faction.getUuid()) == null || war == null || Boolean.TRUE.equals(war.hasEnded()))
             return invalid(United.messenger().get("errors.invite.war-ended"));
 
         if (Boolean.TRUE.equals(war.isActive()) && !UnitedWarsConfig.get().allowInvitesDuringWar())
@@ -128,7 +128,7 @@ public class WarValidator {
     }
 
     private ValidationResult validateDeclarationAvailability(GeopolObject declarer, GeopolObject target) {
-        if (declarer instanceof Settlement settlement && WarManager.instance().getWarZoneOf(settlement.getUuid(), null) != null)
+        if (declarer instanceof Settlement settlement && WarRegistry.instance().getWarZoneOf(settlement.getUuid(), null) != null)
             return engagedResult(settlement);
 
         return validateAvailability(target, null);
@@ -139,21 +139,21 @@ public class WarValidator {
         if (!targetResult.valid())
             return targetResult;
 
-        var warManager = WarManager.instance();
+        var registry = WarRegistry.instance();
 
         if (geopolObject instanceof Settlement settlement) {
-            if (warManager.getWarZoneOf(settlement.getUuid(), ownWarId) != null)
+            if (registry.getWarZoneOf(settlement.getUuid(), ownWarId) != null)
                 return engagedResult(settlement);
             var region = settlement.getRegion();
-            if (region != null && warManager.getWarZoneOf(region.getUuid(), ownWarId) != null)
+            if (region != null && registry.getWarZoneOf(region.getUuid(), ownWarId) != null)
                 return engagedResult(region);
         }
 
         if (geopolObject instanceof Region region) {
-            if (warManager.getWarZoneOf(region.getUuid(), ownWarId) != null)
+            if (registry.getWarZoneOf(region.getUuid(), ownWarId) != null)
                 return engagedResult(region);
             for (var settlement : region.getSettlements()) {
-                if (warManager.getWarZoneOf(settlement.getUuid(), ownWarId) != null)
+                if (registry.getWarZoneOf(settlement.getUuid(), ownWarId) != null)
                     return engagedResult(settlement);
             }
         }
@@ -169,7 +169,7 @@ public class WarValidator {
     }
 
     private ValidationResult validateZoneOverlap(War war) {
-        var overlappingZone = WarManager.instance().findOverlappingWarZone(war.getWarZones(), war.getUuid());
+        var overlappingZone = WarRegistry.instance().findOverlappingWarZone(war.getWarZones(), war.getUuid());
         if (overlappingZone == null)
             return valid();
 
@@ -188,7 +188,7 @@ public class WarValidator {
                 conflictingTargetIds.add(settlement.getUuid());
         }
 
-        for (var war : WarManager.instance().getWars()) {
+        for (var war : WarRegistry.instance().getWars()) {
             if (war.getUuid().equals(ownWarId) || Boolean.TRUE.equals(war.hasEnded()))
                 continue;
             if (conflictingTargetIds.contains(war.getWarTargetId()))

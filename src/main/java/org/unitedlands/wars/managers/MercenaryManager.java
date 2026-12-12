@@ -26,7 +26,7 @@ public class MercenaryManager {
     }
 
     public String validateMercenary(WarFaction faction, Citizen citizen, Player player) {
-        if (WarManager.instance().getWarFaction(faction.getUuid()) == null)
+        if (WarRegistry.instance().getWarFaction(faction.getUuid()) == null)
             return "faction-gone";
         if (faction.getMercenaries().contains(citizen))
             return "already-mercenary";
@@ -34,7 +34,7 @@ public class MercenaryManager {
             return "limit-reached";
         if (citizen.hasSettlement() && faction.getWar().isParticipant(citizen.getSettlement()))
             return "participant";
-        if (!WarManager.instance().getPlayerWars(player).isEmpty())
+        if (!WarRegistry.instance().getPlayerWars(player).isEmpty())
             return "player-in-war";
         if (!MilitaryRankManager.instance().hasMilitaryRank(citizen))
             return "no-military-rank";

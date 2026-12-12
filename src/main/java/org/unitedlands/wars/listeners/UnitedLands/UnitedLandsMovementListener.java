@@ -11,18 +11,18 @@ import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.managers.SiegeManager;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedListener
 public class UnitedLandsMovementListener implements Listener {
 
     @EventHandler
     public void onEnterSettlement(PlayerEnterSettlementEvent event) {
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
         var coords = CoordinateUtils.locationToChunkCoordinates(event.getLocation());
 
-        if (WarManager.instance().isChunkInWarZone(coords)) {
+        if (WarRegistry.instance().isChunkInWarZone(coords)) {
             United.messenger().send(event.getPlayer(), "player.war-zone.entering");
         }
     }
@@ -30,13 +30,13 @@ public class UnitedLandsMovementListener implements Listener {
     @EventHandler
     public void onChangeChunk(PlayerChangeChunkEvent event) {
 
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
 
-        if (WarManager.instance().isChunkInWarZone(event.getToCoordinates())) {
+        if (WarRegistry.instance().isChunkInWarZone(event.getToCoordinates())) {
             handleElytra(event.getPlayer());
         } else {
-            if (!WarManager.instance().isChunkInWarZone(event.getFromCoordinates()))
+            if (!WarRegistry.instance().isChunkInWarZone(event.getFromCoordinates()))
                 return;
         }
 

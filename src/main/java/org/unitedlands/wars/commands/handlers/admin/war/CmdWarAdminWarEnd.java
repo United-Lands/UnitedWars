@@ -9,6 +9,7 @@ import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedSubCommand(
     parent = CmdWarAdminWar.class, 
@@ -24,17 +25,17 @@ public class CmdWarAdminWarEnd implements UnitedCommandExecutor {
     public List<String> handleTab(CommandSender sender, String[] args) {
         switch (args.length) {
             case 1:
-                return WarManager.instance().getWarTitles();
+                return WarRegistry.instance().getWarTitles();
             case 2:
-                var war = WarManager.instance().getWar(args[0]);
+                var war = WarRegistry.instance().getWar(args[0]);
                 if (war == null)
                     return null;
                 List<String> factionNames = new ArrayList<>(war.getWarFactions().stream().map(WarFaction::getName).toList());
-                factionNames.add(WarManager.DRAW);
+                factionNames.add(WarRegistry.DRAW);
                 return factionNames;
             case 3:
-                if (!args[1].equalsIgnoreCase(WarManager.DRAW)) {
-                    var faction = WarManager.instance().getWarFaction(args[1]);
+                if (!args[1].equalsIgnoreCase(WarRegistry.DRAW)) {
+                    var faction = WarRegistry.instance().getWarFaction(args[1]);
                     if (faction == null)
                         return null;
                     return faction.getWinConditions().keySet().stream().toList();
@@ -54,14 +55,14 @@ public class CmdWarAdminWarEnd implements UnitedCommandExecutor {
             return;
         }
 
-        var war = WarManager.instance().getWar(args[0]);
+        var war = WarRegistry.instance().getWar(args[0]);
         if (war == null) {
             United.messenger().send(sender, "errors.object-not-found", args[0]);
             return;
         }
 
-        if (!args[1].equalsIgnoreCase(WarManager.DRAW)) {
-            var winningFaction = WarManager.instance().getWarFaction(args[1]);
+        if (!args[1].equalsIgnoreCase(WarRegistry.DRAW)) {
+            var winningFaction = WarRegistry.instance().getWarFaction(args[1]);
             if (winningFaction == null || !war.equals(winningFaction.getWar())) {
                 United.messenger().send(sender, "errors.object-not-found", args[1]);
                 return;

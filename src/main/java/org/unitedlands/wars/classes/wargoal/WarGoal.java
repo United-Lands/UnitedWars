@@ -27,6 +27,7 @@ import org.unitedlands.wars.events.WarInviteEvent;
 import org.unitedlands.wars.managers.MercenaryManager;
 import org.unitedlands.wars.managers.WarImmunityManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.utils.RegionZoneSearch;
 
 public abstract class WarGoal {
@@ -147,7 +148,7 @@ public abstract class WarGoal {
     }
 
     protected List<WarZone> getRegionZoneBlockers(War war, Collection<WarZone> siblingZones) {
-        List<WarZone> blockingZones = new ArrayList<>(WarManager.instance().getWarZones());
+        List<WarZone> blockingZones = new ArrayList<>(WarRegistry.instance().getWarZones());
         blockingZones.addAll(war.getWarZones());
         blockingZones.addAll(siblingZones);
         return blockingZones;
@@ -198,7 +199,7 @@ public abstract class WarGoal {
 
         for (var region : candidateRegions) {
             var zones = createRegionTargetZones(war, owningFaction, region, siblingZones);
-            if (!zones.isEmpty() && WarManager.instance().findOverlappingWarZone(zones, war.getUuid()) == null)
+            if (!zones.isEmpty() && WarRegistry.instance().findOverlappingWarZone(zones, war.getUuid()) == null)
                 return zones;
         }
 
@@ -209,7 +210,7 @@ public abstract class WarGoal {
                     zones.add(createSettlementZone(war, owningFaction, settlement));
             }
         }
-        if (WarManager.instance().findOverlappingWarZone(zones, war.getUuid()) != null)
+        if (WarRegistry.instance().findOverlappingWarZone(zones, war.getUuid()) != null)
             return new HashSet<>();
         return zones;
     }

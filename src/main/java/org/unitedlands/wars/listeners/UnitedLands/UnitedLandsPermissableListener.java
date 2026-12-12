@@ -10,7 +10,7 @@ import org.unitedlands.unitedlands.classes.events.base.PermissablePlayerDamageEv
 import org.unitedlands.unitedlands.classes.events.base.PermissablePlayerDamageEvent.DamageType;
 import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
-import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedListener
 public class UnitedLandsPermissableListener implements Listener {
@@ -18,7 +18,7 @@ public class UnitedLandsPermissableListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPermissablePlayerAction(PermissablePlayerActionEvent event) {
 
-        if (!WarManager.instance().isLocationInActivePlayerWarzone(event.getPlayer(), event.getLocation()))
+        if (!WarRegistry.instance().isLocationInActivePlayerWarzone(event.getPlayer(), event.getLocation()))
             return;
 
         switch (event.getPermissionType()) {
@@ -53,12 +53,12 @@ public class UnitedLandsPermissableListener implements Listener {
             return;
         if (!(event.getTarget() instanceof Player victim))
             return;
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
 
         var coords = CoordinateUtils.locationToChunkCoordinates(event.getLocation());
 
-        for (var war : WarManager.instance().getActiveWars()) {
+        for (var war : WarRegistry.instance().getActiveWars()) {
             if (!war.hasChunkInWarZone(coords))
                 continue;
 

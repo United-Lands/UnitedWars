@@ -22,6 +22,7 @@ import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.schedulers.WarScheduler;
 import org.unitedlands.wars.utils.WarBookUtils;
 
@@ -53,7 +54,7 @@ public class ServerEventListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         WarManager.instance().validateMetaData(event.getPlayer());
-        if (!WarManager.instance().anyWarsPending() && !WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsPending() && !WarRegistry.instance().anyWarsActive())
             return;
         WarManager.instance().updatePlayerLists();
         SiegeManager.instance().updateSieges();
@@ -61,7 +62,7 @@ public class ServerEventListener implements Listener {
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        if (!WarManager.instance().anyWarsPending() && !WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsPending() && !WarRegistry.instance().anyWarsActive())
             return;
 
         SiegeManager.instance().removePlayerFromAllSiegeChunks(event.getPlayer());
@@ -75,14 +76,14 @@ public class ServerEventListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerDeath(PlayerDeathEvent event) {
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
         SiegeManager.instance().removePlayerFromAllSiegeChunks(event.getEntity());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerRespawn(PlayerRespawnEvent event) {
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
 
         var player = event.getPlayer();
@@ -92,14 +93,14 @@ public class ServerEventListener implements Listener {
             if (!player.isOnline())
                 return;
             var coords = CoordinateUtils.locationToChunkCoordinates(player.getLocation());
-            if (WarManager.instance().isChunkInWarZone(coords))
+            if (WarRegistry.instance().isChunkInWarZone(coords))
                 SiegeManager.instance().updatePlayersInChunk(player, null, coords);
         });
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onGameModeChange(PlayerGameModeChangeEvent event) {
-        if (!WarManager.instance().anyWarsActive())
+        if (!WarRegistry.instance().anyWarsActive())
             return;
 
         var player = event.getPlayer();
@@ -109,7 +110,7 @@ public class ServerEventListener implements Listener {
                 return;
             SiegeManager.instance().removePlayerFromAllSiegeChunks(player);
             var coords = CoordinateUtils.locationToChunkCoordinates(player.getLocation());
-            if (WarManager.instance().isChunkInWarZone(coords))
+            if (WarRegistry.instance().isChunkInWarZone(coords))
                 SiegeManager.instance().updatePlayersInChunk(player, null, coords);
         });
     }

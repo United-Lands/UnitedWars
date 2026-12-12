@@ -19,6 +19,7 @@ import org.unitedlands.wars.classes.wargoal.WarGoal;
 import org.unitedlands.wars.classes.wargoal.WarGoalClaimDispute;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarRegistry;
 import org.unitedlands.wars.managers.WarValidator;
 import org.unitedlands.wars.managers.WarValidator.DeclarationChecks;
 import org.unitedlands.wars.managers.PlayerWarStatsManager.WarStatType;
@@ -56,7 +57,7 @@ public class UnitedLandsCountryListener implements Listener {
         var region = event.getRegion();
 
         if (!event.isDoubleClaim()) {
-            if (WarManager.instance().isWarTarget(region.getUuid())) {
+            if (WarRegistry.instance().isWarTarget(region.getUuid())) {
                 event.setCancelled(true);
                 United.messenger().send(event.getPlayer(), "player.war.claim-dispute.region-contested", region.getCleanName());
             }
@@ -79,7 +80,7 @@ public class UnitedLandsCountryListener implements Listener {
             return;
         }
 
-        var warGoal = WarManager.instance().getWarGoal(WarGoalClaimDispute.ID);
+        var warGoal = WarRegistry.instance().getWarGoal(WarGoalClaimDispute.ID);
 
         var title = "Claim_Dispute_" + region.getDefaultName();
         var description = attackingCountry.getCleanName() + " is fighting " + targetCountry.getCleanName() + " over control of " + region.getCleanName()
@@ -109,7 +110,7 @@ public class UnitedLandsCountryListener implements Listener {
     }
 
     private WarGoal.ValidationResult validateClaimDispute(Country country, Region region) {
-        var warGoal = WarManager.instance().getWarGoal(WarGoalClaimDispute.ID);
+        var warGoal = WarRegistry.instance().getWarGoal(WarGoalClaimDispute.ID);
         return WarValidator.instance().validateDeclaration(warGoal, country, region, DeclarationChecks.forClaimDispute());
     }
 
@@ -123,7 +124,7 @@ public class UnitedLandsCountryListener implements Listener {
         // act accordingly
 
         Set<War> warsToEnd = new LinkedHashSet<>();
-        for (var war : WarManager.instance().getWars()) {
+        for (var war : WarRegistry.instance().getWars()) {
 
             // The event might have been caused by a war that has just ended. Ignore.
             if (Boolean.TRUE.equals(war.hasEnded()))
