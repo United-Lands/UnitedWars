@@ -32,7 +32,7 @@ public class CmdWarFactionInvite implements UnitedCommandExecutor {
     public List<String> handleTab(CommandSender sender, String[] args) {
         switch (args.length) {
             case 1:
-                return WarManager.instance().getPlayerFactionNames(sender);
+                return WarManager.instance().getLedFactionNames(sender);
             case 2:
                 var options = UnitedLandsDataManager.instance().getCountryNames();
                 options.addAll(UnitedLandsDataManager.instance().getSettlementNames());

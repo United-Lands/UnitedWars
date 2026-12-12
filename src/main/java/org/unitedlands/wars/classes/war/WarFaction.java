@@ -16,7 +16,6 @@ import org.unitedlands.libs.ormlite.field.DatabaseField;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.unitedlands.utils.ColorUtils;
 import org.unitedlands.unitedlands.utils.SerializationUtils;
-import org.unitedlands.utils.United;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.utils.GeopolUtils;
 import org.unitedlands.wars.utils.ReferenceSet;
@@ -394,7 +393,6 @@ public class WarFaction implements Identifiable, TrackedEntity {
         var citizen = UnitedLandsDataManager.instance().getCitizen(playerId);
         if (citizen == null)
             return false;
-        United.logger().debug("isFactionLeader");
 
         if (citizen.hasSettlement() && this.factionLeaderId.equals(citizen.getSettlement().getUuid()) && citizen.isMayor()) {
             return true;

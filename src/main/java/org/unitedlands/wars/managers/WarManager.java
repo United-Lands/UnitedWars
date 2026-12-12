@@ -425,12 +425,11 @@ public class WarManager {
         }
     }
 
-    public List<String> getPlayerFactionNames(CommandSender sender) {
+    public List<String> getLedFactionNames(CommandSender sender) {
         if (!(sender instanceof Player player))
             return null;
-        return getPlayerWars(player).stream()
-                .map(w -> w.getPlayerFaction(player))
-                .filter(f -> f != null)
+        return warFactions.values().stream()
+                .filter(f -> f.isFactionLeader(player.getUniqueId()))
                 .map(WarFaction::getName)
                 .toList();
     }
@@ -541,11 +540,6 @@ public class WarManager {
     }
 
     public boolean citizenHasMilitaryRank(Citizen citizen) {
-
-        // Mayors and country leader always count as having a military rank
-        if (citizen.isMayor() || citizen.isLeader())
-            return true;
-
         return !getCitizenMilitaryRank(citizen).equals(DEFAULT_MILITARY_RANK);
     }
 

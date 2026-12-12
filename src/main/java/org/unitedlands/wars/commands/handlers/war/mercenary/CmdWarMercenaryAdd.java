@@ -27,7 +27,7 @@ public class CmdWarMercenaryAdd implements UnitedCommandExecutor {
     @Override
     public List<String> handleTab(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return WarManager.instance().getPlayerFactionNames(sender);
+            return WarManager.instance().getLedFactionNames(sender);
         } else if (args.length == 2) {
             return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
         }
