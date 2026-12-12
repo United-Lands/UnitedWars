@@ -19,6 +19,8 @@ import org.unitedlands.wars.classes.wargoal.WarGoal;
 import org.unitedlands.wars.classes.wargoal.WarGoalClaimDispute;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarValidator;
+import org.unitedlands.wars.managers.WarValidator.DeclarationChecks;
 import org.unitedlands.wars.managers.PlayerWarStatsManager.WarStatType;
 
 @UnitedListener
@@ -108,24 +110,7 @@ public class UnitedLandsCountryListener implements Listener {
 
     private WarGoal.ValidationResult validateClaimDispute(Country country, Region region) {
         var warGoal = WarManager.instance().getWarGoal(WarGoalClaimDispute.ID);
-        var goalSettings = warGoal.getSettings();
-        if (goalSettings == null)
-            return new WarGoal.ValidationResult(false, United.messenger().get("errors.war-setup-failed"));
-
-        var validationResult = warGoal.validate(country, region);
-        if (!validationResult.valid())
-            return validationResult;
-
-        var setupResult = WarManager.instance().validateWarSetup(warGoal, country, region);
-        if (!setupResult.valid())
-            return setupResult;
-
-        var cost = goalSettings.cost();
-        var available = WarManager.instance().getMobilisation(country).getCurrentValue();
-        if (available < cost)
-            return new WarGoal.ValidationResult(false, United.messenger().get("errors.mobilisation-too-low", String.valueOf(cost), String.valueOf(available)));
-
-        return new WarGoal.ValidationResult(true, null);
+        return WarValidator.instance().validateDeclaration(warGoal, country, region, DeclarationChecks.forClaimDispute());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

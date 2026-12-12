@@ -24,6 +24,7 @@ import org.unitedlands.wars.classes.warzone.WarZoneRegion;
 import org.unitedlands.wars.events.WarGoalValidationEvent;
 import org.unitedlands.wars.managers.MercenaryManager;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarValidator;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.utils.RegionZoneSearch;
 
@@ -390,7 +391,7 @@ public class WarGoalRevolt extends WarGoal {
                 return new ValidationResult(false, United.messenger().get("errors.invite.receiver-must-be-in-same-region"));
             }
 
-            var availabilityResult = WarManager.instance().validateJoinAvailability(war, settlement);
+            var availabilityResult = WarValidator.instance().validateJoinAvailability(war, settlement);
             if (!availabilityResult.valid())
                 return availabilityResult;
 

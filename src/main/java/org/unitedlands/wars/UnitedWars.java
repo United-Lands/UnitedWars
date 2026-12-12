@@ -19,6 +19,7 @@ import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarImmunityManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
+import org.unitedlands.wars.managers.WarValidator;
 import org.unitedlands.wars.schedulers.WarScheduler;
 
 import org.unitedlands.libs.ormlite.logger.LoggerFactory;
@@ -95,6 +96,7 @@ public class UnitedWars extends JavaPlugin {
         new WarMetaDataManager();
         new MilitaryRankManager();
         new WarImmunityManager();
+        new WarValidator();
         new WarScheduler();
     }
 

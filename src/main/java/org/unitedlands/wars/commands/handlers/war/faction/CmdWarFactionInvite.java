@@ -17,6 +17,7 @@ import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarValidator;
 
 @UnitedSubCommand(
     parent = CmdWarFaction.class,
@@ -67,7 +68,7 @@ public class CmdWarFactionInvite implements UnitedCommandExecutor {
             return;
         }
 
-        var result = WarManager.instance().validateInvite(faction, receiver);
+        var result = WarValidator.instance().validateInvite(faction, receiver);
         if (!result.valid()) {
             United.messenger().send(sender, "player.invite.validation-error", result.message());
             return;
@@ -105,7 +106,7 @@ public class CmdWarFactionInvite implements UnitedCommandExecutor {
             return false;
         }
 
-        var result = WarManager.instance().validateInvite(faction, receiver);
+        var result = WarValidator.instance().validateInvite(faction, receiver);
         if (!result.valid()) {
             United.messenger().send(receiverPlayer, "player.invite.invite-invalid");
             United.messenger().send(receiverPlayer, "player.invite.validation-error", result.message());

@@ -12,7 +12,6 @@ import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
-import org.unitedlands.wars.classes.config.UnitedWarsConfig.WarGoalSetting;
 import org.unitedlands.wars.classes.wargoal.WarGoal;
 import org.unitedlands.wars.classes.wargoal.WarGoalClaimDispute;
 import org.unitedlands.wars.classes.wargoal.WarGoalConquest;
@@ -21,6 +20,8 @@ import org.unitedlands.wars.classes.wargoal.WarGoalSkirmish;
 import org.unitedlands.wars.classes.wargoal.WarGoalSubjugation;
 import org.unitedlands.wars.commands.CmdWar;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarValidator;
+import org.unitedlands.wars.managers.WarValidator.DeclarationChecks;
 import org.unitedlands.wars.utils.WarBookUtils;
 
 @UnitedSubCommand(parent = CmdWar.class, name = "book", description = "Creates a new war book", usage = "/war book <war_goal> [target_name]", catchAll = true, playerOnly = true)
@@ -134,7 +135,7 @@ public class CmdWarBook implements UnitedCommandExecutor {
             return;
         }
 
-        if (!canCreateBook(player, citizen, warGoal, goalSettings, declarer, target))
+        if (!canCreateBook(player, citizen, warGoal, declarer, target))
             return;
 
         var cost = goalSettings.cost();
@@ -142,7 +143,7 @@ public class CmdWarBook implements UnitedCommandExecutor {
         GeopolObject finalDeclarer = declarer;
         GeopolObject finalTarget = target;
 
-        confirmation.setValidator(() -> canCreateBook(player, citizen, warGoal, goalSettings, finalDeclarer, finalTarget));
+        confirmation.setValidator(() -> canCreateBook(player, citizen, warGoal, finalDeclarer, finalTarget));
         confirmation.setRunnable(() -> {
 
             ItemStack warBook = WarBookUtils.createWarBook(warGoal.getId(), finalDeclarer.getUuid(), finalTarget.getUuid());
@@ -167,40 +168,12 @@ public class CmdWarBook implements UnitedCommandExecutor {
 
     }
 
-    private boolean canCreateBook(Player player, Citizen citizen, WarGoal warGoal, WarGoalSetting goalSettings, GeopolObject declarer,
-            GeopolObject target) {
-
-        if (!WarManager.instance().canDeclareFor(citizen, declarer, goalSettings.requiredRank())) {
-            United.messenger().send(player, "player.war.book.no-rank");
+    private boolean canCreateBook(Player player, Citizen citizen, WarGoal warGoal, GeopolObject declarer, GeopolObject target) {
+        var result = WarValidator.instance().validateDeclaration(warGoal, declarer, target, DeclarationChecks.forWarBook(citizen));
+        if (!result.valid()) {
+            United.messenger().send(player, "player.war.book.validation-error", result.message());
             return false;
         }
-
-        var availabilityResult = WarManager.instance().validateWarZoneAvailability(declarer, target);
-        if (!availabilityResult.valid()) {
-            United.messenger().send(player, "player.war.book.validation-error", availabilityResult.message());
-            return false;
-        }
-
-        // Do validation (internal & external)
-        var validationResult = warGoal.validate(declarer, target);
-        if (!validationResult.valid()) {
-            United.messenger().send(player, "player.war.book.validation-error", validationResult.message());
-            return false;
-        }
-
-        var setupResult = WarManager.instance().validateWarSetup(warGoal, declarer, target);
-        if (!setupResult.valid()) {
-            United.messenger().send(player, "player.war.book.validation-error", setupResult.message());
-            return false;
-        }
-
-        var cost = goalSettings.cost();
-        var mobilisation = WarManager.instance().getMobilisation(declarer);
-        if (mobilisation.getCurrentValue() < cost) {
-            United.messenger().send(player, "player.war.book.cost-too-high", String.valueOf(cost), String.valueOf(mobilisation.getCurrentValue()));
-            return false;
-        }
-
         return true;
     }
 

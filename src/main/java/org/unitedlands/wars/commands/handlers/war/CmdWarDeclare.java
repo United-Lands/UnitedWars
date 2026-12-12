@@ -16,6 +16,8 @@ import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.commands.CmdWar;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarValidator;
+import org.unitedlands.wars.managers.WarValidator.DeclarationChecks;
 import org.unitedlands.wars.utils.GeopolUtils;
 import org.unitedlands.wars.utils.WarBookUtils;
 
@@ -64,12 +66,6 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
             return;
         }
 
-        var goalSettings = warGoal.getSettings();
-        if (goalSettings == null) {
-            United.messenger().send(sender, "errors.generic");
-            return;
-        }
-
         GeopolObject declarer = GeopolUtils.getGeopolObject(UUID.fromString(declarerId));
         GeopolObject target = GeopolUtils.getGeopolObject(UUID.fromString(targetId));
 
@@ -78,21 +74,9 @@ public class CmdWarDeclare implements UnitedCommandExecutor {
             return;
         }
 
-        if (!WarManager.instance().canDeclareFor(citizen, declarer, goalSettings.requiredRank())) {
-            United.messenger().send(sender, "player.war.declare.not-declarer", declarer.getDisplayName());
-            return;
-        }
-
-        var availabilityResult = WarManager.instance().validateWarZoneAvailability(declarer, target);
-        if (!availabilityResult.valid()) {
-            United.messenger().send(sender, "player.war.book.validation-error", availabilityResult.message());
-            return;
-        }
-
-        // Do validation (internal & external)
-        var validationResult = warGoal.validate(declarer, target);
+        var validationResult = WarValidator.instance().validateDeclaration(warGoal, declarer, target, DeclarationChecks.forDeclaration(citizen));
         if (!validationResult.valid()) {
-            United.messenger().send(sender, "player.war.book.validation-error", validationResult.message());
+            United.messenger().send(sender, "player.war.declare.validation-error", validationResult.message());
             return;
         }
 

@@ -17,6 +17,8 @@ import org.unitedlands.wars.classes.wargoal.WarGoalRevolt;
 import org.unitedlands.wars.classes.wargoal.WarGoalSkirmish;
 import org.unitedlands.wars.classes.wargoal.WarGoalSubjugation;
 import org.unitedlands.wars.managers.WarManager;
+import org.unitedlands.wars.managers.WarValidator;
+import org.unitedlands.wars.managers.WarValidator.DeclarationChecks;
 
 @UnitedSubCommand(
     parent = CmdWarAdminWar.class,
@@ -82,7 +84,7 @@ public class CmdWarAdminWarCreate implements UnitedCommandExecutor {
             return;
         }
 
-        var validationResult = warGoal.validate(declarer, target);
+        var validationResult = WarValidator.instance().validateDeclaration(warGoal, declarer, target, DeclarationChecks.forAdmin());
         if (!validationResult.valid()) {
             United.messenger().send(sender, "admin.war.create.validation-error", validationResult.message());
             return;
