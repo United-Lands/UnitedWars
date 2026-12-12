@@ -141,7 +141,7 @@ public class UnitedLandsCountryListener implements Listener {
         for (var war : WarManager.instance().getWars()) {
 
             // The event might have been caused by a war that has just ended. Ignore.
-            if (war.hasEnded())
+            if (Boolean.TRUE.equals(war.hasEnded()))
                 continue;
 
             for (var faction : war.getWarFactions()) {

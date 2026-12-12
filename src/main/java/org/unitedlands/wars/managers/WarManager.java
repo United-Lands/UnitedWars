@@ -123,7 +123,7 @@ public class WarManager {
 
     private void buildWars(List<War> loadedWars) {
         for (var war : loadedWars) {
-            if (war.hasEnded()) {
+            if (Boolean.TRUE.equals(war.hasEnded())) {
                 // No need to load ended wars into memory
                 continue;
             }

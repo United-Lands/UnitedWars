@@ -14,6 +14,7 @@ import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig.WarGoalSetting;
 import org.unitedlands.wars.classes.wargoal.WarGoal;
+import org.unitedlands.wars.classes.wargoal.WarGoalClaimDispute;
 import org.unitedlands.wars.classes.wargoal.WarGoalConquest;
 import org.unitedlands.wars.classes.wargoal.WarGoalRevolt;
 import org.unitedlands.wars.classes.wargoal.WarGoalSkirmish;
@@ -29,12 +30,12 @@ public class CmdWarBook implements UnitedCommandExecutor {
     public List<String> handleTab(CommandSender sender, String[] args) {
         switch (args.length) {
         case 1:
-            return WarManager.instance().getWarGoalIds();
+            return WarManager.instance().getWarGoalIds().stream().filter(id -> !WarGoalClaimDispute.ID.equals(id)).toList();
         case 2:
             switch (args[0]) {
             case WarGoalRevolt.ID:
                 return null;
-            case WarGoalSkirmish.ID, "plunder":
+            case WarGoalSkirmish.ID:
                 return UnitedLandsDataManager.instance().getSettlementNames();
             case WarGoalSubjugation.ID:
                 return getSubjugationTargetNames(sender);
@@ -51,6 +52,10 @@ public class CmdWarBook implements UnitedCommandExecutor {
 
         if (args.length == 0) {
             sendUsage(sender);
+            return;
+        }
+        if (WarGoalClaimDispute.ID.equals(args[0])) {
+            United.messenger().send(sender, "player.war.book.claim-dispute-not-bookable");
             return;
         }
         if (args.length == 1 && !WarGoalRevolt.ID.equals(args[0])) {
@@ -84,7 +89,7 @@ public class CmdWarBook implements UnitedCommandExecutor {
         GeopolObject declarer = null;
         GeopolObject target = null;
 
-        if (WarGoalSkirmish.ID.equals(args[0]) || "plunder".equals(args[0])) {
+        if (WarGoalSkirmish.ID.equals(args[0])) {
             declarer = citizen.getSettlement();
             target = UnitedLandsDataManager.instance().getSettlement(args[1]);
             if (target == null) {

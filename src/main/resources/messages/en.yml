@@ -98,6 +98,7 @@ player:
       no-rank: "<error>You don't have the required settlement or country rank to do this.</error>"
       no-region: "<error>Your settlement is not in a region.</error>"
       target-invalid: "<error>Target {1} not valid for this war goal.</error>"
+      claim-dispute-not-bookable: "<error>Claim disputes can't be declared with a war book. Start a claim on a region that is already being claimed to trigger one.</error>"
     declare:
       no-war-book: "<error>You must hold a signed war book to declare a war.</error>"
       not-declarer: "<error>This war book can only be used by an authorised member of {1}.</error>"
