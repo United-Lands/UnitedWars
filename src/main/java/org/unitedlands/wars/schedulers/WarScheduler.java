@@ -6,6 +6,7 @@ import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.SiegeManager;
+import org.unitedlands.wars.managers.WarImmunityManager;
 import org.unitedlands.wars.managers.WarManager;
 
 public class WarScheduler {
@@ -37,7 +38,7 @@ public class WarScheduler {
         if (WarManager.instance().updatePlayerLists())
             SiegeManager.instance().updateSieges();
         WarManager.instance().handleWars();
-        WarManager.instance().updateTownImmunities();
+        WarImmunityManager.instance().removeExpiredImmunities();
         SiegeManager.instance().handleSiegeChunks();
         PlayerWarStatsManager.instance().saveChangedStats();
     }

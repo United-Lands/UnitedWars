@@ -8,9 +8,7 @@ import java.util.UUID;
 
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.Citizen;
-import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.metadata.IntegerMetaDataField;
-import org.unitedlands.unitedlands.classes.metadata.LongMetaDataField;
 import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
@@ -23,7 +21,6 @@ public class WarMetaDataManager {
 
     private final String WAR_LIVES_KEY = "unitedwar_war_lives_";
     private static final int DEFAULT_WAR_LIVES = 5;
-    private final String WAR_IMMUNITY_KEY = "unitedwars_war_immunity";
 
     public static WarMetaDataManager instance() {
         return instance;
@@ -31,34 +28,6 @@ public class WarMetaDataManager {
 
     public WarMetaDataManager() {
         instance = this;
-    }
-
-    public void grantWarImmunity(GeopolObject geopolObject, long expiresAt) {
-        var currentExpiry = getWarImmunityExpiry(geopolObject);
-        if (currentExpiry != null && currentExpiry >= expiresAt)
-            return;
-        geopolObject.addMetadata(new LongMetaDataField(WAR_IMMUNITY_KEY, expiresAt, "War Immunity", false));
-        geopolObject.save();
-    }
-
-    public Long getWarImmunityExpiry(GeopolObject geopolObject) {
-        var field = geopolObject.getMetadata(WAR_IMMUNITY_KEY);
-        if (field != null && field.getValue() instanceof Number expiry)
-            return expiry.longValue();
-        return null;
-    }
-
-    public boolean hasWarImmunity(GeopolObject geopolObject) {
-        var expiry = getWarImmunityExpiry(geopolObject);
-        return expiry != null && expiry > System.currentTimeMillis();
-    }
-
-    public boolean removeExpiredWarImmunity(GeopolObject geopolObject) {
-        if (!geopolObject.hasMetadata(WAR_IMMUNITY_KEY) || hasWarImmunity(geopolObject))
-            return false;
-        geopolObject.removeMetadata(WAR_IMMUNITY_KEY);
-        geopolObject.save();
-        return true;
     }
 
     public void validateWarLivesMetaData(Player player) {

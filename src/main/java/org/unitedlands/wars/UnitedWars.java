@@ -16,6 +16,7 @@ import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.PlayerWarStatsManager;
 import org.unitedlands.wars.managers.SiegeChunkDisplayManager;
 import org.unitedlands.wars.managers.SiegeManager;
+import org.unitedlands.wars.managers.WarImmunityManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.schedulers.WarScheduler;
@@ -93,6 +94,7 @@ public class UnitedWars extends JavaPlugin {
         new SiegeChunkDisplayManager();
         new WarMetaDataManager();
         new MilitaryRankManager();
+        new WarImmunityManager();
         new WarScheduler();
     }
 

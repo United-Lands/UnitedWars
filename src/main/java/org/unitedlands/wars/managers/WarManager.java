@@ -23,13 +23,11 @@ import org.unitedlands.unitedlands.classes.GeopolAttribute;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Region;
 import org.unitedlands.unitedlands.classes.Settlement;
-import org.unitedlands.unitedlands.managers.UnitedLandsDataManager;
 import org.unitedlands.unitedlands.utils.CoordinateUtils;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
-import org.unitedlands.wars.classes.war.WarFactionRole;
 import org.unitedlands.wars.classes.warcondition.WarConditionLastFactionAlive;
 import org.unitedlands.wars.classes.warcondition.WarConditionOwnAllWarZones;
 import org.unitedlands.wars.classes.warcondition.WarConditionOwnMinimumWarZones;
@@ -257,39 +255,6 @@ public class WarManager {
             databaseManager.getWarFactionService().saveIfChanged(warFaction);
     }
 
-    public void updateTownImmunities() {
-        var dataManager = UnitedLandsDataManager.instance();
-        List<GeopolObject> geopolObjects = new ArrayList<>(dataManager.getCountries());
-        geopolObjects.addAll(dataManager.getSettlements());
-
-        for (var geopolObject : geopolObjects) {
-            if (WarMetaDataManager.instance().removeExpiredWarImmunity(geopolObject))
-                United.messenger().broadcast("war-immunity-expired", geopolObject.getCleanName());
-        }
-    }
-
-    private void grantWarImmunities(War war) {
-        var winner = war.getWinningFaction();
-        if (winner == null)
-            return;
-
-        var expiresAt = System.currentTimeMillis() + UnitedWarsConfig.get().warImmunityDuration() * 60_000L;
-        var dataManager = UnitedLandsDataManager.instance();
-
-        for (var faction : war.getWarFactions()) {
-            if (faction.equals(winner) || faction.getRole() != WarFactionRole.DEFENDER)
-                continue;
-            for (var country : faction.getCountries()) {
-                if (dataManager.getCountry(country.getUuid()) != null)
-                    WarMetaDataManager.instance().grantWarImmunity(country, expiresAt);
-            }
-            for (var settlement : faction.getSettlements()) {
-                if (dataManager.getSettlement(settlement.getUuid()) != null)
-                    WarMetaDataManager.instance().grantWarImmunity(settlement, expiresAt);
-            }
-        }
-    }
-
     public WarGoal.ValidationResult registerWar(War war) {
 
         var target = GeopolUtils.getGeopolObject(war.getWarTargetId());
@@ -383,7 +348,7 @@ public class WarManager {
         war.setEffectiveEndTime(System.currentTimeMillis());
 
         war.resolveWarGoal();
-        grantWarImmunities(war);
+        WarImmunityManager.instance().grantImmunities(war);
 
         SiegeManager.instance().cleanupSiegeChunks(war);
 
