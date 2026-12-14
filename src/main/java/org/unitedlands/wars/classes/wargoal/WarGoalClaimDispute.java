@@ -106,11 +106,15 @@ public class WarGoalClaimDispute extends WarGoal {
     @Override
     public void resolve(War war) {
 
-        // Don't do anything in case of a draw
-        if (war.getWinningFaction() == null)
-            return;
-
         var region = UnitedLandsDataManager.instance().getRegion(war.getWarTargetId());
+
+        // Don't transfer anything in case of a draw
+        if (war.getWinningFaction() == null) {
+            if (region != null)
+                refundClaimPayment(region);
+            return;
+        }
+
         if (region == null) {
             United.logger().error("Could not get region for war goal claim-dispute", "UnitedWars");
             return;
@@ -120,6 +124,7 @@ public class WarGoalClaimDispute extends WarGoal {
         var country = UnitedLandsDataManager.instance().getCountry(war.getWinningFaction().getFactionLeaderId());
         if (country == null) {
             United.logger().error("Could not get winning country for war goal claim-dispute", "UnitedWars");
+            refundClaimPayment(region);
             return;
         }
 
@@ -133,15 +138,28 @@ public class WarGoalClaimDispute extends WarGoal {
         if (region.getCountry() != null) {
             United.logger().error("Region " + region.getName() + " was claimed by " + region.getCountry().getName()
                     + " during the dispute, skipping transfer in war goal claim-dispute", "UnitedWars");
+            refundClaimPayment(region);
             region.saveAndRender();
             return;
         }
+
+        if (country.equals(region.getClaimPayer()))
+            region.clearClaimPayment();
+        else
+            region.refundClaimPayment();
 
         region.setAdministrator(country.getLeader());
         transferRegion(region, country);
         country.saveAndRender();
 
         new RegionClaimedEvent(region, country).callEvent();
+    }
+
+    private void refundClaimPayment(Region region) {
+        if (region.getClaimCost() <= 0)
+            return;
+        region.refundClaimPayment();
+        region.save();
     }
 
 

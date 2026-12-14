@@ -35,8 +35,10 @@ public class UnitedLandsPermissableListener implements Listener {
     }
 
     private void handleWarzoneBlocks(PermissablePlayerActionEvent event) {
-        var blockMaterial = event.getMaterial().toString();
-        if (UnitedWarsConfig.get().warzonePvp().allowedBlocks().contains(blockMaterial)) {
+        var material = event.getMaterial();
+        if (material == null)
+            return;
+        if (UnitedWarsConfig.get().warzonePvp().allowedBlocks().contains(material.toString())) {
             event.setCancelled(false);
         }
     }

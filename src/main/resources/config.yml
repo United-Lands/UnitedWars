@@ -290,8 +290,8 @@ warzone-pvp:
       WIND_CHARGE: 
         cooldown: 10
     food:
-      GOLDEN_APPLE:
-        cooldown: 15
+      ENCHANTED_GOLDEN_APPLE:
+        cooldown: 120
   # Blocks that can be placed and broken in active war zones regardless of permissions
   allowed-blocks:
   - COBWEB
