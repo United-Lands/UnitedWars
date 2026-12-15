@@ -87,6 +87,10 @@ admin:
       is-leader: "<error>{1} leads faction {2} and can't be removed. Use /uwa war end instead.</error>"
       success: "<success>Removed {1} from faction {2}.</success>"
       war-ended: "<success>The removal ended the war {1}.</success>"
+    surrender:
+      already-lost: "<error>Faction {1} has already lost this war.</error>"
+      success: "<success>Faction {1} has surrendered.</success>"
+      war-ended: "<success>The surrender ended the war {1}.</success>"
   warcamp:
     no-warcamp: "<error>Faction {1} has no warcamp.</error>"
     removed-pending: "<success>Removed the warcamp of faction {1}. Its leader can set up a new one until the war starts.</success>"
@@ -138,7 +142,6 @@ player:
     surrender:
       confirm: "<body>Do you really want faction {1} to surrender in the war {2}? This can't be undone.</body>"
       war-over: "<error>That faction's war has already ended.</error>"
-      war-not-active: "<error>You can only surrender once the war has started.</error>"
       already-lost: "<error>That faction has already lost this war.</error>"
       surrendered: "<broadcast>{1} has surrendered in the war {2}!</broadcast>"
   war:
@@ -369,4 +372,8 @@ war-book-created: "<success>You have created a war declaration book. Edit it to 
 war-start:
   cancelled: "<broadcast>The war {1} could not start and ends as a draw: {2}</broadcast>"
   cancelled-by-listener: "It was cancelled by another plugin or listener."
+war-ended-by-removal:
+  leader-removed: "<broadcast>The war {1} ends as a draw: {2}, the leader of faction {3}, no longer exists.</broadcast>"
+  faction-empty: "<broadcast>The war {1} ends as a draw: faction {3} has no members left after {2} was removed.</broadcast>"
+  last-zone: "<broadcast>The war {1} ends as a draw: faction {3} lost its last war zone with the removal of {2}.</broadcast>"
 war-immunity-expired: "<broadcast>{1} is no longer protected by war immunity and can be targeted by war declarations again.</broadcast>"

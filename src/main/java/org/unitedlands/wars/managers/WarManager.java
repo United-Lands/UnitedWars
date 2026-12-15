@@ -356,19 +356,23 @@ public class WarManager {
 
         var participantId = participant.getUuid();
         boolean affected = false;
-        boolean endWar = false;
+        String endReason = null;
+        WarFaction endFaction = null;
 
         for (var faction : war.getWarFactions()) {
             if (participantId.equals(faction.getFactionLeaderId())) {
-                endWar = true;
+                endReason = "war-ended-by-removal.leader-removed";
+                endFaction = faction;
             } else if (removeMember(faction, participant)) {
                 affected = true;
-                if (faction.getCountries().isEmpty() && faction.getSettlements().isEmpty())
-                    endWar = true;
+                if (endReason == null && faction.getCountries().isEmpty() && faction.getSettlements().isEmpty()) {
+                    endReason = "war-ended-by-removal.faction-empty";
+                    endFaction = faction;
+                }
             }
         }
 
-        if (!endWar) {
+        if (endReason == null) {
             var objectIds = getParticipantObjectIds(participant);
             var removedZones = war.getWarZones().stream().filter(z -> objectIds.contains(z.getGeopolObjectId())).toList();
             for (var zone : removedZones) {
@@ -379,14 +383,18 @@ public class WarManager {
                 if (owningFaction != null && war.getObjectiveWarZones().stream().noneMatch(z -> owningFaction.equals(z.getFaction()))) {
                     United.logger().info("Faction " + owningFaction.getName() + " lost its last war zone with the removal of "
                             + participant.getName() + " from war " + war.getTitle(), "UnitedWars");
-                    endWar = true;
+                    endReason = "war-ended-by-removal.last-zone";
+                    endFaction = owningFaction;
                     break;
                 }
             }
         }
 
-        if (endWar) {
-            United.logger().info("Ending war " + war.getTitle() + " after removal of " + participant.getName(), "UnitedWars");
+        if (endReason != null) {
+            United.logger().info("Ending war " + war.getTitle() + " as a draw after removal of " + participant.getName(), "UnitedWars");
+            United.messenger().broadcast(endReason, war.getCleanTitle(), participant.getCleanName(), endFaction.getCleanName());
+            war.setWinningFaction(null);
+            war.setWinningCondition(null);
             endWar(war);
             return true;
         }

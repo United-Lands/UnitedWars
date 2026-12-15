@@ -391,11 +391,11 @@ public class War implements Identifiable, TrackedEntity {
 
     public boolean canBeEnded() {
 
-        if (!active)
+        if (Boolean.TRUE.equals(ended))
             return false;
 
         for (var faction : getWarFactions()) {
-            if (faction.hasLost())
+            if (!active || faction.hasLost())
                 continue;
 
             for (var entry : faction.getLoseConditions().entrySet()) {
@@ -422,11 +422,14 @@ public class War implements Identifiable, TrackedEntity {
 
         if (remainingFactions.size() == 1) {
             var winner = remainingFactions.getFirst();
-            var metCondition = findMetWinCondition(winner);
+            var metCondition = active ? findMetWinCondition(winner) : null;
             setWinningFaction(winner);
             setWinningCondition(metCondition != null ? metCondition : WarConditionLastFactionAlive.ID);
             return true;
         }
+
+        if (!active)
+            return false;
 
         List<WarFaction> winners = new ArrayList<>();
         List<String> winningConditions = new ArrayList<>();

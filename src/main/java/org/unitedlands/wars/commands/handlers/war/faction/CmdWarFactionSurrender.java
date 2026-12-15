@@ -15,7 +15,7 @@ import org.unitedlands.wars.managers.WarRegistry;
 @UnitedSubCommand(
     parent = CmdWarFaction.class,
     name = "surrender",
-    description = "Surrenders your faction in an ongoing war",
+    description = "Surrenders your faction in a pending or ongoing war",
     usage = "/war faction surrender <faction_name>",
     playerOnly = true,
     catchAll = true
@@ -74,11 +74,6 @@ public class CmdWarFactionSurrender implements UnitedCommandExecutor {
         var war = faction.getWar();
         if (war == null || Boolean.TRUE.equals(war.hasEnded())) {
             United.messenger().send(player, "player.faction.surrender.war-over");
-            return false;
-        }
-
-        if (!Boolean.TRUE.equals(war.isActive())) {
-            United.messenger().send(player, "player.faction.surrender.war-not-active");
             return false;
         }
 
