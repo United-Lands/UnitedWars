@@ -30,6 +30,8 @@ errors:
     no-zone-space: "<error>No free area could be found for this settlement's region war zone.</error>"
   elytra: "<error>You can't use elytras in war zones!</error>"
   riptide: "<error>You can't use riptide in war zones!</error>"
+  chorus-fruit: "<error>You can't eat chorus fruit in war zones!</error>"
+  teleport: "<error>You can't teleport into or out of war zones, except to the spawn of your own settlement or one of your faction's settlements.</error>"
   
 admin:
   mercenary:

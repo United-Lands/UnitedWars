@@ -148,8 +148,7 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
     record WarZonePvpSettings(
         @UnitedSetting(key = "disable-elytra", def = "true") boolean disableElytra,
         @UnitedSetting(key = "disable-tp", def = "true") boolean disableTeleport,
-        @UnitedSetting(key = "disable-pw", def = "true") boolean disablePlayerwarps,
-        @UnitedSetting(key = "allow-chorus-fruit", def = "true") boolean disableChorusFruit,
+        @UnitedSetting(key = "allow-chorus-fruit", def = "false") boolean allowChorusFruit,
         @UnitedSection(key = "cooldowns") Cooldowns cooldowns,
         @UnitedSection(key = "allowed-blocks") List<String> allowedBlocks,
         @UnitedSetting(key = "allow-switching", def = "false") boolean allowSwitching

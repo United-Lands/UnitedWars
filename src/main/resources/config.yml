@@ -280,8 +280,9 @@ war-graves:
 
 warzone-pvp:
   disable-elytra: true
-  disable-tp: false
-  disable-pw: false
+  # Blocks plugin and command teleports into or out of war zones. Teleports to the spawn of the
+  # player's own settlement or a settlement of their faction (e.g. /s spawn) are still allowed.
+  disable-tp: true
   allow-chorus-fruit: false
   cooldowns:
     projectiles:
