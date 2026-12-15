@@ -154,7 +154,7 @@ public class WarZone implements Identifiable, TrackedEntity {
     }
 
     public void setOccupier(WarFaction occupier) {
-        this.occupierId = occupier.getUuid();
+        this.occupierId = occupier != null ? occupier.getUuid() : null;
         this.occupier = occupier;
         this.stateChanged = true;
     }

@@ -64,10 +64,25 @@ admin:
       success: "<success>Changed the score of faction {1} from {2} to {3}.</success>"
       invalid-value: "<error>Invalid score: {1}. Use a whole number.</error>"
       war-ended: "<success>The score change ended the war {1}.</success>"
+    zone:
+      war-not-active: "<error>The war {1} hasn't started. War zones can only be changed in active wars.</error>"
+      faction-lost: "<error>Faction {1} has already lost this war and can't occupy war zones.</error>"
+      already-occupied: "<error>{1} is already occupied by {2}.</error>"
+      not-occupied: "<error>{1} is not occupied.</error>"
+      occupy-success: "<success>{1} is now occupied by {2}.</success>"
+      release-success: "<success>{1} is no longer occupied. Its siege progress has been reset.</success>"
+      war-ended: "<success>The occupation ended the war {1}.</success>"
     start:
       not-pending: "<error>The war {1} is not pending and can't be started.</error>"
       validation-error: "<error>Can't start war: {1}</error>"
       success: "<success>Force-started war {1}.</success>"
+  faction:
+    setname-success: "<success>Renamed faction {1} to {2}.</success>"
+    setcolor-success: "<success>Changed the color of faction {1} to {2}.</success>"
+  warcamp:
+    no-warcamp: "<error>Faction {1} has no warcamp.</error>"
+    removed-pending: "<success>Removed the warcamp of faction {1}. Its leader can set up a new one until the war starts.</success>"
+    removed-active: "<success>Removed the warcamp of faction {1}. The war is active, so it can't be set up again.</success>"
   immunity:
     show: "<body>{1} is protected by war immunity for {2}.</body>"
     none: "<body>{1} has no war immunity.</body>"
