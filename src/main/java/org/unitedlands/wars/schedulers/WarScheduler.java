@@ -1,5 +1,7 @@
 package org.unitedlands.wars.schedulers;
 
+import java.util.logging.Level;
+
 import org.bukkit.scheduler.BukkitTask;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
@@ -35,12 +37,22 @@ public class WarScheduler {
     }
 
     public void run() {
-        if (WarManager.instance().updatePlayerLists())
-            SiegeManager.instance().updateSieges();
-        WarManager.instance().handleWars();
-        WarImmunityManager.instance().removeExpiredImmunities();
-        SiegeManager.instance().handleSiegeChunks();
-        PlayerWarStatsManager.instance().saveChangedStats();
+        runStep("updating player lists", () -> {
+            if (WarManager.instance().updatePlayerLists())
+                SiegeManager.instance().updateSieges();
+        });
+        runStep("handling wars", WarManager.instance()::handleWars);
+        runStep("removing expired immunities", WarImmunityManager.instance()::removeExpiredImmunities);
+        runStep("handling siege chunks", SiegeManager.instance()::handleSiegeChunks);
+        runStep("saving player war stats", PlayerWarStatsManager.instance()::saveChangedStats);
+    }
+
+    private void runStep(String description, Runnable step) {
+        try {
+            step.run();
+        } catch (Exception ex) {
+            UnitedWars.instance().getLogger().log(Level.SEVERE, "War scheduler failed while " + description, ex);
+        }
     }
 
     public void shutdown() {

@@ -407,7 +407,6 @@ public class War implements Identifiable, TrackedEntity {
                 }
                 if (condition.evaluate(faction, entry.getValue())) {
                     faction.setLost(true);
-                    // TODO: Trigger faction lost event?
                     break;
                 }
             }
@@ -514,11 +513,8 @@ public class War implements Identifiable, TrackedEntity {
         if (Objects.equals(current, expected))
             return false;
 
-        if (current != null) {
+        if (current != null)
             removePlayer(player);
-            if (player.isOnline())
-                WarMetaDataManager.instance().removeFactionPermission(player, current);
-        }
 
         if (expected != null) {
             playerFactions.put(player, expected);
@@ -668,6 +664,13 @@ public class War implements Identifiable, TrackedEntity {
         if (factionPlayerList != null)
             factionPlayerList.remove(player);
         SiegeManager.instance().removePlayerFromSiegeChunks(player, this);
+        if (player.isOnline())
+            WarMetaDataManager.instance().removeFactionPermission(player, faction);
+    }
+
+    public void removeAllPlayers() {
+        for (var player : new ArrayList<>(playerFactions.keySet()))
+            removePlayer(player);
     }
 
     public boolean hasChunkInWarZone(Coordinates coords) {

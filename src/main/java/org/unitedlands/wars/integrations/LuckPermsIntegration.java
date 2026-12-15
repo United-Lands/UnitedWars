@@ -1,7 +1,5 @@
 package org.unitedlands.wars.integrations;
 
-import java.util.List;
-
 import org.bukkit.entity.Player;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
@@ -15,26 +13,16 @@ public class LuckPermsIntegration {
         luckPerms = LuckPermsProvider.get();
     }
 
-    public List<String> getPermissions(Player player) {
+    public void addTransientPermission(Player player, String permission) {
         var user = luckPerms.getUserManager().getUser(player.getUniqueId());
-        return user.getNodes().stream().map(Node::getKey).toList();
+        if (user != null)
+            user.transientData().add(Node.builder(permission).build());
     }
 
-    public void addPermission(Player player, String permission) {
+    public void removeTransientPermission(Player player, String permission) {
         var user = luckPerms.getUserManager().getUser(player.getUniqueId());
-        if (user != null) {
-            user.data().add(Node.builder(permission).build());
-            luckPerms.getUserManager().saveUser(user);
-        }
-    }
-
-    
-    public void removePermission(Player player, String permission) {
-        var user = luckPerms.getUserManager().getUser(player.getUniqueId());
-        if (user != null) {
-            user.data().remove(Node.builder(permission).build());
-            luckPerms.getUserManager().saveUser(user);
-        }
+        if (user != null)
+            user.transientData().remove(Node.builder(permission).build());
     }
 
 }

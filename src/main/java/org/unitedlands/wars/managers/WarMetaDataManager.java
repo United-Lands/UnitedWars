@@ -1,9 +1,7 @@
 package org.unitedlands.wars.managers;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import org.bukkit.entity.Player;
@@ -160,56 +158,19 @@ public class WarMetaDataManager {
     // Faction permissions
 
     public void addFactionPermission(Player player, WarFaction warFaction) {
-        if (UnitedWars.instance().getLuckPermsIntegration() == null) {
-            United.logger().warning("Permission based features are disabled.", "UnitedWars");
-            return;
-        }
-        UnitedWars.instance().getLuckPermsIntegration().addPermission(player, "faction." + warFaction.getUuid());
+        var luckPerms = UnitedWars.instance().getLuckPermsIntegration();
+        if (luckPerms != null)
+            luckPerms.addTransientPermission(player, getFactionPermission(warFaction));
     }
 
     public void removeFactionPermission(Player player, WarFaction warFaction) {
-        if (UnitedWars.instance().getLuckPermsIntegration() == null) {
-            United.logger().warning("Permission based features are disabled.", "UnitedWars");
-            return;
-        }
-        UnitedWars.instance().getLuckPermsIntegration().removePermission(player, "faction." + warFaction.getUuid());
+        var luckPerms = UnitedWars.instance().getLuckPermsIntegration();
+        if (luckPerms != null)
+            luckPerms.removeTransientPermission(player, getFactionPermission(warFaction));
     }
 
-    public void validateFactionPermissions(Player player) {
-
-        if (UnitedWars.instance().getLuckPermsIntegration() == null) {
-            United.logger().warning("Permission based features are disabled.", "UnitedWars");
-            return;
-        }
-
-        Set<String> permsToRemove = new HashSet<>();
-        for (var perm : UnitedWars.instance().getLuckPermsIntegration().getPermissions(player)) {
-
-            if (!perm.startsWith("faction."))
-                continue;
-
-            var factionPerm = perm.split("\\.");
-            if (factionPerm.length == 2) {
-
-                if (factionPerm[1].equals("*"))
-                    continue;
-
-                try {
-                    var faction = WarRegistry.instance().getWarFaction(UUID.fromString(factionPerm[1]));
-                    if (faction == null) {
-                        permsToRemove.add(perm);
-                    }
-                } catch (Exception ex) {
-                    United.logger().warning("Error while parsing perm" + perm + " UUID, removing.");
-                    permsToRemove.add(perm);
-                }
-            }
-        }
-
-        for (var perm : permsToRemove) {
-            UnitedWars.instance().getLuckPermsIntegration().removePermission(player, perm);
-        }
-
+    private String getFactionPermission(WarFaction warFaction) {
+        return "faction." + warFaction.getUuid();
     }
 
 }

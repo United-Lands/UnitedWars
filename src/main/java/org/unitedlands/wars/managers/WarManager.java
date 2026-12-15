@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -16,6 +17,7 @@ import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
 import org.unitedlands.wars.classes.wargoal.WarGoal;
@@ -141,7 +143,7 @@ public class WarManager {
         var expiredWars = registry.getPendingWars().stream().filter(w -> w.getScheduledEndTime() < now).toList();
         for (var expiredWar : expiredWars) {
             United.logger().warning("War " + expiredWar.getTitle() + " passed its scheduled end before it could start, ending it as a draw.", "UnitedWars");
-            endWar(expiredWar);
+            endWarSafely(expiredWar);
         }
 
         Set<War> dueWars = new HashSet<>();
@@ -153,11 +155,17 @@ public class WarManager {
 
         Set<War> startingWars = new HashSet<>();
         for (var dueWar : dueWars) {
-            var startResult = validateWarStart(dueWar);
+            WarGoal.ValidationResult startResult;
+            try {
+                startResult = validateWarStart(dueWar);
+            } catch (Exception ex) {
+                logWarError("validating the start of", dueWar, ex);
+                startResult = new WarGoal.ValidationResult(false, United.messenger().get("errors.generic"));
+            }
             if (!startResult.valid()) {
                 United.logger().warning("War " + dueWar.getTitle() + " failed its start validation, ending it as a draw: " + startResult.message(), "UnitedWars");
                 United.messenger().broadcast("war-start.cancelled", dueWar.getCleanTitle(), startResult.message());
-                endWar(dueWar);
+                endWarSafely(dueWar);
                 continue;
             }
             startingWars.add(dueWar);
@@ -168,14 +176,26 @@ public class WarManager {
         }
 
         for (War war : startingWars) {
-            startWar(war);
+            try {
+                startWar(war);
+            } catch (Exception ex) {
+                logWarError("starting", war, ex);
+                United.logger().warning("War " + war.getTitle() + " could not be started, ending it as a draw.", "UnitedWars");
+                war.setWinningFaction(null);
+                war.setWinningCondition(null);
+                endWarSafely(war);
+            }
         }
 
         Set<War> endingWars = new HashSet<>();
-        for (War war : registry.getActiveWars()) {
-            war.awardActivityScores();
-            if (war.canBeEnded()) {
-                endingWars.add(war);
+        for (War war : new ArrayList<>(registry.getActiveWars())) {
+            try {
+                war.awardActivityScores();
+                if (war.canBeEnded()) {
+                    endingWars.add(war);
+                }
+            } catch (Exception ex) {
+                logWarError("updating", war, ex);
             }
         }
 
@@ -184,10 +204,31 @@ public class WarManager {
         }
 
         for (War war : endingWars) {
-            endWar(war);
+            endWarSafely(war);
         }
 
         saveChangedData();
+    }
+
+    private void endWarSafely(War war) {
+        try {
+            endWar(war);
+        } catch (Exception ex) {
+            logWarError("ending", war, ex);
+            registry.removeWar(war);
+        }
+    }
+
+    private void runWarStep(String description, War war, Runnable step) {
+        try {
+            step.run();
+        } catch (Exception ex) {
+            logWarError(description, war, ex);
+        }
+    }
+
+    private void logWarError(String description, War war, Exception ex) {
+        UnitedWars.instance().getLogger().log(Level.SEVERE, "Error while " + description + " war " + war.getTitle(), ex);
     }
 
     public void saveChangedData() {
@@ -312,16 +353,17 @@ public class WarManager {
         war.setEnded(true);
         war.setEffectiveEndTime(System.currentTimeMillis());
 
-        war.resolveWarGoal();
-        WarImmunityManager.instance().grantImmunities(war);
+        runWarStep("resolving the war goal of", war, war::resolveWarGoal);
+        runWarStep("granting immunities for", war, () -> WarImmunityManager.instance().grantImmunities(war));
 
-        SiegeManager.instance().cleanupSiegeChunks(war);
+        runWarStep("cleaning up siege chunks of", war, () -> SiegeManager.instance().cleanupSiegeChunks(war));
+        runWarStep("removing players from", war, war::removeAllPlayers);
 
         // Clear cache and database for war factions and war zones
         for (var faction : war.getWarFactions()) {
 
             if (faction.getWarCampLocation() != null)
-                WarcampUtils.removeWarcamp(faction.getWarCampLocation());
+                runWarStep("removing a warcamp of", war, () -> WarcampUtils.removeWarcamp(faction.getWarCampLocation()));
 
             registry.removeWarFaction(faction);
             databaseManager.getWarFactionService().deleteAsync(faction);
@@ -333,9 +375,9 @@ public class WarManager {
 
         // Restore griefable areas
         for (var warZone : war.getWarZones()) {
-            warZone.removeMarkers();
+            runWarStep("removing markers of", war, warZone::removeMarkers);
             if (wasStarted)
-                warZone.restoreGriefZone();
+                runWarStep("restoring grief zones of", war, warZone::restoreGriefZone);
         }
 
         registry.removeWar(war);
@@ -343,7 +385,7 @@ public class WarManager {
         databaseManager.getWarService().save(war);
 
         for (var onlinePlayer : Bukkit.getOnlinePlayers()) {
-            validateMetaData(onlinePlayer);
+            runWarStep("validating metadata of " + onlinePlayer.getName() + " after", war, () -> validateMetaData(onlinePlayer));
         }
 
         (new WarEndEvent(war)).callEvent();
@@ -457,7 +499,6 @@ public class WarManager {
 
     public void validateMetaData(Player player) {
         WarMetaDataManager.instance().validateWarLivesMetaData(player);
-        WarMetaDataManager.instance().validateFactionPermissions(player);
         MilitaryRankManager.instance().validateMilitaryRank(player);
     }
 

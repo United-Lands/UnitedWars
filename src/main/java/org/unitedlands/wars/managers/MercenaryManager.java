@@ -69,10 +69,8 @@ public class MercenaryManager {
             return;
 
         var war = faction.getWar();
-        if (faction.equals(war.getPlayerFaction(player))) {
+        if (faction.equals(war.getPlayerFaction(player)))
             war.removePlayer(player);
-            WarMetaDataManager.instance().removeFactionPermission(player, faction);
-        }
         war.refreshOnlinePlayerFactions();
     }
 

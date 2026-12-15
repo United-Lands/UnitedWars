@@ -2,7 +2,7 @@ name: UnitedWars
 version: 0.0.1
 main: org.unitedlands.wars.UnitedWars
 api-version: 1.21
-description: Project description
+description: Wars, sieges and war goals for UnitedLands
 author: Theriel_
-depend: [UnitedLib, UnitedLands]
+depend: [UnitedLib, UnitedLands, UnitedRestoration, WorldEdit]
 softdepend: [LuckPerms]

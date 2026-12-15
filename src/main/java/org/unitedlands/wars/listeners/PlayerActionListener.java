@@ -2,18 +2,25 @@ package org.unitedlands.wars.listeners;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.ThrowableProjectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerRiptideEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
+import org.unitedlands.UnitedLib;
 import org.unitedlands.annotations.UnitedListener;
+import org.unitedlands.registrars.config.UnitedDynamicSection;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
+import org.unitedlands.wars.classes.config.UnitedWarsConfig.CooldownRecord;
 import org.unitedlands.wars.managers.WarRegistry;
 
 @UnitedListener
@@ -29,15 +36,9 @@ public class PlayerActionListener implements Listener {
             if (!WarRegistry.instance().isLocationInActivePlayerWarzone(player, event.getLocation()))
                 return;
 
-            var type = event.getEntityType().toString();
-
-            var customProjectileCooldowns = UnitedWarsConfig.get().warzonePvp().cooldowns().projectiles();
-            if (!customProjectileCooldowns.keys().contains(type))
-                return;
-
-            Bukkit.getScheduler().runTaskLater(UnitedWars.instance(), () -> {
-                player.setCooldown(Material.getMaterial(type), UnitedWarsConfig.get().warzonePvp().cooldowns().projectiles().get(type).cooldown() * 20);
-            }, 1L);
+            var item = getProjectileItem(event.getEntity());
+            if (item != null)
+                applyCooldown(player, item, UnitedWarsConfig.get().warzonePvp().cooldowns().projectiles());
 
         }
 
@@ -51,16 +52,30 @@ public class PlayerActionListener implements Listener {
         if (!WarRegistry.instance().isLocationInActivePlayerWarzone(player, player.getLocation()))
             return;
 
-        var type = event.getItem().getType().toString();
+        applyCooldown(player, event.getItem(), UnitedWarsConfig.get().warzonePvp().cooldowns().foods());
 
-        var customFoodCooldowns = UnitedWarsConfig.get().warzonePvp().cooldowns().foods();
-        if (!customFoodCooldowns.keys().contains(type))
+    }
+
+    private void applyCooldown(Player player, ItemStack item, UnitedDynamicSection<CooldownRecord> cooldowns) {
+        var key = UnitedLib.getInstance().getItemFactory().getFilterName(item);
+        if (key == null || !cooldowns.has(key))
             return;
 
+        var ticks = cooldowns.get(key).cooldown() * 20;
         Bukkit.getScheduler().runTaskLater(UnitedWars.instance(), () -> {
-            player.setCooldown(Material.getMaterial(type), UnitedWarsConfig.get().warzonePvp().cooldowns().foods().get(type).cooldown() * 20);
+            if (player.isOnline())
+                player.setCooldown(item, ticks);
         }, 1L);
+    }
 
+    private ItemStack getProjectileItem(Projectile projectile) {
+        if (projectile instanceof ThrowableProjectile throwable)
+            return throwable.getItem();
+        if (projectile instanceof AbstractArrow arrow)
+            return arrow.getItemStack();
+
+        var material = Material.getMaterial(projectile.getType().name());
+        return material != null && material.isItem() ? new ItemStack(material) : null;
     }
 
     @EventHandler

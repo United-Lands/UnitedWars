@@ -111,8 +111,8 @@ public class UnitedWars extends JavaPlugin {
     }
 
     private void loadIntegrations() {
-        Plugin mythicMobs = Bukkit.getPluginManager().getPlugin("LuckPerms");
-        if (mythicMobs != null && mythicMobs.isEnabled()) {
+        Plugin luckPerms = Bukkit.getPluginManager().getPlugin("LuckPerms");
+        if (luckPerms != null && luckPerms.isEnabled()) {
             United.logger().info("LuckPerms found, enabling perm-based features.", "UnitedWars");
             luckPermsIntegration = new LuckPermsIntegration();
         } else {

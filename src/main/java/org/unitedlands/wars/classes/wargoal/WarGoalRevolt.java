@@ -26,7 +26,6 @@ import org.unitedlands.wars.managers.MercenaryManager;
 import org.unitedlands.wars.managers.MilitaryRankManager;
 import org.unitedlands.wars.managers.WarManager;
 import org.unitedlands.wars.managers.WarValidator;
-import org.unitedlands.wars.managers.WarMetaDataManager;
 import org.unitedlands.wars.utils.RegionZoneSearch;
 
 public class WarGoalRevolt extends WarGoal {
@@ -186,7 +185,6 @@ public class WarGoalRevolt extends WarGoal {
         for (var settlement : rebelFaction.getSettlements())
             MilitaryRankManager.instance().revokeMilitaryRanks(settlement);
 
-        // TODO Cooldowns
         if (war.getWinningFaction() == null || !war.getWinningFaction().equals(rebelFaction))
             return;
 
@@ -246,10 +244,8 @@ public class WarGoalRevolt extends WarGoal {
 
         for (var player : settlement.getOnlinePlayers()) {
             var previousFaction = war.getPlayerFaction(player);
-            if (previousFaction != null && !previousFaction.equals(faction)) {
+            if (previousFaction != null && !previousFaction.equals(faction))
                 war.removePlayer(player);
-                WarMetaDataManager.instance().removeFactionPermission(player, previousFaction);
-            }
         }
 
         addJoinZones(war, faction, settlement);
