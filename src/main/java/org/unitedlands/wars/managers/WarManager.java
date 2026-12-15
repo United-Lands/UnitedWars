@@ -251,6 +251,24 @@ public class WarManager {
         return new WarGoal.ValidationResult(true, null);
     }
 
+    public WarGoal.ValidationResult forceStartWar(War war) {
+
+        var startResult = validateWarStart(war);
+        if (!startResult.valid())
+            return startResult;
+
+        var now = System.currentTimeMillis();
+        var duration = war.getScheduledEndTime() - war.getScheduledBeginTime();
+        war.setScheduledBeginTime(now);
+        war.setScheduledEndTime(now + duration);
+
+        registry.activateWar(war);
+        startWar(war);
+        databaseManager.getWarService().saveIfChanged(war);
+
+        return new WarGoal.ValidationResult(true, null);
+    }
+
     public void startWar(War war) {
 
         // Back chunk backups for griefable areas

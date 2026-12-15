@@ -60,7 +60,7 @@ allow-invites-during-war: false
 war-goal-settings:
   skirmish:
     required-rank: mayor
-    warmup-time: 10 # in seconds
+    warmup-time: 86400 # in seconds
     duration: 259200 # in seconds
     cost: 30 # mobilisation points
     war-lives: 5
@@ -71,7 +71,7 @@ war-goal-settings:
         value: 10000
   revolt:
     required-rank: mayor
-    warmup-time: 10 # in seconds
+    warmup-time: 86400 # in seconds
     duration: 259200 # in seconds
     cost: 30 # mobilisation points
     war-lives: 5
@@ -82,7 +82,7 @@ war-goal-settings:
         value: 30000
   claim-dispute:
     required-rank: leader
-    warmup-time: 10 # in seconds
+    warmup-time: 86400 # in seconds
     duration: 259200 # in seconds
     cost: 10 # mobilisation points
     war-lives: 5
@@ -91,7 +91,7 @@ war-goal-settings:
         value: 30000
   conquest:
     required-rank: leader
-    warmup-time: 10 # in seconds
+    warmup-time: 86400 # in seconds
     duration: 259200 # in seconds
     cost: 30 # mobilisation points
     war-lives: 5
@@ -102,7 +102,7 @@ war-goal-settings:
         value: 30000
   subjugation:
     required-rank: leader
-    warmup-time: 10 # in seconds
+    warmup-time: 86400 # in seconds
     duration: 259200 # in seconds
     cost: 30 # mobilisation points
     war-lives: 5

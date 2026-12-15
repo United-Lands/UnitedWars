@@ -50,6 +50,10 @@ admin:
       validation-error: "<error>Can't create war: {1}</error>"
       cancelled: "<error>Can't create war: {1}</error>"
       success: "<success>Created war {1}.</success>"
+    start:
+      not-pending: "<error>The war {1} is not pending and can't be started.</error>"
+      validation-error: "<error>Can't start war: {1}</error>"
+      success: "<success>Force-started war {1}.</success>"
   military-rank:
     unknown-rank: "<error>Unknown military rank: {1}</error>"
     already-owned: "<error>{1} already has the military rank {2}.</error>"
