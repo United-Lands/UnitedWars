@@ -50,6 +50,9 @@ admin:
       validation-error: "<error>Can't create war: {1}</error>"
       cancelled: "<error>Can't create war: {1}</error>"
       success: "<success>Created war {1}.</success>"
+    end:
+      winner-lost: "<error>Faction {1} has already lost this war and can't be declared the winner.</error>"
+      success: "<success>Ended war {1}. Outcome: {2}.</success>"
     start:
       not-pending: "<error>The war {1} is not pending and can't be started.</error>"
       validation-error: "<error>Can't start war: {1}</error>"
