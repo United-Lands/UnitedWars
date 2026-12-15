@@ -79,6 +79,14 @@ admin:
   faction:
     setname-success: "<success>Renamed faction {1} to {2}.</success>"
     setcolor-success: "<success>Changed the color of faction {1} to {2}.</success>"
+    add:
+      validation-error: "<error>Can't add to faction: {1}</error>"
+      success: "<success>Added {1} to faction {2}.</success>"
+    remove:
+      not-member: "<error>{1} is not a direct member of faction {2}.</error>"
+      is-leader: "<error>{1} leads faction {2} and can't be removed. Use /uwa war end instead.</error>"
+      success: "<success>Removed {1} from faction {2}.</success>"
+      war-ended: "<success>The removal ended the war {1}.</success>"
   warcamp:
     no-warcamp: "<error>Faction {1} has no warcamp.</error>"
     removed-pending: "<success>Removed the warcamp of faction {1}. Its leader can set up a new one until the war starts.</success>"

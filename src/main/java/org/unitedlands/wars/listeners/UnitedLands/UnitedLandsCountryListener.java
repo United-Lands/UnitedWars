@@ -1,7 +1,6 @@
 package org.unitedlands.wars.listeners.UnitedLands;
 
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.ArrayList;
 
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -116,40 +115,9 @@ public class UnitedLandsCountryListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCountryPreRemove(CountryPreRemoveEvent event) {
-
         var country = event.getCountry();
-
-        // If a country gets removed by UnitedLands (e.g. by manual deletion, upkeep,
-        // lost wars etc.), iterate all wars to see if the country is part of it, and
-        // act accordingly
-
-        Set<War> warsToEnd = new LinkedHashSet<>();
-        for (var war : WarRegistry.instance().getWars()) {
-
-            // The event might have been caused by a war that has just ended. Ignore.
-            if (Boolean.TRUE.equals(war.hasEnded()))
-                continue;
-
-            for (var faction : war.getWarFactions()) {
-                if (faction.getFactionLeaderId().equals(country.getUuid())) {
-                    // Loss of the faction leader means immediate end of the war
-                    warsToEnd.add(war);
-                } else {
-                    // Remove country from faction
-                    if (faction.hasCountry(country)) {
-                        faction.removeCountry(country);
-                    }
-                    // If no other faction members remain, end the war
-                    if (faction.getCountries().size() == 0 && faction.getSettlements().size() == 0) {
-                        warsToEnd.add(war);
-                    }
-                }
-            }
-        }
-
-        for (var warToEnd : warsToEnd) {
-            WarManager.instance().endWar(warToEnd);
-        }
+        for (var war : new ArrayList<>(WarRegistry.instance().getWars()))
+            WarManager.instance().removeParticipant(war, country);
     }
 
     @EventHandler 

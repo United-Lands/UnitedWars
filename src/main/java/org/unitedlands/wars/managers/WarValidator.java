@@ -91,11 +91,15 @@ public class WarValidator {
     }
 
     public ValidationResult validateInvite(WarFaction faction, GeopolObject receiver) {
+        return validateInvite(faction, receiver, false);
+    }
+
+    public ValidationResult validateInvite(WarFaction faction, GeopolObject receiver, boolean ignoreActiveWar) {
         var war = faction.getWar();
         if (WarRegistry.instance().getWarFaction(faction.getUuid()) == null || war == null || Boolean.TRUE.equals(war.hasEnded()))
             return invalid(United.messenger().get("errors.invite.war-ended"));
 
-        if (Boolean.TRUE.equals(war.isActive()) && !UnitedWarsConfig.get().allowInvitesDuringWar())
+        if (!ignoreActiveWar && Boolean.TRUE.equals(war.isActive()) && !UnitedWarsConfig.get().allowInvitesDuringWar())
             return invalid(United.messenger().get("errors.invite.war-active"));
 
         if (war.isDirectParticipant(receiver))

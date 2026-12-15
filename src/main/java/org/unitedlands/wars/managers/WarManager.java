@@ -1,6 +1,8 @@
 package org.unitedlands.wars.managers;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -9,7 +11,10 @@ import java.util.concurrent.CompletableFuture;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.unitedlands.unitedlands.classes.GeopolAttribute;
+import org.unitedlands.unitedlands.classes.Citizen;
+import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.GeopolObject;
+import org.unitedlands.unitedlands.classes.Settlement;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
@@ -342,6 +347,104 @@ public class WarManager {
         }
 
         (new WarEndEvent(war)).callEvent();
+    }
+
+    public boolean removeParticipant(War war, GeopolObject participant) {
+
+        if (Boolean.TRUE.equals(war.hasEnded()))
+            return false;
+
+        var participantId = participant.getUuid();
+        boolean affected = false;
+        boolean endWar = false;
+
+        for (var faction : war.getWarFactions()) {
+            if (participantId.equals(faction.getFactionLeaderId())) {
+                endWar = true;
+            } else if (removeMember(faction, participant)) {
+                affected = true;
+                if (faction.getCountries().isEmpty() && faction.getSettlements().isEmpty())
+                    endWar = true;
+            }
+        }
+
+        if (!endWar) {
+            var objectIds = getParticipantObjectIds(participant);
+            var removedZones = war.getWarZones().stream().filter(z -> objectIds.contains(z.getGeopolObjectId())).toList();
+            for (var zone : removedZones) {
+                var owningFaction = zone.getFaction();
+                removeWarZoneFromWar(war, zone);
+                affected = true;
+
+                if (owningFaction != null && war.getObjectiveWarZones().stream().noneMatch(z -> owningFaction.equals(z.getFaction()))) {
+                    United.logger().info("Faction " + owningFaction.getName() + " lost its last war zone with the removal of "
+                            + participant.getName() + " from war " + war.getTitle(), "UnitedWars");
+                    endWar = true;
+                    break;
+                }
+            }
+        }
+
+        if (endWar) {
+            United.logger().info("Ending war " + war.getTitle() + " after removal of " + participant.getName(), "UnitedWars");
+            endWar(war);
+            return true;
+        }
+
+        if (!affected)
+            return false;
+
+        if (participant instanceof Settlement settlement)
+            war.getWarGoal().onSettlementRemoved(war, settlement);
+
+        var players = getOnlinePlayers(participant);
+        for (var player : players)
+            war.removePlayer(player);
+        war.refreshOnlinePlayerFactions();
+
+        for (var player : players)
+            validateMetaData(player);
+
+        saveChangedData();
+        return false;
+    }
+
+    private boolean removeMember(WarFaction faction, GeopolObject participant) {
+        if (participant instanceof Country country && faction.hasCountry(country)) {
+            faction.removeCountry(country);
+            return true;
+        }
+        if (participant instanceof Settlement settlement && faction.hasSettlement(settlement)) {
+            faction.removeSettlement(settlement);
+            return true;
+        }
+        return false;
+    }
+
+    private Set<UUID> getParticipantObjectIds(GeopolObject participant) {
+        Set<UUID> ids = new HashSet<>();
+        ids.add(participant.getUuid());
+        if (participant instanceof Country country) {
+            for (var settlement : country.getSettlements())
+                ids.add(settlement.getUuid());
+        }
+        return ids;
+    }
+
+    private Set<Player> getOnlinePlayers(GeopolObject participant) {
+        List<Citizen> citizens = new ArrayList<>();
+        if (participant instanceof Country country)
+            citizens.addAll(country.getCitizens());
+        else if (participant instanceof Settlement settlement)
+            citizens.addAll(settlement.getCitizens());
+
+        Set<Player> players = new LinkedHashSet<>();
+        for (var citizen : citizens) {
+            var player = Bukkit.getPlayer(citizen.getUuid());
+            if (player != null)
+                players.add(player);
+        }
+        return players;
     }
 
     public void validateMetaData(Player player) {
