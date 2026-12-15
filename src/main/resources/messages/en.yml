@@ -351,6 +351,7 @@ siege-bar:
   owner: "Owner: {1}"
   unowned: "<body>Unowned</body>"
   health: " ({1}/{2})"
+  not-reachable: "<error>This chunk can't be sieged yet. Capture an adjacent chunk first, or attack from the edge of the war zone.</error>"
 
 
 # +---------------------------------------------+ #

@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
 import org.unitedlands.unitedlands.classes.Coordinates;
 import org.unitedlands.utils.United;
+import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.war.SiegeChunk;
 import org.unitedlands.wars.classes.war.War;
 import org.unitedlands.wars.classes.war.WarFaction;
@@ -169,9 +170,25 @@ public class SiegeManager {
                 return;
             siegeChunk.addPlayer(player);
             activeSiegeChunks.add(siegeChunk);
+            sendUnreachableHint(player, siegeChunk);
         }
 
         SiegeChunkDisplayManager.instance().addPlayerToHealthBar(siegeChunk, player);
+    }
+
+    private void sendUnreachableHint(Player player, SiegeChunk siegeChunk) {
+        if (!UnitedWarsConfig.get().siegeSettings().requireSiegeFromBorder())
+            return;
+        if (siegeChunk.isOccupied() || !siegeChunk.getWarZone().isSiegeEnabled())
+            return;
+
+        var playerFaction = siegeChunk.getWar().getPlayerFaction(player);
+        if (playerFaction == null || playerFaction.equals(siegeChunk.getOwner()))
+            return;
+        if (siegeChunk.isReachableBy(playerFaction))
+            return;
+
+        player.sendActionBar(United.miniMessage().get().deserialize(United.messenger().get(player, "siege-bar.not-reachable")));
     }
 
     private void removePlayerFromSiegeChunk(Player player, Coordinates fromCoordinates) {

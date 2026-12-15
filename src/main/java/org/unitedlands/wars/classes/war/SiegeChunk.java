@@ -17,9 +17,12 @@ import org.unitedlands.wars.classes.warzone.WarZone;
 import org.unitedlands.wars.classes.warzone.WarZoneWarcamp;
 import org.unitedlands.wars.events.SiegeChunkHealthChangeEvent;
 import org.unitedlands.wars.events.WarScoreEvent;
+import org.unitedlands.wars.managers.SiegeManager;
 import org.unitedlands.wars.managers.WarRegistry;
 
 public class SiegeChunk implements Identifiable, TrackedEntity {
+
+    private static final int[][] NEIGHBOUR_OFFSETS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 
     @DatabaseField(id = true, width = 36, canBeNull = false)
     private UUID uuid;
@@ -310,6 +313,8 @@ public class SiegeChunk implements Identifiable, TrackedEntity {
 
         // Damage if strongest faction is not owner, heal otherwise
         if (getOwner() != leadingFaction) {
+            if (UnitedWarsConfig.get().siegeSettings().requireSiegeFromBorder() && !isReachableBy(leadingFaction))
+                return;
             healthChange = -1 * factor * damageRate;
         } else {
             healthChange = factor * healRate;
@@ -349,6 +354,24 @@ public class SiegeChunk implements Identifiable, TrackedEntity {
             var captureEvent = new WarScoreEvent(getWar(), capturingPlayer, leadingFaction, WarScoreType.SIEGE_CHUNK_CAPTURE, getScoreValue());
             captureEvent.callEvent();
         }
+    }
+
+    public boolean isReachableBy(WarFaction faction) {
+        if (faction == null)
+            return false;
+
+        var zone = getWarZone();
+        var coords = getCoordinates();
+        for (var offset : NEIGHBOUR_OFFSETS) {
+            var neighbour = new Coordinates(coords.getX() + offset[0], coords.getZ() + offset[1], coords.getWorldName());
+            if (!zone.isInArea(neighbour))
+                return true;
+            var neighbourChunk = SiegeManager.instance().getSiegeChunk(neighbour);
+            var neighbourOwner = neighbourChunk != null ? neighbourChunk.getOwner() : zone.getFaction();
+            if (faction.equals(neighbourOwner))
+                return true;
+        }
+        return false;
     }
 
     private WarFactionControlResult getDominantWarFaction() {
