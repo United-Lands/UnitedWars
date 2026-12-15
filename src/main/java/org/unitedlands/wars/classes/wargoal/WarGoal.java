@@ -13,6 +13,7 @@ import org.unitedlands.unitedlands.classes.Country;
 import org.unitedlands.unitedlands.classes.GeopolObject;
 import org.unitedlands.unitedlands.classes.Region;
 import org.unitedlands.unitedlands.classes.Settlement;
+import org.unitedlands.unitedlands.managers.TitleManager;
 import org.unitedlands.utils.United;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig.WarGoalSetting;
@@ -235,6 +236,11 @@ public abstract class WarGoal {
             region.removeCountry();
         }
         region.saveAndRender();
+
+        if (oldCountry != null && !oldCountry.equals(newCountry))
+            TitleManager.instance().checkTitleRequirements(oldCountry, false);
+        if (newCountry != null)
+            TitleManager.instance().checkTitleRequirements(newCountry, false);
     }
 
     protected void transferSettlement(Settlement settlement, Country newCountry) {
