@@ -227,12 +227,10 @@ public class WarGoalRevolt extends WarGoal {
     }
 
     @Override
-    public void joinWar(GeopolObject joiner, WarFaction faction) {
+    protected boolean addJoiner(GeopolObject joiner, WarFaction faction) {
 
-        if (!(joiner instanceof Settlement settlement)) {
-            super.joinWar(joiner, faction);
-            return;
-        }
+        if (!(joiner instanceof Settlement settlement))
+            return super.addJoiner(joiner, faction);
 
         var war = faction.getWar();
 
@@ -257,6 +255,7 @@ public class WarGoalRevolt extends WarGoal {
         addJoinZones(war, faction, settlement);
 
         war.refreshOnlinePlayerFactions();
+        return true;
     }
 
     private void addJoinZones(War war, WarFaction rebelFaction, Settlement settlement) {
