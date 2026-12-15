@@ -92,6 +92,12 @@ player:
     name-invalid: "<error>Faction names must be 3-24 characters long and may only contain letters, numbers and underscores.</error>"
     setcolor-success: "<success>Faction color changed to {1}</success>"
     setname-success: "<success>Faction name changed to {1}</success>"
+    surrender:
+      confirm: "<body>Do you really want faction {1} to surrender in the war {2}? This can't be undone.</body>"
+      war-over: "<error>That faction's war has already ended.</error>"
+      war-not-active: "<error>You can only surrender once the war has started.</error>"
+      already-lost: "<error>That faction has already lost this war.</error>"
+      surrendered: "<broadcast>{1} has surrendered in the war {2}!</broadcast>"
   war:
     book:
       unknown-war-goal: "<error>Unknown war goal: {1}.</error>"

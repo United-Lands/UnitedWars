@@ -269,6 +269,16 @@ public class WarManager {
         return new WarGoal.ValidationResult(true, null);
     }
 
+    public boolean checkWarEnd(War war) {
+        if (!war.canBeEnded()) {
+            saveChangedData();
+            return false;
+        }
+
+        endWar(war);
+        return true;
+    }
+
     public void startWar(War war) {
 
         // Back chunk backups for griefable areas
