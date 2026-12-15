@@ -72,14 +72,11 @@ public class WarZoneSettlement extends WarZone {
 
         var layerKey = UnitedWarsConfig.get().siegeSettings().captureMarkers().layerKey();
         var layerName = UnitedWarsConfig.get().siegeSettings().captureMarkers().layerName();
+        var markers = UnitedWarsConfig.get().siegeSettings().captureMarkers().markers();
 
         Bukkit.getScheduler().runTaskAsynchronously(UnitedWars.instance(), () -> {
-            var marker = "siege";
             for (var chunk : captureArea) {
-                if ("home".equals(chunk.type()))
-                    marker = "home";
-                else if ("fortress".equals(chunk.type()))
-                    marker = "fortress";
+                var marker = markers.forChunkType(chunk.type());
                 var location = new Location(chunk.coords().getWorld(), chunk.coords().getX() * 16 + 8, 0, chunk.coords().getZ() * 16 + 8);
                 Pl3xMapRenderer.instance().renderMarker(location.getWorld().getName(), location, marker, getMarkerKey(chunk.coords()), layerKey, layerName);
             }

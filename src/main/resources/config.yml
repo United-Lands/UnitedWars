@@ -4,8 +4,6 @@
 # +---------------------------------------------+ #
 ###################################################
 
-developer-mode: false
-
 # Database connection settings.
 mysql:
   host: localhost
@@ -140,7 +138,12 @@ siege-settings:
     use: true
     layer-key: "unitedwars"
     layer-name: "Wars"
-    marker: "siege"
+    # Pl3xmap icon names used for each kind of capture chunk
+    markers:
+      siege: "siege"
+      home: "home"
+      fortress: "fortress"
+      camp: "camp"
 
   # number of schematics to randomly pick from when placing war camps. Set to 0 to disable placement.
   warcamp-templates: 5

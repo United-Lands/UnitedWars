@@ -14,10 +14,6 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
 
     static UnitedWarsConfig get() { return UnitedConfigs.get(UnitedWarsConfig.class); } // Pflicht
 
-    // Einfacher "developer-mode: true/false" in yaml
-    @UnitedSetting(key = "developer-mode", def = "false") 
-    boolean developerMode();
-
     @UnitedSection(key = "mysql")
     MysqlSettings mysql();
 
@@ -88,8 +84,24 @@ public interface UnitedWarsConfig extends UnitedConfigHandler  {
         @UnitedSetting(key = "use",         def = "true")       boolean use,
         @UnitedSetting(key = "layer-key",   def = "unitedwars") String  layerKey,
         @UnitedSetting(key = "layer-name",  def = "Wars")       String  layerName,
-        @UnitedSetting(key = "marker",      def = "siege")      String  marker
+        @UnitedSection(key = "markers")                         MarkerIcons markers
     ) { }
+
+    record MarkerIcons(
+        @UnitedSetting(key = "siege",       def = "siege")      String siege,
+        @UnitedSetting(key = "home",        def = "home")       String home,
+        @UnitedSetting(key = "fortress",    def = "fortress")   String fortress,
+        @UnitedSetting(key = "camp",        def = "camp")       String camp
+    ) {
+        public String forChunkType(String chunkType) {
+            return switch (chunkType) {
+                case "home", "region-home" -> home;
+                case "fortress" -> fortress;
+                case "warcamp" -> camp;
+                default -> siege;
+            };
+        }
+    }
 
     record GeneralIntValueSetting(
         @UnitedSetting(key = "value", def = "1") int val

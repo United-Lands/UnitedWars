@@ -61,11 +61,11 @@ public class WarZoneWarcamp extends WarZone {
 
         var layerKey = UnitedWarsConfig.get().siegeSettings().captureMarkers().layerKey();
         var layerName = UnitedWarsConfig.get().siegeSettings().captureMarkers().layerName();
+        var marker = UnitedWarsConfig.get().siegeSettings().captureMarkers().markers().camp();
 
         var coords = CoordinateUtils.locationToChunkCoordinates(campLocation);
 
         Bukkit.getScheduler().runTaskAsynchronously(UnitedWars.instance(), () -> {
-            var marker = "camp";
             var location = new Location(coords.getWorld(), coords.getX() * 16 + 8, 0, coords.getZ() * 16 + 8);
             Pl3xMapRenderer.instance().renderMarker(location.getWorld().getName(), location, marker, getMarkerKey(coords), layerKey, layerName);
 
