@@ -55,6 +55,19 @@ public class WarImmunityManager {
         geopolObject.save();
     }
 
+    public void setImmunity(GeopolObject geopolObject, long expiresAt) {
+        geopolObject.addMetadata(new LongMetaDataField(IMMUNITY_KEY, expiresAt, "War Immunity", false));
+        geopolObject.save();
+    }
+
+    public boolean clearImmunity(GeopolObject geopolObject) {
+        if (!geopolObject.hasMetadata(IMMUNITY_KEY))
+            return false;
+        geopolObject.removeMetadata(IMMUNITY_KEY);
+        geopolObject.save();
+        return true;
+    }
+
     public Long getImmunityExpiry(GeopolObject geopolObject) {
         var field = geopolObject.getMetadata(IMMUNITY_KEY);
         if (field != null && field.getValue() instanceof Number expiry)

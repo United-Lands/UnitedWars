@@ -184,6 +184,7 @@ public class War implements Identifiable, TrackedEntity {
 
     public void setScheduledBeginTime(Long scheduledBeginTime) {
         this.scheduledBeginTime = scheduledBeginTime;
+        this.stateChanged = true;
     }
 
     public Long getScheduledEndTime() {
@@ -192,6 +193,7 @@ public class War implements Identifiable, TrackedEntity {
 
     public void setScheduledEndTime(Long scheduledEndTime) {
         this.scheduledEndTime = scheduledEndTime;
+        this.stateChanged = true;
     }
 
     public Long getEffectiveEndTime() {

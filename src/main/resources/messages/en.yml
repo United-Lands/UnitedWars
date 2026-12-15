@@ -53,10 +53,27 @@ admin:
     end:
       winner-lost: "<error>Faction {1} has already lost this war and can't be declared the winner.</error>"
       success: "<success>Ended war {1}. Outcome: {2}.</success>"
+    duration:
+      show-active: "<body>The war {1} ends in {2}.</body>"
+      show-pending: "<body>The war {1} will last {2} once it starts.</body>"
+      set-active: "<success>The war {1} now ends in {2}.</success>"
+      set-pending: "<success>The war {1} will now last {2} once it starts.</success>"
+      invalid-value: "<error>Invalid duration: {1}. Use a whole number of minutes, at least 1.</error>"
+    score:
+      show: "<body>Faction {1} in the war {2} has a score of {3}.</body>"
+      success: "<success>Changed the score of faction {1} from {2} to {3}.</success>"
+      invalid-value: "<error>Invalid score: {1}. Use a whole number.</error>"
+      war-ended: "<success>The score change ended the war {1}.</success>"
     start:
       not-pending: "<error>The war {1} is not pending and can't be started.</error>"
       validation-error: "<error>Can't start war: {1}</error>"
       success: "<success>Force-started war {1}.</success>"
+  immunity:
+    show: "<body>{1} is protected by war immunity for {2}.</body>"
+    none: "<body>{1} has no war immunity.</body>"
+    set: "<success>{1} is now protected by war immunity for {2}.</success>"
+    cleared: "<success>Cleared the war immunity of {1}.</success>"
+    invalid-value: "<error>Invalid duration: {1}. Use a whole number of minutes, at least 1.</error>"
   military-rank:
     unknown-rank: "<error>Unknown military rank: {1}</error>"
     already-owned: "<error>{1} already has the military rank {2}.</error>"
