@@ -220,8 +220,13 @@ public class PlayerDeathListener implements Listener {
         Entity damager = damageEvent.getDamager();
         LivingEntity killer = null;
 
+        // Wolf tamed by player
+        if (damager instanceof Wolf wolf && wolf.isTamed() && wolf.getOwner() instanceof LivingEntity owner) {
+            killer = owner;
+        }
+
         // Direct kill
-        if (damager instanceof LivingEntity) {
+        else if (damager instanceof LivingEntity) {
             killer = (LivingEntity) damager;
         }
 
@@ -250,13 +255,6 @@ public class PlayerDeathListener implements Listener {
         else if (damager instanceof ThrownPotion potion) {
             if (potion.getShooter() instanceof LivingEntity) {
                 killer = (LivingEntity) potion.getShooter();
-            }
-        }
-
-        // Wolf tamed by player
-        else if (damager instanceof Wolf wolf) {
-            if (wolf.isTamed() && wolf.getOwner() instanceof LivingEntity) {
-                killer = (LivingEntity) wolf.getOwner();
             }
         }
 

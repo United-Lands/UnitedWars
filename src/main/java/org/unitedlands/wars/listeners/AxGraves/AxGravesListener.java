@@ -2,6 +2,7 @@ package org.unitedlands.wars.listeners.AxGraves;
 
 import java.util.List;
 
+import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -138,6 +139,13 @@ public class AxGravesListener implements Listener {
 
             int victimWarLives = WarMetaDataManager.instance().getWarLives(victim, victimWar);
             if (victimWarLives <= 0) {
+                var killerFaction = victimWar.getPlayerFaction(killer);
+                if (killerFaction != null && !killerFaction.equals(victimFaction) && isPvpOrWarZone(victim.getLocation())) {
+                    United.logger().info(String.format("[GraveManager] %s has 0 war lives in war '%s' and was killed by enemy %s in a PvP or war zone. Dropping items.",
+                            victim.getName(), victimWar.getTitle(), killer.getName()));
+                    event.setCancelled(true);
+                    return;
+                }
                 United.logger().info(
                         String.format("[GraveManager] %s has 0 war lives in war '%s'. Skipping grave behaviour.", victim.getName(), victimWar.getTitle()));
                 return;
@@ -196,6 +204,18 @@ public class AxGravesListener implements Listener {
         United.logger().info(String.format("[GraveManager] %s died during war, killed by %s. They don't share any wars. Creating grave.",
                 victim.getName(), killer.getName()));
 
+    }
+
+    private boolean isPvpOrWarZone(Location location) {
+        if (WarRegistry.instance().isChunkInWarZone(CoordinateUtils.locationToChunkCoordinates(location)))
+            return true;
+
+        var settlementChunk = UnitedLandsDataManager.instance().getSettlementChunk(CoordinateUtils.locationToChunkCoordinates(location));
+        if (settlementChunk != null)
+            return settlementChunk.allowPvp();
+
+        var region = UnitedLandsDataManager.instance().getRegion(CoordinateUtils.locationToChunkCenterCoordinates(location));
+        return region == null || region.allowPvp();
     }
 
     private void forceGrave(GravePreSpawnEvent event) {

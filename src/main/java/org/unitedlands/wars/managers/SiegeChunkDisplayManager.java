@@ -13,7 +13,6 @@ import org.unitedlands.wars.classes.war.SiegeChunk;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.bossbar.BossBar.Color;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 
 public class SiegeChunkDisplayManager {
 
@@ -67,7 +66,7 @@ public class SiegeChunkDisplayManager {
                 color = Color.YELLOW;
         }
 
-        healthBar.name(MiniMessage.miniMessage().deserialize(label));
+        healthBar.name(United.miniMessage().get().deserialize(label));
         healthBar.progress(progress);
         healthBar.color(color);
 

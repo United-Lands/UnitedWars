@@ -115,10 +115,18 @@ public class SiegeManager {
             removePlayerFromSiegeChunk(player, fromCoordinates);
         }
 
-        if (player.getGameMode() != GameMode.SURVIVAL)
+        if (player.getGameMode() != GameMode.SURVIVAL) {
+            reportSkippedParticipant(player, toCoordinates, "siege-bar.blocked-game-mode", "game mode is " + player.getGameMode());
             return;
-        if (player.hasPotionEffect(PotionEffectType.INVISIBILITY) || player.isInvisible())
+        }
+        if (player.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+            reportSkippedParticipant(player, toCoordinates, "siege-bar.blocked-invisible", "has the invisibility effect");
             return;
+        }
+        if (player.isInvisible()) {
+            reportSkippedParticipant(player, toCoordinates, "siege-bar.blocked-invisible", "is flagged invisible without the invisibility effect");
+            return;
+        }
 
         if (toCoordinates != null) {
             if (!siegeChunks.containsKey(toCoordinates)) {
@@ -166,14 +174,30 @@ public class SiegeManager {
 
         var war = siegeChunk.getWar();
         if (war != null && war.isPlayerInWar(player)) {
-            if (WarMetaDataManager.instance().getWarLives(player, war) <= 0)
+            if (WarMetaDataManager.instance().getWarLives(player, war) <= 0) {
+                reportSkippedParticipant(player, toCoordinates, "siege-bar.blocked-no-lives", "has no war lives left");
                 return;
+            }
             siegeChunk.addPlayer(player);
             activeSiegeChunks.add(siegeChunk);
             sendUnreachableHint(player, siegeChunk);
         }
 
         SiegeChunkDisplayManager.instance().addPlayerToHealthBar(siegeChunk, player);
+    }
+
+    private void reportSkippedParticipant(Player player, Coordinates coordinates, String messageKey, String reason) {
+        if (coordinates == null)
+            return;
+
+        for (var war : WarRegistry.instance().getActiveWars()) {
+            if (!war.isPlayerInWar(player) || !war.hasChunkInWarZone(coordinates))
+                continue;
+
+            United.logger().info("Not registering " + player.getName() + " for sieges at " + coordinates + " in war " + war.getTitle() + ": " + reason, "UnitedWars");
+            player.sendActionBar(United.miniMessage().get().deserialize(United.messenger().get(player, messageKey)));
+            return;
+        }
     }
 
     private void sendUnreachableHint(Player player, SiegeChunk siegeChunk) {

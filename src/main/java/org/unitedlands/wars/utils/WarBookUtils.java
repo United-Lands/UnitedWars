@@ -15,11 +15,11 @@ import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.unitedlands.utils.United;
 import org.unitedlands.wars.UnitedWars;
 import org.unitedlands.wars.classes.config.UnitedWarsConfig;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 public class WarBookUtils {
@@ -31,18 +31,18 @@ public class WarBookUtils {
         if (book.getItemMeta() instanceof BookMeta bookMeta) {
 
             var bookContent = UnitedWarsConfig.get().warBook().content();
-            bookMeta.addPages(MiniMessage.miniMessage().deserialize(bookContent));
+            bookMeta.addPages(United.miniMessage().get().deserialize(bookContent));
 
             bookMeta.addEnchant(Enchantment.LURE, 1, false);
             bookMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
 
             var bookName = UnitedWarsConfig.get().warBook().name();
-            bookMeta.displayName(MiniMessage.miniMessage().deserialize(bookName));
+            bookMeta.displayName(United.miniMessage().get().deserialize(bookName));
 
             var bookLore = UnitedWarsConfig.get().warBook().lore();
             List<Component> bookLoreComponents = new ArrayList<>(bookLore.size());
             for (String line : bookLore) {
-                Component component = MiniMessage.miniMessage().deserialize(line);
+                Component component = United.miniMessage().get().deserialize(line);
                 bookLoreComponents.add(component);
             }
             bookMeta.lore(bookLoreComponents);

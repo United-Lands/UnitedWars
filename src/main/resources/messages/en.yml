@@ -21,11 +21,11 @@ errors:
     invite-not-supported: "<error>This type of war doesn't allow inviting others.</error>"
     receiver-must-be-country: "<error>Only countries can be invited to this war.</error>"
     receiver-must-be-in-same-region: "<error>Only settlements in the same region can be invited to this revolt.</error>"
-    war-ended: "<error>This war has already ended./error>"
+    war-ended: "<error>This war has already ended.</error>"
     war-active: "<error>Invitations are only possible during the warmup phase.</error>"
-    already-participant: "{<error>1} is already taking part in this war.</error>"
+    already-participant: "<error>{1} is already taking part in this war.</error>"
     has-mercenaries: "<error>{1} has citizens fighting as mercenaries in this war.</error>"
-    capital-region: "<error>Settlements in the capital's region can't join a revolt./<error>"
+    capital-region: "<error>Settlements in the capital's region can't join a revolt.</error>"
     settlement-other-country: "<error>Only settlements of the country being revolted against can join this revolt.</error>"
     no-zone-space: "<error>No free area could be found for this settlement's region war zone.</error>"
   elytra: "<error>You can't use elytras in war zones!</error>"
@@ -168,12 +168,13 @@ player:
       region-contested: "<error>{1} is being fought over in a claim dispute and can't be claimed until the war has ended.</error>"
     war-lives:
       lost: "<error>You lost a war life in {2}. Lives remaining: {1}</error>"
-      final: "<error>You lost your last war life in {1}. You can no longer fight enemies, earn kill points or take part in sieges in this war.</error>"
+      final: "<error>You lost your last war life in {1}. You can no longer fight enemies, earn kill points or take part in sieges in this war, but enemies can still attack you. If they kill you in a PvP area or war zone, you drop your items.</error>"
       pvp-blocked-self: "<error>You have no war lives left in {1} and can't fight its enemies.</error>"
-      pvp-blocked-target: "<error>{1} has no war lives left in {2} and can't be attacked.</error>"
+      war-zone-blocked: "<error>You have no war lives left in {1} and can't harm its fighters inside its war zone.</error>"
       admin-set: "<error>An admin set your war lives in {1} to {2}.</error>"
   war-zone:
     entering: "<error>Now entering a war zone!</error>"
+    interference-blocked: "<error>You're not fighting in {1} and can't harm its fighters inside its war zone.</error>"
   warcamp:
     already-set: "<error>Your faction already has a war camp.</error>"
     not-wilderness: "<error>War camps can only be set up in the wilderness.</error>"
@@ -354,6 +355,9 @@ siege-bar:
   unowned: "<body>Unowned</body>"
   health: " ({1}/{2})"
   not-reachable: "<error>This chunk can't be sieged yet. Capture an adjacent chunk first, or attack from the edge of the war zone.</error>"
+  blocked-game-mode: "<error>You can only take part in sieges in survival mode.</error>"
+  blocked-invisible: "<error>You can't take part in sieges while invisible.</error>"
+  blocked-no-lives: "<error>You have no war lives left and can't take part in sieges.</error>"
 
 
 # +---------------------------------------------+ #
